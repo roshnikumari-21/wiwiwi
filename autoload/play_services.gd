@@ -35,6 +35,12 @@ var status: String = "unavailable"
 var _sign_in: PlayGamesSignInClient
 var _leaderboards: PlayGamesLeaderboardsClient
 var _achievements: PlayGamesAchievementsClient
+var _snapshots: PlayGamesSnapshotsClient
+## Cloud save: the one snapshot holding the whole save file.
+const CLOUD_NAME := "wiwiwi_progress"
+const UPLOAD_DELAY := 15.0   ## s after the last change before uploading (a level end changes several things)
+var _cloud_loaded := false   ## the cloud copy has been merged in this session (only then upload)
+var _upload_timer: Timer
 var _waiting := ""          ## "leaderboards" / "achievements" to open once sign-in finishes
 var _asked_sign_in := false ## already showed Google's sign-in for this tap
 var _sent := {}             ## what Play Games was last told this session, so only changes are sent
@@ -52,6 +58,15 @@ func _ready() -> void:
 	add_child(_leaderboards)
 	_achievements = PlayGamesAchievementsClient.new()
 	add_child(_achievements)
+	_snapshots = PlayGamesSnapshotsClient.new()
+	add_child(_snapshots)
+	_snapshots.game_loaded.connect(_on_cloud_loaded)
+	_snapshots.conflict_emitted.connect(func(_c): _upload_now())   # our merged copy is the answer
+	_upload_timer = Timer.new()
+	_upload_timer.one_shot = true
+	_upload_timer.timeout.connect(_upload_now)
+	add_child(_upload_timer)
+	SaveManager.progress_changed.connect(_schedule_upload)
 	status = "checking"
 	_sign_in.is_authenticated()  # Play Games signs in automatically at launch; this asks for the result.
 
@@ -142,6 +157,29 @@ func _open(screen: String) -> void:
 			_waiting = screen
 			_asked_sign_in = false
 
+## The cloud copy arrived (null = there's none yet, e.g. the first time): merge it, then upload ours.
+func _on_cloud_loaded(snapshot: PlayGamesSnapshot) -> void:
+	_cloud_loaded = true
+	if snapshot and snapshot.content.size() > 0:
+		SaveManager.merge_cloud(snapshot.content)
+	_upload_now()
+
+func _schedule_upload() -> void:
+	if status == "signed_in" and _cloud_loaded and _upload_timer:
+		_upload_timer.start(UPLOAD_DELAY)
+
+func _upload_now() -> void:
+	if status != "signed_in" or not _cloud_loaded or _snapshots == null:
+		return
+	_upload_timer.stop()
+	_snapshots.save_game(CLOUD_NAME, SaveManager.cloud_description(), SaveManager.cloud_bytes(), 0,
+		SaveManager.total_stars().x)
+
+## Leaving the game (home button, app switch): upload now instead of waiting.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED and _upload_timer and not _upload_timer.is_stopped():
+		_upload_now()
+
 func _show(screen: String) -> void:
 	if screen == "leaderboards":
 		_leaderboards.show_all_leaderboards()
@@ -151,6 +189,8 @@ func _show(screen: String) -> void:
 func _on_user_authenticated(signed_in: bool) -> void:
 	status = "signed_in" if signed_in else "signed_out"
 	sign_in_changed.emit(signed_in)
+	if signed_in and not _cloud_loaded and _snapshots:
+		_snapshots.load_game(CLOUD_NAME, false)   # get the cloud copy first, then merge and upload
 	sync()   # catch up on anything earned while signed out
 	if _waiting == "":
 		return

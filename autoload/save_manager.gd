@@ -84,8 +84,14 @@ func choose_owner(who: String) -> void:
 	if who not in ["girl", "boy"]:
 		return
 	_data["owner"] = who
+	_mark_chosen("owner")
 	save_game()
 	progress_changed.emit()
+
+func _mark_chosen(key: String) -> void:
+	if not _data.has("chosen_at"):
+		_data["chosen_at"] = {}
+	_data["chosen_at"][key] = int(Time.get_unix_time_from_system())
 
 func chosen_cat() -> String:
 	return _data.get("cat", CatSkins.DEFAULT)
@@ -106,6 +112,7 @@ func choose_cat(id: String) -> void:
 	if not owns_cat(id):
 		return
 	_data["cat"] = id
+	_mark_chosen("cat")
 	save_game()
 	progress_changed.emit()
 
@@ -128,7 +135,7 @@ func reset_progress() -> void:
 	progress_changed.emit()
 
 func _on_level_completed(star_count: int, coins: int, _coin_total: int, yarn: bool) -> void:
-	_data["wallet"]["coins"] = purse() + coins   # record_result below saves it
+	_change_purse(coins)   # record_result below saves it
 	_data["stats"]["coins_ever"] = stat("coins_ever") + coins
 	if GameState.hearts == GameState.MAX_HEARTS:
 		_data["stats"]["flawless"] = 1   # finished a level without losing a heart
@@ -193,7 +200,7 @@ func purse() -> int:
 	return int(_data["wallet"].get("coins", 0))
 
 func add_coins(amount: int) -> void:
-	_data["wallet"]["coins"] = purse() + amount
+	_change_purse(amount)
 	save_game()
 	progress_changed.emit()
 
@@ -201,7 +208,85 @@ func add_coins(amount: int) -> void:
 func spend_coins(amount: int) -> bool:
 	if amount > purse():
 		return false
-	_data["wallet"]["coins"] = purse() - amount
+	_change_purse(-amount)
+	save_game()
+	progress_changed.emit()
+	return true
+
+## The purse also keeps two running totals, `earned` and `spent`, that only ever grow: the cloud save
+## merges them (the higher of each), so coins are never doubled or lost between phones / reinstalls.
+func _change_purse(amount: int) -> void:
+	var wallet: Dictionary = _data["wallet"]
+	wallet["coins"] = purse() + amount
+	if amount > 0:
+		wallet["earned"] = int(wallet.get("earned", 0)) + amount
+	else:
+		wallet["spent"] = int(wallet.get("spent", 0)) - amount
+
+# --- Cloud save (Google Play Games "Saved Games", owners 22 Nov 2026) --------------------------
+# PlayServices loads the cloud copy when the player is signed in and hands it to merge_cloud(); after
+# that it uploads cloud_bytes() whenever progress changes. Merging keeps the best of both copies, so a
+# reinstall, a new phone or playing offline never loses progress.
+
+## The save as bytes for the cloud.
+func cloud_bytes() -> PackedByteArray:
+	return JSON.stringify(_data).to_utf8_buffer()
+
+## A short line for Google's saved-games list, e.g. "12 levels, 30 stars".
+func cloud_description() -> String:
+	var done := 0
+	for id in _data["levels"]:
+		done += int(_data["levels"][id].get("done", false))
+	return "%d levels, %d stars" % [done, total_stars().x]
+
+## Merges the cloud copy into this save: levels (done / best stars / best coins / yarn) and cats bought
+## are combined; lifetime stats and the purse's earned / spent take the higher number; the chosen cat
+## and owner come from the copy where they were chosen most recently; the daily ad count from the later
+## day. Saves and returns true if anything changed.
+func merge_cloud(cloud_bytes_in: PackedByteArray) -> bool:
+	var parsed = JSON.parse_string(cloud_bytes_in.get_string_from_utf8())
+	if not parsed is Dictionary:
+		return false
+	var cloud := _migrate(parsed)
+	var before := JSON.stringify(_data)
+	var mine: Dictionary = _data
+	for id in cloud["levels"]:
+		var a: Dictionary = mine["levels"].get(id, {})
+		var b: Dictionary = cloud["levels"][id]
+		mine["levels"][id] = {
+			"done": a.get("done", false) or b.get("done", false),
+			"stars": maxi(int(a.get("stars", 0)), int(b.get("stars", 0))),
+			"best_coins": maxi(int(a.get("best_coins", 0)), int(b.get("best_coins", 0))),
+			"yarn": a.get("yarn", false) or b.get("yarn", false),
+		}
+	for cat in cloud["cosmetics"]:
+		if cat not in mine["cosmetics"] and CatSkins.find(cat).id == cat:
+			mine["cosmetics"].append(cat)
+	for key in cloud["stats"]:
+		mine["stats"][key] = maxi(int(mine["stats"].get(key, 0)), int(cloud["stats"][key]))
+	var wa: Dictionary = mine["wallet"]
+	var wb: Dictionary = cloud["wallet"]
+	var earned := maxi(int(wa.get("earned", 0)), int(wb.get("earned", 0)))
+	var spent := maxi(int(wa.get("spent", 0)), int(wb.get("spent", 0)))
+	mine["wallet"] = {"coins": maxi(earned - spent, 0), "earned": earned, "spent": spent}
+	for key in ["cat", "owner"]:   # the most recent explicit choice wins
+		var when_a := int(mine.get("chosen_at", {}).get(key, 0))
+		var when_b := int(cloud.get("chosen_at", {}).get(key, 0))
+		if cloud.has(key) and when_b > when_a:
+			mine[key] = cloud[key]
+			if not mine.has("chosen_at"):
+				mine["chosen_at"] = {}
+			mine["chosen_at"][key] = when_b
+	if not owns_cat(chosen_cat()):
+		mine["cat"] = CatSkins.DEFAULT
+	var da: Dictionary = mine.get("daily", {})
+	var db: Dictionary = cloud.get("daily", {})
+	if str(db.get("date", "")) > str(da.get("date", "")):
+		mine["daily"] = db
+	elif db.get("date", "") == da.get("date", "") and da.has("date"):
+		da["bonus_ads"] = maxi(int(da.get("bonus_ads", 0)), int(db.get("bonus_ads", 0)))
+	if JSON.stringify(_data) == before:
+		return false
 	save_game()
 	progress_changed.emit()
 	return true
@@ -222,6 +307,9 @@ func _migrate(data: Dictionary) -> Dictionary:
 	for key in fresh:
 		if not data.has(key):
 			data[key] = fresh[key]
+	if not data["wallet"].has("earned"):   # saves from before the cloud save: the purse so far counts as earned
+		data["wallet"]["earned"] = int(data["wallet"].get("coins", 0))
+		data["wallet"]["spent"] = 0
 	data["version"] = VERSION
 	return data
 
