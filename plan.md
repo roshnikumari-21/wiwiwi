@@ -604,6 +604,8 @@ Written after the owners' brief (23 Dec 2026): *"game is in production, ads are 
   | 5 | **Sandy Paws** — Bring the kitten home across Sunny Dunes. | **Desert Star** — Win all 30 stars in Sunny Dunes. |
   (World names as in the game.) All revealed, not incremental. Icons: same style as World 1's. Then send the 8 IDs → we add them to `play_services.gd` (`achievement_targets()`: `is_done("wN_10")` and the world's stars ≥ 30).
 
+- ✅ **Star challenges built (23 Dec 2026, step 3)** — in **every level, the 50 existing included**, 3 extra goals: 🪙 **All coins** (every coin, boxes too), ❤ **No hearts lost** (and no revive ad), ⏱ **Target time**. Target time = the level's length run at full speed × **2.4** (jumps, planks, waiting on enemies), rounded up to 5 s: **1-1 35 s … 5-9 150 s** (first guess, `Level.PAR_FACTOR`; owners tune after playing). The clock counts only while playing (not paused, not after the end). **+10 coins** the first time each is done (purse only, like the other bonuses). Saved per level (`challenges`, `best_time`; never lost by a worse replay; the cloud save unites them and keeps the better time); `SaveManager.total_challenges()` (x / 150). Shown on the **Level complete!** card (3 badges under the score: coin, heart, a drawn clock with "0:41 / 0:50"; new ones pop with "+10") and on the **map** (3 dots under each level's stars, gold when done). No new art. Tests: `dev/m9_challenges_test.gd` (17 checks); `m2_purse_test` updated for the +10.
+
 ### 14.5 Gap 5 — 1,000 downloads (owners lead; we help with assets and text)
 - **Store listing (biggest lever):** title with keywords (e.g. "wiwiwi: Cozy Cat Platformer", ⚠ 30 characters max), short description with "cat", "cozy", "offline", "platformer"; 8 screenshots **with captions** (5 worlds, boy/girl, Cat Shop); a feature graphic; the promo video (material in `shared-assets/promo-videos`, `Youtube/`). Re-check after 2 weeks with Play Console's store listing stats.
 - **Ratings:** an in-game "Enjoying wiwiwi? Rate us ★" card after World 1 is finished (once; "Later" / "No thanks"), opening the Play listing (Google's in-app review popup needs a plugin — later). Reply to every review.
@@ -632,5 +634,5 @@ Written after the owners' brief (23 Dec 2026): *"game is in production, ads are 
 1. ✅ **Size fix** (big paintings lossy, 23 Dec) → download ~82 → ~62 MB (the cloud save is already in the code; tested in internal testing before the big release).
 2. ✅ **How to play + home tour** (with the kitten, 23 Dec) → 0.4.0, together with the Rate-us card, a Share button, World 4/5 achievements.
 3. **Store listing refresh** (owners, with our text/screenshot help) — can run alongside 1–2.
-4. **Replay content:** star challenges and/or Hard mode for the 50 levels (no new art).
+4. ✅ **Replay content:** star challenges (23 Dec). (Hard mode: later, if wanted.)
 5. **World 6 Moonlight Night** (cheapest new world, harder level rules from §14.3) → then Volcano → Space → Beneath the Ocean (swimming last: biggest new mechanic).

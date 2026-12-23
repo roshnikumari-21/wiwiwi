@@ -320,6 +320,15 @@ func _add_spot(i: int, level: LevelData, is_next: bool, held := false) -> void:
 		star.position = Vector2(size.x * 0.5 + (s - 1) * (STAR_SIZE - 2) - STAR_SIZE * 0.5, size.y - 18 - (6 if s == 1 else 0))
 		button.add_child(star)
 
+	var done := SaveManager.challenges(level.id)
+	for c in 3:   # the star challenges: gold dots when done
+		var dot := ChallengeDot.new()
+		dot.on = GameState.CHALLENGES[c] in done
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dot.size = Vector2(22, 22)
+		dot.position = Vector2(size.x * 0.5 + (c - 1) * 26 - 11, size.y + 8)
+		button.add_child(dot)
+
 	if is_next:
 		_place_kitten(spot)
 		# Tweens belong to the node they move, so they stop when show_world() clears the map.
@@ -381,3 +390,15 @@ func _notification(what: int) -> void:
 
 func _go_home() -> void:
 	SceneTransition.change_scene("res://ui/screens/main_menu.tscn")
+
+## A star challenge under a level on the map: a gold dot when done, a faint ring when not.
+class ChallengeDot extends Control:
+	var on := false
+	func _draw() -> void:
+		var c := size * 0.5
+		if on:
+			draw_circle(c, 10.5, Color(0.45, 0.25, 0.08))
+			draw_circle(c, 8.0, Color(1.0, 0.8, 0.2))
+		else:
+			draw_circle(c, 9.5, Color(0.45, 0.25, 0.08, 0.55))
+			draw_circle(c, 7.0, Color(1, 1, 1, 0.55))

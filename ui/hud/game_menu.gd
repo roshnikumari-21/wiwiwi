@@ -227,7 +227,9 @@ func show_complete(stars: int, coins: int, coin_total: int, has_yarn: bool, has_
 			star.scale = Vector2.ONE
 	_stars.show()
 	_title("RESULT_WIN")
-	var middle := _row([_kitten("cheer"), _score(coins, coin_total, has_yarn)])
+	var score := _score(coins, coin_total, has_yarn)
+	score.add_child(_challenge_row())
+	var middle := _row([_kitten("cheer"), score])
 	middle.add_theme_constant_override("separation", 50)
 	_box.add_child(middle)
 	if can_double:
@@ -569,6 +571,65 @@ func _score(coins: int, coin_total: int, has_yarn: bool) -> Control:
 	yarn_row.add_child(yarn_label)
 	column.add_child(yarn_row)
 	return column
+
+const HEART := preload("res://assets/art/objects/heart_full.png")
+
+## The star challenges of the level just finished: done (bright, with a tick) or not (pale), the new
+## ones pop with "+10". The time badge shows this run's time and the target, e.g. "1:12 / 1:40".
+func _challenge_row() -> Control:
+	var row := HBoxContainer.new()
+	row.name = "Challenges"
+	row.add_theme_constant_override("separation", 18)
+	var done := SaveManager.challenges(GameState.current_level_id)
+	for c in GameState.CHALLENGES:
+		var badge := VBoxContainer.new()
+		badge.name = "Challenge_" + c
+		badge.alignment = BoxContainer.ALIGNMENT_CENTER
+		badge.add_theme_constant_override("separation", 0)
+		var on: bool = c in done
+		var pic: Control
+		if c == "time":
+			pic = Clock.new()
+			pic.custom_minimum_size = Vector2(58, 58)
+			pic.modulate = Color.WHITE if on else Color(1, 1, 1, 0.3)
+		else:
+			pic = _icon(COIN if c == "coins" else HEART, 58, Color.WHITE if on else Color(0.3, 0.27, 0.25, 0.35))
+		pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		badge.add_child(pic)
+		var text := Label.new()
+		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		text.add_theme_font_size_override("font_size", 24)
+		text.add_theme_color_override("font_color", BROWN if on else Color(0.55, 0.45, 0.38))
+		if c == "time":
+			text.text = "%s / %s" % [_clock(GameState.play_time), _clock(GameState.par_time)]
+		else:
+			text.text = "CHALLENGE_" + c.to_upper()
+		if c in GameState.new_challenges:
+			text.text = "+%d  " % GameState.CHALLENGE_COINS + tr(text.text)
+			text.add_theme_color_override("font_color", Color(0.25, 0.55, 0.12))
+			badge.pivot_offset = Vector2(60, 40)
+			badge.scale = Vector2(0.5, 0.5)
+			var pop := create_tween()
+			pop.tween_interval(1.2)
+			pop.tween_property(badge, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		badge.add_child(text)
+		row.add_child(badge)
+	return row
+
+static func _clock(seconds: float) -> String:
+	var s := int(ceilf(seconds))
+	return "%d:%02d" % [s / 60, s % 60]
+
+## A small drawn clock face for the time challenge (no extra art).
+class Clock extends Control:
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.5 - 3.0
+		draw_circle(c, r, Color(0.36, 0.2, 0.1))
+		draw_circle(c, r - 4.0, Color(1.0, 0.9, 0.55))
+		draw_line(c, c + Vector2(0, -r * 0.6), Color(0.36, 0.2, 0.1), 4.0, true)
+		draw_line(c, c + Vector2(r * 0.45, 0), Color(0.36, 0.2, 0.1), 4.0, true)
+		draw_circle(c, 3.5, Color(0.36, 0.2, 0.1))
 
 func _icon(texture: Texture2D, size: float, tint: Color) -> TextureRect:
 	var icon := TextureRect.new()

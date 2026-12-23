@@ -43,6 +43,20 @@ func is_done(level_id: String) -> bool:
 func stars(level_id: String) -> int:
 	return _level(level_id).get("stars", 0)
 
+## Star challenges done in a level ("coins", "flawless", "time").
+func challenges(level_id: String) -> Array:
+	return _level(level_id).get("challenges", [])
+
+func best_time(level_id: String) -> float:
+	return float(_level(level_id).get("best_time", 0.0))
+
+## Challenges done over all levels, and how many there are (3 per level).
+func total_challenges() -> Vector2i:
+	var got := 0
+	for level in GameState.catalog.levels:
+		got += challenges(level.id).size()
+	return Vector2i(got, GameState.catalog.levels.size() * GameState.CHALLENGES.size())
+
 func has_yarn(level_id: String) -> bool:
 	return _level(level_id).get("yarn", false)
 
@@ -63,13 +77,22 @@ func is_unlocked(level_id: String) -> bool:
 	return false
 
 ## Keeps the best result: stars and coins never go down, a found Golden Yarn stays found.
-func record_result(level_id: String, star_count: int, coins: int, yarn: bool) -> void:
+func record_result(level_id: String, star_count: int, coins: int, yarn: bool, challenges := [], time := 0.0) -> void:
 	var old := _level(level_id)
+	var done: Array = old.get("challenges", []).duplicate()
+	for c in challenges:
+		if c not in done:
+			done.append(c)
+	var best := float(old.get("best_time", 0.0))
+	if time > 0.0 and (best <= 0.0 or time < best):
+		best = time
 	_data["levels"][level_id] = {
 		"done": true,
 		"stars": maxi(old.get("stars", 0), star_count),
 		"best_coins": maxi(old.get("best_coins", 0), coins),
 		"yarn": old.get("yarn", false) or yarn,
+		"challenges": done,
+		"best_time": snappedf(best, 0.1),
 	}
 	save_game()
 	progress_changed.emit()
@@ -143,7 +166,12 @@ func _on_level_completed(star_count: int, coins: int, _coin_total: int, yarn: bo
 	_data["stats"]["coins_ever"] = stat("coins_ever") + coins
 	if GameState.hearts == GameState.MAX_HEARTS:
 		_data["stats"]["flawless"] = 1   # finished a level without losing a heart
-	record_result(GameState.current_level_id, star_count, coins, yarn)
+	var met := GameState.challenges_met()
+	var before := challenges(GameState.current_level_id)
+	GameState.new_challenges = met.filter(func(c): return c not in before)
+	if not GameState.new_challenges.is_empty():   # a little reward, the first time each is done
+		_change_purse(GameState.new_challenges.size() * GameState.CHALLENGE_COINS)
+	record_result(GameState.current_level_id, star_count, coins, yarn, met, GameState.play_time)
 
 ## Stars won over all levels, and how many there are to win (3 per level).
 func total_stars() -> Vector2i:
@@ -262,6 +290,8 @@ func merge_cloud(cloud_bytes_in: PackedByteArray) -> bool:
 			"stars": maxi(int(a.get("stars", 0)), int(b.get("stars", 0))),
 			"best_coins": maxi(int(a.get("best_coins", 0)), int(b.get("best_coins", 0))),
 			"yarn": a.get("yarn", false) or b.get("yarn", false),
+			"challenges": _union(a.get("challenges", []), b.get("challenges", [])),
+			"best_time": _best_time(float(a.get("best_time", 0.0)), float(b.get("best_time", 0.0))),
 		}
 	for cat in cloud["cosmetics"]:
 		if cat not in mine["cosmetics"] and CatSkins.find(cat).id == cat:
@@ -294,6 +324,20 @@ func merge_cloud(cloud_bytes_in: PackedByteArray) -> bool:
 	save_game()
 	progress_changed.emit()
 	return true
+
+func _union(a: Array, b: Array) -> Array:
+	var out := a.duplicate()
+	for x in b:
+		if x not in out:
+			out.append(x)
+	return out
+
+func _best_time(a: float, b: float) -> float:
+	if a <= 0.0:
+		return b
+	if b <= 0.0:
+		return a
+	return minf(a, b)
 
 func _level(level_id: String) -> Dictionary:
 	return _data["levels"].get(level_id, {})

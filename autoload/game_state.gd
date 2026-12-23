@@ -19,7 +19,14 @@ var hearts: int = MAX_HEARTS
 var coins: int = 0
 var coin_total: int = 0
 var has_yarn: bool = false
-var revive_used := false   ## "Watch an ad to continue" already used in this attempt (once per attempt)
+var revive_used := false
+## Star challenges (owners, 23 Dec 2026): extra goals in every level. "coins" = every coin (boxes too),
+## "flawless" = no heart lost and no revive ad, "time" = finished within the level's target time.
+const CHALLENGES := ["coins", "flawless", "time"]
+const CHALLENGE_COINS := 10   ## coins for each challenge the first time it's done (purse only)
+var play_time := 0.0          ## s played in this attempt (not while paused or after the end)
+var par_time := 0.0           ## s: the level's target time (Level._par_time)
+var new_challenges: Array = []   ## challenges done for the first time at the last finish   ## "Watch an ad to continue" already used in this attempt (once per attempt)
 
 func _ready() -> void:
 	# Physics interpolation (project setting) draws things BETWEEN physics steps, so on 90/120 Hz phones
@@ -61,6 +68,8 @@ func begin_attempt(level_id: String, coins_in_level: int) -> void:
 	coin_total = coins_in_level
 	has_yarn = false
 	revive_used = false
+	play_time = 0.0
+	new_challenges = []
 	Events.hearts_changed.emit(hearts)
 
 ## Returns true if the cat still has hearts left.
@@ -68,6 +77,17 @@ func lose_heart() -> bool:
 	hearts = max(hearts - 1, 0)
 	Events.hearts_changed.emit(hearts)
 	return hearts > 0
+
+## The challenges this finish meets (call when the level is won).
+func challenges_met() -> Array:
+	var met := []
+	if coin_total > 0 and coins >= coin_total:
+		met.append("coins")
+	if hearts == MAX_HEARTS and not revive_used:
+		met.append("flawless")
+	if par_time > 0.0 and play_time <= par_time:
+		met.append("time")
+	return met
 
 ## ★ reach the goal · ★★ at least 80 % of the coins · ★★★ the Golden Yarn.
 func stars() -> int:

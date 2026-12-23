@@ -78,6 +78,7 @@ func _ready() -> void:
 	for crate in get_tree().get_nodes_in_group("coin_crates"):   # coins hidden in bump crates count too
 		coin_total += crate.coins
 	GameState.begin_attempt(level_id, coin_total)
+	GameState.par_time = _par_time()
 	_respawn_point = spawn.global_position
 	player.energy = start_energy
 	Events.energy_changed.emit(player.energy)
@@ -232,7 +233,17 @@ func _check_firsts() -> void:
 			SaveManager.set_setting("seen_hints", seen)
 			return
 
-func _process(_delta: float) -> void:
+## The level's target time for the "time" challenge: the run along the level at full speed, times
+## PAR_FACTOR for jumps, planks and waiting on enemies, rounded up to 5 s. (Owners can tune it.)
+const PAR_FACTOR := 2.4
+
+func _par_time() -> float:
+	var run := bounds.size.x / maxf(player.run_speed, 1.0)
+	return ceilf(run * PAR_FACTOR / 5.0) * 5.0
+
+func _process(delta: float) -> void:
+	if not _over and not get_tree().paused:
+		GameState.play_time += delta
 	if _guide:   # a hint never sits on top of a card or the pause menu
 		_guide.visible = not hud.menu.visible
 	if not _firsts.is_empty() and not _over and not hud.menu.visible and Engine.get_process_frames() % 6 == 0:

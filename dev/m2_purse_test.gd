@@ -17,12 +17,13 @@ func _run() -> void:
 	_check("a new game starts with an empty purse", save.purse() == 0, save.purse())
 	gs.current_level_id = "w1_01"
 	events.level_completed.emit(2, 18, 20, false)
-	_check("finishing a level puts its coins in the purse", save.purse() == 18, save.purse())
+	# (+10 the first time a star challenge is done: here "no hearts lost"; "all coins" needs a real level)
+	_check("finishing a level puts its coins in the purse (+10 'no hearts lost')", save.purse() == 18 + 10, save.purse())
 	events.level_completed.emit(3, 20, 20, true)
-	_check("a replay earns its coins again", save.purse() == 38, save.purse())
+	_check("a replay earns its coins again (no bonus twice)", save.purse() == 28 + 20, save.purse())
 	_check("best result kept: 3 stars, yarn found", save.stars("w1_01") == 3 and save.has_yarn("w1_01"), "")
-	_check("can't spend more than the purse holds", not save.spend_coins(50) and save.purse() == 38, save.purse())
-	_check("spending takes the coins", save.spend_coins(30) and save.purse() == 8, save.purse())
+	_check("can't spend more than the purse holds", not save.spend_coins(60) and save.purse() == 48, save.purse())
+	_check("spending takes the coins", save.spend_coins(40) and save.purse() == 8, save.purse())
 	save.load_game()
 	_check("the purse is still there after a reload", save.purse() == 8, save.purse())
 	var n: int = root.get_node("GameState").catalog.levels.size()   # every built level, all worlds
