@@ -13,6 +13,7 @@ const DEFAULT_SETTINGS := {
 	"controls_size": 1.0,   ## touch-button size, 0.6..1.4
 	"tour_done": false,     ## the kitten's home page tour was shown (or skipped)
 	"hints_done": false,    ## the kitten's how-to-play hints in level 1-1 were shown
+	"seen_hints": [],       ## the kitten's "first time" hints already shown (mushroom, ice, mole...)
 }
 
 var save_path := "user://save.json"        ## tests point these somewhere else

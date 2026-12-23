@@ -147,3 +147,15 @@ HINT_SLIME,Jump on a slime to squish it. Don't walk into it!
 HINT_PLANK,Ride the moving plank across the water.
 HINT_GOAL,Someone is waiting for me! Run to them for a hug.
 HINT_HEARTS,"I have 3 hearts. Lose them all and the level starts again."
+FIRST_MUSHROOM,"A bouncy mushroom! Land on it to fly up high. Hold jump for a big bounce."
+FIRST_CRUMBLE,Cracked tiles crumble when I stand on them. Keep running!
+FIRST_HOPPER,This slime hops! Wait for it to land, then jump on it or over it.
+FIRST_CRATE,Bump a box from below to get coins out of it!
+FIRST_HEDGEHOG,"Hedgehogs are prickly! Don't land on them, jump right over."
+FIRST_PENGUIN,"Penguins slide fast! Jump over them, or land on top to squish them."
+FIRST_MOLE,"When the sand trembles, a mole pops up! Don't stand on it."
+FIRST_FALL_CONE,"Watch the shadow! A pinecone is about to fall."
+FIRST_FALL_ICICLE,"Icicles fall when I walk below! Watch for the shadow."
+FIRST_FALL_COCONUT,"Coconuts drop from palm trees! Watch for the shadow."
+FIRST_ICE,"Ice is slippery! I slide a long way, so stop early."
+FIRST_QUICKSAND,"Quicksand! Keep moving across it, or I'll sink."

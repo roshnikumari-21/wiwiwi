@@ -111,6 +111,7 @@ func show_settings(from_pause := false) -> void:
 	if not from_pause:   # on the home page: the kitten's tour again (and her hints in 1-1 next time)
 		bottom.append(_button("SET_HOW_TO_PLAY", "brown", "none", settings_closed, 330, func():
 			SaveManager.set_setting("hints_done", false)
+			SaveManager.set_setting("seen_hints", [])
 			tour_requested.emit()))
 	if Ads.privacy_choices_needed():   # players in Europe / UK / Switzerland: change their ad consent
 		bottom.append(_button("SET_PRIVACY", "brown", "none", settings_closed, 330, Ads.show_privacy_choices))

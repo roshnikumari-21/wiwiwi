@@ -48,6 +48,7 @@ func _ready() -> void:
 	Events.checkpoint_reached.connect(func(point: Vector2): _respawn_point = point)
 	if level_id == "w1_01" and not SaveManager.get_setting("hints_done"):
 		_start_hints()
+	_find_firsts()
 	Events.player_hurt.connect(_on_hurt)
 	Events.player_fell_in_water.connect(_on_fell_in_water)
 	for goal in get_tree().get_nodes_in_group("goal"):
@@ -169,8 +170,72 @@ func _start_hints() -> void:
 	Events.player_hurt.connect(hurt_hint, CONNECT_ONE_SHOT)
 	Events.level_completed.connect(func(_s, _c, _t, _y): SaveManager.set_setting("hints_done", true), CONNECT_ONE_SHOT)
 
+## The first time each new thing comes on screen in any level, the kitten says what it is
+## (owners, 23 Dec 2026: "how to play" for the later worlds too). Seen ones are remembered.
+const FIRST_AHEAD := 900.0   ## px in front of the cat a thing counts as "coming"
+const FIRST_GAP := 6.0       ## s at least between two of these hints
+var _firsts: Array = []      ## [node, hint key] still to explain in this level
+var _last_first := -100.0
+
+## What each object is, for its hint (or "" for nothing new).
+func _first_key(node: Node) -> String:
+	var scene := node.scene_file_path.get_file().get_basename()
+	match scene:
+		"mushroom": return "FIRST_MUSHROOM"
+		"crumble_tile": return "FIRST_CRUMBLE"
+		"hopper_slime": return "FIRST_HOPPER"
+		"bump_crate": return "FIRST_CRATE"
+		"hedgehog": return "FIRST_HEDGEHOG"
+		"penguin": return "FIRST_PENGUIN"
+		"mole": return "FIRST_MOLE"
+		"pinecone": return "FIRST_FALL_" + String(node.get("look")).to_upper()   # cone / icicle / coconut
+		"ground_block":
+			var ground: String = node.get("theme")
+			if ground == "ice":
+				return "FIRST_ICE"
+			if ground == "quicksand":
+				return "FIRST_QUICKSAND"
+	return ""
+
+func _find_firsts() -> void:
+	var seen: Array = SaveManager.get_setting("seen_hints")
+	var keys := {}
+	for node in find_children("*", "", true, false):
+		if node.scene_file_path == "" or node == player:
+			continue
+		var key := _first_key(node)
+		if key != "" and key not in seen and not keys.has(key):
+			keys[key] = true
+			_firsts.append([node, key])
+
+func _check_firsts() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_first < FIRST_GAP:
+		return
+	var x := player.global_position.x
+	for i in _firsts.size():
+		var node: Node2D = _firsts[i][0]
+		if not is_instance_valid(node):
+			continue
+		var dx := node.global_position.x - x
+		if dx > -200.0 and dx < FIRST_AHEAD:
+			var key: String = _firsts[i][1]
+			_firsts.remove_at(i)
+			if _guide == null:
+				_guide = KittenGuide.new()
+				_guide.name = "Hints"
+				add_child(_guide)
+			_guide.hint(key)
+			_last_first = now
+			var seen: Array = SaveManager.get_setting("seen_hints").duplicate()
+			seen.append(key)
+			SaveManager.set_setting("seen_hints", seen)
+			return
+
 func _process(_delta: float) -> void:
-	if _guide == null or _next_hint >= HINTS.size() or _over:
+	if not _firsts.is_empty() and not _over and Engine.get_process_frames() % 6 == 0:
+		_check_firsts()
+	if _guide == null or _next_hint >= HINTS.size() or _over or level_id != "w1_01" or SaveManager.get_setting("hints_done"):
 		return
 	if player.global_position.x >= HINTS[_next_hint][0]:
 		var key: String = HINTS[_next_hint][1]
