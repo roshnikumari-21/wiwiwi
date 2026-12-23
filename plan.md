@@ -601,7 +601,7 @@ Written after the owners' brief (23 Dec 2026): *"game is in production, ads are 
 ### 14.6 Pending work carried over (reminders)
 | Item | Who | Status |
 |---|---|---|
-| Release 0.3.1 (cloud save) — Saved games ON in Play Console, internal test, Production | owners + us | **next** |
+| Cloud save (0.3.1 code) — ships with the big 10-worlds release; Saved games ON in Play Console before it | owners + us | waits (owners' decision) |
 | AdMob payments: bank account + US tax form (W-8BEN-E, with the CA) | owners | open since 19 Nov |
 | AdMob test devices for the owners' phones (Ad inspector: "Flick twice") | owners | open |
 | Confirm AdMob app review passed / ads fill in AdMob reports | owners | ads reported working 23 Dec |
@@ -614,9 +614,9 @@ Written after the owners' brief (23 Dec 2026): *"game is in production, ads are 
 | Optional art: painted sunset far layer; thin quicksand | owners | optional |
 
 ### 14.7 Proposed order (one step at a time, owners approve each)
-**Release decision (owners, 23 Dec 2026):** the next big public release comes **when all 10 worlds (100 levels) are built**; until then we build and test privately (internal testing / test APKs), like the World 1–5 push. ⚠ Open question to the owners: ship the small 0.3.1 save fix earlier anyway (players lose progress on reinstall today), or wait for the big release.
+**Release decision (owners, 23 Dec 2026):** the next big public release comes **when all 10 worlds (100 levels) are built**; until then we build and test privately (internal testing / test APKs), like the World 1–5 push. **Decided (owners, 23 Dec 2026): the 0.3.1 save fix waits for the big release** (players on 0.3.0 keep losing progress on reinstall until then; the website's cloud-save text stays as it is). Turn on Saved games in Play Console before that release.
 **Star challenges** (explained to the owners 23 Dec): optional goals per level (e.g. collect every coin, finish without losing a heart, finish under a time), each worth a badge; they work on **all levels, the existing 50 included**, so they come **before World 6** (step 4) and every new world gets them automatically.
-1. **0.3.1 + size fix** → progress kept after reinstall, download ~15–20 MB smaller.
+1. **Size fix** (big paintings lossy) → download ~15–20 MB smaller (the cloud save is already in the code; tested in internal testing before the big release).
 2. **How to play + home tour** (with the kitten) → 0.4.0, together with the Rate-us card, a Share button, World 4/5 achievements.
 3. **Store listing refresh** (owners, with our text/screenshot help) — can run alongside 1–2.
 4. **Replay content:** star challenges and/or Hard mode for the 50 levels (no new art).
