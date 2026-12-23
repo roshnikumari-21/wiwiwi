@@ -17,6 +17,7 @@ const BOLD := preload("res://assets/fonts/Fredoka-Bold.ttf")
 const BROWN := Color(0.36, 0.2, 0.1)
 const CREAM := Color(1.0, 0.97, 0.88)
 const HINT_TIME := 4.5   ## s a hint stays on screen
+const HINT_BG_ALPHA := 0.62   ## how solid the hint bubble's cream is (1 = solid)
 
 var _steps: Array = []
 var _step := -1
@@ -133,15 +134,16 @@ func _make_bubble(big: bool) -> void:
 	_bubble.name = "Bubble"
 	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box := StyleBoxFlat.new()
-	box.bg_color = CREAM
-	box.border_color = BROWN
+	# during play the bubble is see-through (owners, 23 Dec 2026), so the level shows behind it
+	box.bg_color = CREAM if big else Color(CREAM, HINT_BG_ALPHA)
+	box.border_color = BROWN if big else Color(1.0, 0.99, 0.94, 0.95)   # a soft cream edge (frosted look)
 	box.set_border_width_all(6)
 	box.set_corner_radius_all(40)
 	box.content_margin_left = 28
 	box.content_margin_right = 40
 	box.content_margin_top = 18
 	box.content_margin_bottom = 18
-	box.shadow_color = Color(0, 0, 0, 0.25)
+	box.shadow_color = Color(0, 0, 0, 0.25 if big else 0.1)
 	box.shadow_size = 10
 	_bubble.add_theme_stylebox_override("panel", box)
 	var row := HBoxContainer.new()
