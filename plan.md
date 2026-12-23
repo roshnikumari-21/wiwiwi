@@ -567,6 +567,7 @@ Written after the owners' brief (23 Dec 2026): *"game is in production, ads are 
 ### 14.2 Gap 2 — game size (it has grown)
 - **Measured 23 Dec (0.3.0 AAB, 108 MB):** game content **49.6 MB** (was 11 MB at the 31 Oct size pass), engine 24.5 MB (64-bit) + 25.9 MB (32-bit), other 7.7 MB. A phone downloads one engine + content ≈ **75–80 MB**.
 - **Biggest cause found:** the five taller middle backgrounds painted in November (`assets/art/backgrounds/*/bg_mid.png`, 3.2–4.2 MB each) and the aurora far layer are imported **lossless** (`compress/mode=0`), against our own rule "big paintings lossy WebP" (§12 App size). Maps are lossy (mode 1, q 0.85). Fix = switch every large painting to lossy (q 0.8–0.85): expected **~15–20 MB less**, no visible change at phone size. Also check the backgrounds' pixel size against what the screen ever shows (some are 2,500–3,300 px wide; the screen shows ~1,920 × parallax) and shrink where safe.
+- ✅ **Done 23 Dec 2026:** the 10 lossless paintings (forest / sand / snow / town `bg_far` + `bg_mid`, snow `bg_far_night`, `map_w5`) switched to lossy WebP q0.85 (`.import` `compress/mode=1`). Each went from ~1.6–2.9 MB to ~0.1–0.4 MB. Before/after screenshots at the phone's size: no visible difference (mean pixel change ~1/255). **Release bundle: game content 49.6 → 30.0 MB; AAB 108 → 88 MB; per-phone download ~82 → ~62 MB.** What's left of the 30 MB: music ~9.6 MB, all other pictures ~20 MB. (The project folder move had left the import cache empty: a full `--import` rebuilt it.)
 - **Music:** 5 world tracks × ~1.7 MB + home 0.8 MB = 9 MB — fine; a new world's track should stay ≤ 1.7 MB (OGG ~96 kbps).
 - **Rules for every new world (sustainable growth):** (1) **reuse first**: recolour shaders (like `slime_recolor`, `cat_recolor`, the aurora/sunset/sandstorm sky tricks) and existing objects before new art; (2) new art cut near its on-screen size, big paintings lossy; (3) a world's budget ≈ **+3–5 MB** (one far + one mid background, a small tile kit, one enemy, one track); (4) check the release AAB size at each world and note it here; (5) if per-phone download passes ~120 MB: a custom Godot export template without 3D (engine ~24 → ~10 MB per CPU type), then Play Asset Delivery for later worlds (download a world when it's opened). Google Play's limit is 200 MB per phone download (⚠ verify).
 
@@ -609,14 +610,14 @@ Written after the owners' brief (23 Dec 2026): *"game is in production, ads are 
 | Website: Next.js 16.4.3 security upgrade | us | open |
 | Own AdMob unit for the home-page free coins (now shares the 2× unit) | owners, optional | open |
 | Premium "Remove ads" one-time purchase (§13.2) | to decide | not started |
-| Size fix: big paintings lossy (§14.2) | us | **next** |
+| Size fix: big paintings lossy (§14.2) | us | ✅ done 23 Dec (−20 MB) |
 | 4-2 / 4-3 penguin borderline timing in the auto play-test | — | owners: leave as is |
 | Optional art: painted sunset far layer; thin quicksand | owners | optional |
 
 ### 14.7 Proposed order (one step at a time, owners approve each)
 **Release decision (owners, 23 Dec 2026):** the next big public release comes **when all 10 worlds (100 levels) are built**; until then we build and test privately (internal testing / test APKs), like the World 1–5 push. **Decided (owners, 23 Dec 2026): the 0.3.1 save fix waits for the big release** (players on 0.3.0 keep losing progress on reinstall until then; the website's cloud-save text stays as it is). Turn on Saved games in Play Console before that release.
 **Star challenges** (explained to the owners 23 Dec): optional goals per level (e.g. collect every coin, finish without losing a heart, finish under a time), each worth a badge; they work on **all levels, the existing 50 included**, so they come **before World 6** (step 4) and every new world gets them automatically.
-1. **Size fix** (big paintings lossy) → download ~15–20 MB smaller (the cloud save is already in the code; tested in internal testing before the big release).
+1. ✅ **Size fix** (big paintings lossy, 23 Dec) → download ~82 → ~62 MB (the cloud save is already in the code; tested in internal testing before the big release).
 2. **How to play + home tour** (with the kitten) → 0.4.0, together with the Rate-us card, a Share button, World 4/5 achievements.
 3. **Store listing refresh** (owners, with our text/screenshot help) — can run alongside 1–2.
 4. **Replay content:** star challenges and/or Hard mode for the 50 levels (no new art).
