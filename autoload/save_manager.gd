@@ -14,6 +14,7 @@ const DEFAULT_SETTINGS := {
 	"tour_done": false,     ## the kitten's home page tour was shown (or skipped)
 	"hints_done": false,    ## the kitten's how-to-play hints in level 1-1 were shown
 	"seen_hints": [],       ## the kitten's "first time" hints already shown (mushroom, ice, mole...)
+	"rated": false,         ## tapped "Rate us" once: the button isn't offered again
 }
 
 var save_path := "user://save.json"        ## tests point these somewhere else

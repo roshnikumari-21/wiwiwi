@@ -233,7 +233,9 @@ func _check_firsts() -> void:
 			return
 
 func _process(_delta: float) -> void:
-	if not _firsts.is_empty() and not _over and Engine.get_process_frames() % 6 == 0:
+	if _guide:   # a hint never sits on top of a card or the pause menu
+		_guide.visible = not hud.menu.visible
+	if not _firsts.is_empty() and not _over and not hud.menu.visible and Engine.get_process_frames() % 6 == 0:
 		_check_firsts()
 	if _guide == null or _next_hint >= HINTS.size() or _over or level_id != "w1_01" or SaveManager.get_setting("hints_done"):
 		return

@@ -261,7 +261,39 @@ func show_world_complete(world: int, total_stars: int, max_stars: int) -> void:
 	_box.add_child(star_row)
 	_box.add_child(_row([_button("RESULT_MAP", "brown", "none", map_pressed, 260),
 		_button("BTN_HOME", "green", "home", home_pressed, 320)]))
+	# A world finished = a happy moment: gently offer "Rate us" (until tapped once) and "Share".
+	var extras := [_button("SHARE_BUTTON", "yellow", "none", settings_closed, 300, share_game)]
+	if not SaveManager.get_setting("rated"):
+		extras.push_front(_button("RATE_BUTTON", "yellow", "none", settings_closed, 340, rate_game))
+	var extra_row := _row(extras)
+	extra_row.name = "Extras"
+	for b in extras:
+		b.custom_minimum_size.y = 96
+		b.add_theme_font_size_override("font_size", 40)
+	_box.add_child(extra_row)
 	_open(0.6)
+
+const STORE_APP := "market://details?id=com.digicraft.wiwiwi"
+const STORE_WEB := "https://play.google.com/store/apps/details?id=com.digicraft.wiwiwi"
+
+## Opens wiwiwi's Play Store page (the app on a phone, the web page on a PC), where the player can
+## leave stars and a review. Asked for only from the World complete card, and not again once tapped.
+func rate_game() -> void:
+	SaveManager.set_setting("rated", true)
+	if OS.has_feature("android"):
+		OS.shell_open(STORE_APP)
+	else:
+		OS.shell_open(STORE_WEB)
+	var rate := _box.find_child("RATE_BUTTON", true, false)
+	if rate:
+		rate.queue_free()
+
+## Share the game: opens WhatsApp (very common for our players) with a ready message and the Play link;
+## the link is also copied, to paste anywhere else. (A full Android share sheet would need a plugin.)
+func share_game() -> void:
+	var text := tr("SHARE_TEXT") % STORE_WEB
+	DisplayServer.clipboard_set(text)
+	OS.shell_open("https://wa.me/?text=" + text.uri_encode())
 
 ## After a world's last level, on the map: "World 2 unlocked!", the world's name, the kitten cheering
 ## and "Let's go!" (emits next_pressed; the map then moves on to the new world).

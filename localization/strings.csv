@@ -159,3 +159,6 @@ FIRST_FALL_ICICLE,"Icicles fall when I walk below! Watch for the shadow."
 FIRST_FALL_COCONUT,"Coconuts drop from palm trees! Watch for the shadow."
 FIRST_ICE,"Ice is slippery! I slide a long way, so stop early."
 FIRST_QUICKSAND,"Quicksand! Keep moving across it, or I'll sink."
+RATE_BUTTON,Rate us ★
+SHARE_BUTTON,Share
+SHARE_TEXT,"I'm playing wiwiwi, a cozy cat platformer! Help the kitten find her way home: %s"
