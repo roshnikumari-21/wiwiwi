@@ -614,6 +614,8 @@ Written after the owners' brief (23 Dec 2026): *"game is in production, ads are 
 | Optional art: painted sunset far layer; thin quicksand | owners | optional |
 
 ### 14.7 Proposed order (one step at a time, owners approve each)
+**Release decision (owners, 23 Dec 2026):** the next big public release comes **when all 10 worlds (100 levels) are built**; until then we build and test privately (internal testing / test APKs), like the World 1–5 push. ⚠ Open question to the owners: ship the small 0.3.1 save fix earlier anyway (players lose progress on reinstall today), or wait for the big release.
+**Star challenges** (explained to the owners 23 Dec): optional goals per level (e.g. collect every coin, finish without losing a heart, finish under a time), each worth a badge; they work on **all levels, the existing 50 included**, so they come **before World 6** (step 4) and every new world gets them automatically.
 1. **0.3.1 + size fix** → progress kept after reinstall, download ~15–20 MB smaller.
 2. **How to play + home tour** (with the kitten) → 0.4.0, together with the Rate-us card, a Share button, World 4/5 achievements.
 3. **Store listing refresh** (owners, with our text/screenshot help) — can run alongside 1–2.
