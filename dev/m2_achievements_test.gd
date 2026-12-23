@@ -64,6 +64,14 @@ func _run() -> void:
 		save.add_coins(1600)
 		save.buy_cat(skin)
 	_check("all 6 cats: Cat Collector", ["unlock", ID.cat_collector] in ach.calls, ach.calls)
+	_check("finishing Worlds 2-5 (their level 10): Sunset Stroll, Forest Friend, Snow Paws, Sandy Paws",
+		[ID.sunset_stroll, ID.forest_friend, ID.snow_paws, ID.sandy_paws].all(func(i): return ["unlock", i] in ach.calls), ach.calls)
+	_check("...but not their all-stars ones yet (1 star each)", not ach.calls.any(func(c): return c[1] == ID.golden_hour), "")
+	ach.calls.clear()
+	for level in root.get_node("GameState").catalog.in_world(2):
+		save.record_result(level.id, 3, 0, false)
+	_check("all 30 stars in World 2: Golden Hour", ["unlock", ID.golden_hour] in ach.calls, ach.calls)
+	_check("...and not World 3's Leafy Legend", not ach.calls.any(func(c): return c[1] == ID.leafy_legend), "")
 
 	# Old save (before stats existed): the purse counts as coins collected
 	var old: Dictionary = save._migrate({"version": 1, "levels": {}, "wallet": {"coins": 120}})

@@ -1,5 +1,5 @@
 """Achievement icons for Google Play Games (512 x 512 PNG), made from the game's own art so they match it
-and cost nothing: each world's map picture as the background, softly blurred and framed, with
+and cost nothing: round golden medallions like World 1's icons, each world's map picture inside, softly blurred, with
   - "finish World N":     the kitten waving (cat_A13), big, in front of the world;
   - "all 30 stars in N":  three stars (the level-complete stars), the middle one bigger, the kitten small.
 
@@ -40,11 +40,32 @@ def background(world: int) -> Image.Image:
 
 
 def frame(img: Image.Image) -> Image.Image:
-    """A cream ring and a brown line round the edge, like the game's UI."""
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle((6, 6, SIZE - 7, SIZE - 7), radius=70, outline=CREAM, width=14)
-    d.rounded_rectangle((18, 18, SIZE - 19, SIZE - 19), radius=60, outline=BROWN, width=5)
-    return img
+    """A round golden medallion like World 1's icons: the picture inside a circle with a gold rim
+    (light top, deeper bottom, a thin brown edge); outside the circle is see-through."""
+    inner = 214
+    c = SIZE // 2
+    mask = Image.new("L", (SIZE, SIZE), 0)
+    ImageDraw.Draw(mask).ellipse((c - inner, c - inner, c + inner, c + inner), fill=255)
+    out = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    # gold rim: a vertical gradient disc behind the picture
+    rim = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    grad = Image.new("RGBA", (SIZE, SIZE))
+    gd = ImageDraw.Draw(grad)
+    for y in range(SIZE):
+        t = y / SIZE
+        gd.line((0, y, SIZE, y), fill=(int(255 - 40 * t), int(222 - 70 * t), int(120 - 80 * t), 255))
+    disc = Image.new("L", (SIZE, SIZE), 0)
+    ImageDraw.Draw(disc).ellipse((6, 6, SIZE - 7, SIZE - 7), fill=255)
+    rim.paste(grad, (0, 0), disc)
+    out.alpha_composite(rim)
+    d = ImageDraw.Draw(out)
+    d.ellipse((6, 6, SIZE - 7, SIZE - 7), outline=BROWN, width=6)
+    d.ellipse((c - inner - 14, c - inner - 14, c + inner + 14, c + inner + 14), outline=(255, 244, 200, 255), width=4)
+    pic = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    pic.paste(img, (0, 0), mask)
+    out.alpha_composite(pic)
+    d.ellipse((c - inner, c - inner, c + inner, c + inner), outline=BROWN, width=5)
+    return out
 
 
 def shadowed(sprite: Image.Image) -> Image.Image:
@@ -69,27 +90,27 @@ def fit(sprite: Image.Image, width: int) -> Image.Image:
 
 def finish_icon(world: int) -> Image.Image:
     img = background(world)
-    cat = shadowed(fit(Image.open(CAT).convert("RGBA"), 400))
-    img.alpha_composite(cat, ((SIZE - cat.width) // 2, SIZE - cat.height - 22))
+    cat = shadowed(fit(Image.open(CAT).convert("RGBA"), 340))
+    img.alpha_composite(cat, ((SIZE - cat.width) // 2, SIZE - cat.height - 50))
     return frame(img)
 
 
 def stars_icon(world: int) -> Image.Image:
     img = background(world)
     star = Image.open(STAR).convert("RGBA")
-    for x, y, w in [(46, 120, 160), (306, 120, 160), (146, 50, 220)]:   # sides first, big middle on top
+    for x, y, w in [(86, 140, 130), (296, 140, 130), (171, 80, 170)]:   # sides first, big middle on top
         s = shadowed(fit(star, w))
         img.alpha_composite(s, (x - 24, y - 24))
-    cat = shadowed(fit(Image.open(CAT).convert("RGBA"), 230))
-    img.alpha_composite(cat, ((SIZE - cat.width) // 2, SIZE - cat.height - 18))
+    cat = shadowed(fit(Image.open(CAT).convert("RGBA"), 200))
+    img.alpha_composite(cat, ((SIZE - cat.width) // 2, SIZE - cat.height - 52))
     return frame(img)
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for w in WORLDS:
-        finish_icon(w).convert("RGB").save(OUT / f"w{w}_finish.png", optimize=True)
-        stars_icon(w).convert("RGB").save(OUT / f"w{w}_stars.png", optimize=True)
+        finish_icon(w).save(OUT / f"w{w}_finish.png", optimize=True)
+        stars_icon(w).save(OUT / f"w{w}_stars.png", optimize=True)
         print("world", w, "done")
 
 

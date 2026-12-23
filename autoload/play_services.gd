@@ -24,6 +24,22 @@ const ACHIEVEMENTS := {
 	"piggy_bank": "CgkI8qjHoLMHEAIQDQ",       ## incremental, 500 steps
 	"new_look": "CgkI8qjHoLMHEAIQDg",
 	"cat_collector": "CgkI8qjHoLMHEAIQDw",
+	# Worlds 2-5 (created 23 Dec 2026, 60 points each): finish the world / all 30 stars in it.
+	"sunset_stroll": "CgkI8qjHoLMHEAIQEA",
+	"golden_hour": "CgkI8qjHoLMHEAIQEQ",
+	"forest_friend": "CgkI8qjHoLMHEAIQEg",
+	"leafy_legend": "CgkI8qjHoLMHEAIQEw",
+	"snow_paws": "CgkI8qjHoLMHEAIQFA",
+	"frosty_star": "CgkI8qjHoLMHEAIQFQ",
+	"sandy_paws": "CgkI8qjHoLMHEAIQFg",
+	"desert_star": "CgkI8qjHoLMHEAIQFw",
+}
+## Worlds 2-5's pair of achievements: [finish the world, all its stars].
+const WORLD_ACHIEVEMENTS := {
+	2: ["sunset_stroll", "golden_hour"],
+	3: ["forest_friend", "leafy_legend"],
+	4: ["snow_paws", "frosty_star"],
+	5: ["sandy_paws", "desert_star"],
 }
 const STEPS := {"slime_squisher": 25, "piggy_bank": 500}   ## the incremental ones
 ## Leaderboards / achievements couldn't open: "unavailable" (not Android) or "sign_in_failed".
@@ -98,7 +114,15 @@ func achievement_targets() -> Dictionary:
 	var cats := 0
 	for skin in CatSkins.ALL:
 		cats += int(SaveManager.owns_cat(skin.id))
-	return {
+	var worlds := {}
+	for world in WORLD_ACHIEVEMENTS:
+		var levels := GameState.catalog.in_world(world)
+		var world_stars := 0
+		for level in levels:
+			world_stars += SaveManager.stars(level.id)
+		worlds[WORLD_ACHIEVEMENTS[world][0]] = SaveManager.is_done("w%d_10" % world)
+		worlds[WORLD_ACHIEVEMENTS[world][1]] = levels.size() > 0 and world_stars >= levels.size() * 3
+	var targets := {
 		"first_steps": any_done,
 		"halfway_home": SaveManager.is_done("w1_05"),
 		"home_again": SaveManager.is_done("w1_10"),
@@ -112,6 +136,8 @@ func achievement_targets() -> Dictionary:
 		"new_look": cats > 1,
 		"cat_collector": cats == CatSkins.ALL.size(),
 	}
+	targets.merge(worlds)
+	return targets
 
 func leaderboard_scores() -> Dictionary:
 	return {"most_stars": SaveManager.total_stars().x, "coin_collector": SaveManager.stat("coins_ever")}
