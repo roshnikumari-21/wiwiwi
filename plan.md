@@ -20,6 +20,7 @@
 11. [Milestones M0–M5](#11-milestones-m0m5)
 12. [Risks and Open Questions](#12-risks-and-open-questions)
 13. [Future Updates (owner ideas)](#13-future-updates-owner-ideas)
+14. [After launch: roadmap (23 Dec 2026)](#14-after-launch-roadmap-analysis-23-dec-2026)
 
 ---
 
@@ -32,7 +33,7 @@
 - **Carried over from the prototype:** gentle energy + milk, owner reunion at the end of each world, stompable slimes, moving platforms.
 - **New:** 3 hearts per level, checkpoints, 3-star rating, level select, settings, Play Games.
 - **Not in v1:** real-money purchases, ads, World 3, Hindi. (The coin Cat Shop was added in v1 on 1 Nov 2026.) **Long-term direction (11 Nov 2026):** 10 worlds, ads + a one-time "Remove ads" purchase — see [§13](#13-future-updates-owner-ideas).
-- **Prototype** (`cozy-cat-platformer`) is reference only. v1 is built fresh in `C:\Godot\Projects\wiwiwi`.
+- **Prototype** (`cozy-cat-platformer`) is reference only. v1 is built fresh in `C:\Godot\Projects\wiwiwi` (**moved by 23 Dec 2026 to `C:\FullStack\wiwiwi\game`**, with the website in `C:\FullStack\wiwiwi\website`).
 - **Design references:** level select + star reveal (Angry Birds), one-thumb controls + coin loop (Hill Climb Racing), themed worlds + hidden collectibles + checkpoints (Lep's World). Structure only, nothing copied.
 
 ## 2. Platform and Tech
@@ -530,7 +531,7 @@ Recorded 11 Nov 2026 from the owners' notes. **Not in the current build**; each 
   - **Release 0.3.0 (code 3):** version bumped in both export presets and `config/version`; release bundle `builds/wiwiwi-release.aab` (0.2.0's kept as `wiwiwi-release-0.2.0.aab`). **Built and checked 20 Nov 2026:** 108 MB, signed with the upload key (CN=Roshni Kumari, DigiCraft Innovation), 0.3.0, not debuggable (real ad units + normal unlock order), AdMob App ID and the full-screen ad theme in the manifest, 64 + 32-bit, all 50 levels and the boy inside, dev/ excluded. ⚠ Owners: upload to internal testing first; add their own phones as AdMob test devices so they never tap their own live ads.
   - **0.3.0 sent to Production review (20 Nov 2026, owners):** internal testing release 3 (0.3.0) first (released to internal testers), then promoted to Production at 100% (only ~10 active installs, so no staged rollout); old 0.2.0 not included (that cleared the AD_ID error, which came from 0.2.0 having no AD_ID permission; 0.3.0 has it). In review together: Target audience 13+, Data safety (AdMob), Advertising ID declaration (analytics, advertising, fraud prevention). Ads declaration ("contains ads") added to the same review. The website's Delete Data page now covers ad data. After it's live: link the app in AdMob, add owners' phones as AdMob test devices, never tap own ads.
   - **0.3.0 live on Google Play (20 Nov 2026), "Contains ads".** Real ads didn't show at first: normal for a new AdMob app. App-ads.txt verification first failed because the Play listing's website had a typo (`wiwiw.digicraft.one`); owners fixed it → **AdMob app verified (22 Nov 2026)**, now in AdMob's app review (2–3 days, ad serving limited until then). CMP step on that page is already covered: the game uses Google's UMP SDK and the "wiwiwi GDPR" message. To do (owners): wait for the review email; payment details; add their phones as AdMob test devices (Ad inspector gesture "Flick twice") to see why ads fail if they still don't show after approval.
-  - **Progress survives a reinstall (0.3.1, 22 Nov 2026, owners):** uninstalling wiped the local-only save. Two fixes: (1) **Android backup on** (`user_data_backup/allow` = true in both presets: Android backs up the save to the player's Google account about once a day and restores it on reinstall); (2) **Play Games cloud save** ("Saved Games" snapshot `wiwiwi_progress`): after sign-in `PlayServices` loads the cloud copy, `SaveManager.merge_cloud()` merges it (levels: done/best stars/best coins/yarn; cats bought: all; stats: higher; purse: higher `earned` minus higher `spent`, so coins are never doubled or lost; chosen cat / owner: the most recent choice via `chosen_at`; daily ad count: the later day), then uploads; later uploads 15 s after each change and at once when the app is paused. Old saves: the purse counts as earned. Test `dev/m7_cloud_save_test.gd` (19 checks). ⚠ **Owners before 0.3.1 ships:** Play Console → Play Games Services → Configuration → turn on **Saved games**; Data safety: game progress stored in the user's Google account via Play Games. Website privacy + support text updated and committed in `wiwiwi-website` but **not pushed** until 0.3.1 is live. Version 0.3.1 (code 4). ⚠ Known limit: progress made on a fresh install *before* the cloud copy arrives can be overwritten by the cloud's coin totals (sign-in normally finishes at launch, before any level).
+  - **Progress survives a reinstall (0.3.1, 22 Nov 2026, owners):** uninstalling wiped the local-only save. Two fixes: (1) **Android backup on** (`user_data_backup/allow` = true in both presets: Android backs up the save to the player's Google account about once a day and restores it on reinstall); (2) **Play Games cloud save** ("Saved Games" snapshot `wiwiwi_progress`): after sign-in `PlayServices` loads the cloud copy, `SaveManager.merge_cloud()` merges it (levels: done/best stars/best coins/yarn; cats bought: all; stats: higher; purse: higher `earned` minus higher `spent`, so coins are never doubled or lost; chosen cat / owner: the most recent choice via `chosen_at`; daily ad count: the later day), then uploads; later uploads 15 s after each change and at once when the app is paused. Old saves: the purse counts as earned. Test `dev/m7_cloud_save_test.gd` (19 checks). ⚠ **Owners before 0.3.1 ships:** Play Console → Play Games Services → Configuration → turn on **Saved games**; Data safety: game progress stored in the user's Google account via Play Games. Website privacy + support text updated in `wiwiwi-website` (⚠ it was pushed, so the site already describes cloud saves before 0.3.1 is out — see §14.1). Version 0.3.1 (code 4). ⚠ Known limit: progress made on a fresh install *before* the cloud copy arrives can be overwritten by the cloud's coin totals (sign-in normally finishes at launch, before any level).
   - **All 5 AdMob steps are in the game.** ⚠ Still to do before the ads release (owners): Play Console "Contains ads" = Yes; Data safety form (AdMob collects device / advertising ID, app interactions, diagnostics; shared with Google for advertising); `/privacy` page updated for AdMob; app-ads.txt on the website; link the app in AdMob once it's public; AdMob payment details. Then a release build (real ad units switch on automatically: `OS.is_debug_build()` false).
 - **Interstitial ad after every level** (owners' first idea, 11 Nov 2026; superseded by the ad plan above).
 - **Rewarded ad for an extra life:** when the cat loses her last heart, "Try again?" offers **watch an ad → continue from the checkpoint with a heart back**. Owners want a long ad (~1 minute) here. ⚠ AdMob decides the ad length (rewarded ads are often 15–30 s, some longer), so we can't force 1 minute; the reward is only given if the ad is watched to the end. Possibly once per level attempt.
@@ -550,3 +551,71 @@ Recorded 11 Nov 2026 from the owners' notes. **Not in the current build**; each 
 - **Mood changes inside a world:** e.g. World 2 going from late afternoon → deep dusk → lamps lit across its 10 levels (background tint per level).
 - **A small boss or "guardian" at each world's end** (simple pattern, stomp it 3 times).
 - **Bouncers and moving ground:** springs, conveyor belts, see-saws.
+
+## 14. After launch: roadmap (analysis 23 Dec 2026)
+Written after the owners' brief (23 Dec 2026): *"game is in production, ads are working; target 1,000 downloads as soon as possible; meanwhile more worlds of 10 levels, each level much harder (more obstacles, longer, new forms), because all 50 levels can be finished in 1–2 hours; worlds like Moonlight night, Volcano, Beneath the ocean, Space; an app tour and a first-time 'how to play' with the cute cat; be very careful about game size — reuse assets, don't grow the download unnecessarily; progress resets after uninstall + reinstall — fix it."* We work through these **one at a time**, in the order of §14.6.
+
+**Where things are (23 Dec 2026):** live on Google Play = **0.3.0** (code 3, 20 Nov): Worlds 1–5 (50 levels), ads (revive, 2× coins, free coins, between-levels), boy/girl, Cat Shop with world locks. **0.3.1 (cloud save) is built in code but was never released** (last game commit 22 Nov). The project folder moved: game = `C:\FullStack\wiwiwi\game`, website = `C:\FullStack\wiwiwi\website` (old `C:\Godot\Projects\wiwiwi` no longer exists; the keystore stays in `C:\Godot\Keys`).
+
+### 14.1 Gap 1 — progress lost after uninstall + reinstall (still happening)
+- **Why it still happens:** the fix is in **0.3.1**, which isn't released. Players run 0.3.0: local save only, Android backup off.
+- **What 0.3.1 does:** Android backup on + Play Games cloud save with a safe merge (§13.2 "Progress survives a reinstall"). Tests pass on the PC; the real upload/download only works in a Play-installed build.
+- ⚠ **Mismatch now:** the website's privacy + support pages already describe cloud saves (website commit 6e9ef6e was pushed), but the live game doesn't do it yet → shipping 0.3.1 fixes that too.
+- **Steps:** (owners) Play Console → Play Games Services → Configuration → **Saved games ON**; Data safety: "game progress stored in the user's Google account (Play Games)". (us) build 0.3.1 → internal testing → test on a phone: play, uninstall, reinstall, sign in → progress back; also test a second phone signed in to the same account → Production.
+- **Gap left by design:** a player who never signs in to Play Games relies on Android backup only (runs about once a day, needs backup on in phone settings). Possible later: a gentle "Sign in to save your progress" note on the home page if not signed in.
+
+### 14.2 Gap 2 — game size (it has grown)
+- **Measured 23 Dec (0.3.0 AAB, 108 MB):** game content **49.6 MB** (was 11 MB at the 31 Oct size pass), engine 24.5 MB (64-bit) + 25.9 MB (32-bit), other 7.7 MB. A phone downloads one engine + content ≈ **75–80 MB**.
+- **Biggest cause found:** the five taller middle backgrounds painted in November (`assets/art/backgrounds/*/bg_mid.png`, 3.2–4.2 MB each) and the aurora far layer are imported **lossless** (`compress/mode=0`), against our own rule "big paintings lossy WebP" (§12 App size). Maps are lossy (mode 1, q 0.85). Fix = switch every large painting to lossy (q 0.8–0.85): expected **~15–20 MB less**, no visible change at phone size. Also check the backgrounds' pixel size against what the screen ever shows (some are 2,500–3,300 px wide; the screen shows ~1,920 × parallax) and shrink where safe.
+- **Music:** 5 world tracks × ~1.7 MB + home 0.8 MB = 9 MB — fine; a new world's track should stay ≤ 1.7 MB (OGG ~96 kbps).
+- **Rules for every new world (sustainable growth):** (1) **reuse first**: recolour shaders (like `slime_recolor`, `cat_recolor`, the aurora/sunset/sandstorm sky tricks) and existing objects before new art; (2) new art cut near its on-screen size, big paintings lossy; (3) a world's budget ≈ **+3–5 MB** (one far + one mid background, a small tile kit, one enemy, one track); (4) check the release AAB size at each world and note it here; (5) if per-phone download passes ~120 MB: a custom Godot export template without 3D (engine ~24 → ~10 MB per CPU type), then Play Asset Delivery for later worlds (download a world when it's opened). Google Play's limit is 200 MB per phone download (⚠ verify).
+
+### 14.3 Gap 3 — game too short / too easy (1–2 hours for 50 levels)
+- **Owners' goal:** next worlds have 10 levels each, **much harder and longer**, with new obstacles and new forms. (⚠ Confirm: "extend to 10 levels" read as "each new world = 10 levels".)
+- **Harder, fairly (keep the §3 fair-play rules: every danger visible and warned):** longer levels (World 5 is 20–32k px → new worlds 32–45k); fewer flags (3–4) and fewer milk bowls; **combos** (two hazards at once: a mole under a moving carpet, a penguin on ice next to falling icicles); timing gauntlets (crumble tiles + falling objects); tighter jumps (still inside the tested jump arc); hazards that move in patterns; optional **hard high routes** for the Golden Yarn and 3 stars.
+- **New forms with little or no new art (cheap):** falling rocks / boulders (pinecone code + a rock picture); **wind gusts** (push the cat; leaves/sand particles already exist); conveyor belts and see-saws (plank art); **rising water / lava** set piece; springs (mushroom code); switches + doors (crate art); short auto-scroll ride (carpet/raft art); a **world guardian** at level 9 or 10 (a big recoloured slime/penguin/mole you stomp 3 times).
+- **Replay value (cheapest content of all, no new art):** **star challenges** per level (all coins, no heart lost, under a time) and a **Hard mode** for the existing 50 levels (1 heart, fewer flags, faster enemies) → doubles playtime before any new world.
+- **New world ideas (owners' list) and their cost:**
+  - **Moonlight Night** — cheapest: reuse meadow/forest/town art with a night shader (like `aurora_night` / `sunset`), fireflies as particles, bats (recoloured/reshaped enemy), the dark-world "light around the cat" idea from §13.1 (test readability on the M11). New art: one far layer, maybe a moon map. ~+2 MB. **Good first new world.**
+  - **Volcano** — lava = the water scene with a lava shader (no new art for lava), falling rocks, ash particles, crumbling basalt (crumble tile with a new look), fire slimes (recolour). New: far + mid background, a dark rock tile kit. ~+4 MB.
+  - **Beneath the Ocean** — needs a **new mechanic: swimming** (lower gravity, swim up with jump, air bubbles instead of milk) → most code work; new background, coral tile kit, fish/jellyfish enemies. ~+5 MB.
+  - **Space** — **low gravity** (one physics value per level), floating platforms (plank), planets far layer, stars particles, a small alien. ~+3–4 MB.
+  - From the earlier list (§13.1): **Pink** (candy/blossom), **Dense forest**. 10 worlds total = 5 more.
+- **Achievements:** World 4 + World 5 achievements still missing in Play Console (since Nov) — add with the next update; each new world adds its own (points left: 1,150 of 2,000).
+
+### 14.4 Gap 4 — no app tour / how to play
+- **Now:** a new player gets no explanation (1-1 teaches by design only); the home page has 5 buttons + free coins with no hints.
+- **Plan (reuse the kitten art, no big new art):**
+  1. **First-launch home tour:** the kitten (existing poses: idle, cheer, sleepy) with a speech bubble (UI kit panel) points at Play → map, Cat Shop, free coins, settings (Who waits: girl/boy). Tap to go on, "Skip" always visible. Shown once (saved), replay from Settings → "How to play".
+  2. **How to play in 1-1:** short hint bubbles at the right spots (move, jump, coins, milk = energy, hearts, spikes, slime stomp, flag = checkpoint, Golden Yarn, reach the girl/boy), each shown once, never blocking play; touch-button outlines pulse at the first hint.
+  3. **First time each new thing appears** in later worlds (ice, quicksand, moles…): one small bubble the first time only.
+- Strings go in `localization/strings.csv` (ready for Hindi later).
+
+### 14.5 Gap 5 — 1,000 downloads (owners lead; we help with assets and text)
+- **Store listing (biggest lever):** title with keywords (e.g. "wiwiwi: Cozy Cat Platformer", ⚠ 30 characters max), short description with "cat", "cozy", "offline", "platformer"; 8 screenshots **with captions** (5 worlds, boy/girl, Cat Shop); a feature graphic; the promo video (material in `shared-assets/promo-videos`, `Youtube/`). Re-check after 2 weeks with Play Console's store listing stats.
+- **Ratings:** an in-game "Enjoying wiwiwi? Rate us ★" card after World 1 is finished (once; "Later" / "No thanks"), opening the Play listing (Google's in-app review popup needs a plugin — later). Reply to every review.
+- **Share:** a "Share wiwiwi" button (Settings or after a world) sharing the Play link (WhatsApp-friendly).
+- **Content:** YouTube Shorts / Instagram Reels from the clips in `Youtube/`; the r/godot post (draft from 20 Nov); friends and family installs + honest reviews; a Hindi listing translation (and later Hindi in the game: `strings.csv`).
+- **Retention helps ranking:** daily free coins already exist; a small **daily reward** / login streak is a cheap next step.
+
+### 14.6 Pending work carried over (reminders)
+| Item | Who | Status |
+|---|---|---|
+| Release 0.3.1 (cloud save) — Saved games ON in Play Console, internal test, Production | owners + us | **next** |
+| AdMob payments: bank account + US tax form (W-8BEN-E, with the CA) | owners | open since 19 Nov |
+| AdMob test devices for the owners' phones (Ad inspector: "Flick twice") | owners | open |
+| Confirm AdMob app review passed / ads fill in AdMob reports | owners | ads reported working 23 Dec |
+| World 4 + World 5 achievements in Play Console, then add IDs to `play_services.gd` | owners → us | open since Nov |
+| Website: Next.js 16.4.3 security upgrade | us | open |
+| Own AdMob unit for the home-page free coins (now shares the 2× unit) | owners, optional | open |
+| Premium "Remove ads" one-time purchase (§13.2) | to decide | not started |
+| Size fix: big paintings lossy (§14.2) | us | **next** |
+| 4-2 / 4-3 penguin borderline timing in the auto play-test | — | owners: leave as is |
+| Optional art: painted sunset far layer; thin quicksand | owners | optional |
+
+### 14.7 Proposed order (one step at a time, owners approve each)
+1. **0.3.1 + size fix** → progress kept after reinstall, download ~15–20 MB smaller.
+2. **How to play + home tour** (with the kitten) → 0.4.0, together with the Rate-us card, a Share button, World 4/5 achievements.
+3. **Store listing refresh** (owners, with our text/screenshot help) — can run alongside 1–2.
+4. **Replay content:** star challenges and/or Hard mode for the 50 levels (no new art).
+5. **World 6 Moonlight Night** (cheapest new world, harder level rules from §14.3) → then Volcano → Space → Beneath the Ocean (swimming last: biggest new mechanic).
