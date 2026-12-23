@@ -11,6 +11,8 @@ const DEFAULT_SETTINGS := {
 	"music_on": true,
 	"sound_on": true,
 	"controls_size": 1.0,   ## touch-button size, 0.6..1.4
+	"tour_done": false,     ## the kitten's home page tour was shown (or skipped)
+	"hints_done": false,    ## the kitten's how-to-play hints in level 1-1 were shown
 }
 
 var save_path := "user://save.json"        ## tests point these somewhere else

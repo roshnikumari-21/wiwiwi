@@ -46,6 +46,8 @@ func _ready() -> void:
 	_fall_line = bounds.end.y + fall_margin
 
 	Events.checkpoint_reached.connect(func(point: Vector2): _respawn_point = point)
+	if level_id == "w1_01" and not SaveManager.get_setting("hints_done"):
+		_start_hints()
 	Events.player_hurt.connect(_on_hurt)
 	Events.player_fell_in_water.connect(_on_fell_in_water)
 	for goal in get_tree().get_nodes_in_group("goal"):
@@ -138,6 +140,44 @@ func _on_goal_reached(goal: Node) -> void:
 	var level_data := GameState.current_level()
 	await goal.play_reunion(player, level_data != null and level_data.is_reunion)
 	Events.level_completed.emit(GameState.stars(), GameState.coins, GameState.coin_total, GameState.has_yarn)
+
+# --- How to play: the kitten's hints in level 1-1 (first time only) ------------------------------
+## (x the cat passes, text). Positions follow level 1-1: coins 500, spikes 950, first pond 1400,
+## milk 2250, flag 3000, floating steps 3750, slime 4200, the yarn high up 4440, the plank 4945.
+const HINTS := [
+	[120.0, "HINT_MOVE"],
+	[380.0, "HINT_JUMP"],
+	[760.0, "HINT_SPIKES"],
+	[1200.0, "HINT_WATER"],
+	[2050.0, "HINT_MILK"],
+	[2800.0, "HINT_FLAG"],
+	[3650.0, "HINT_YARN"],
+	[4020.0, "HINT_SLIME"],
+	[4750.0, "HINT_PLANK"],
+	[5250.0, "HINT_GOAL"],
+]
+var _guide: KittenGuide
+var _next_hint := 0
+
+func _start_hints() -> void:
+	_guide = KittenGuide.new()
+	_guide.name = "Hints"
+	add_child(_guide)
+	var hurt_hint := func():
+		if _guide and not _over:
+			_guide.hint("HINT_HEARTS")
+	Events.player_hurt.connect(hurt_hint, CONNECT_ONE_SHOT)
+	Events.level_completed.connect(func(_s, _c, _t, _y): SaveManager.set_setting("hints_done", true), CONNECT_ONE_SHOT)
+
+func _process(_delta: float) -> void:
+	if _guide == null or _next_hint >= HINTS.size() or _over:
+		return
+	if player.global_position.x >= HINTS[_next_hint][0]:
+		var key: String = HINTS[_next_hint][1]
+		if key == "HINT_MOVE" and not OS.has_feature("mobile"):
+			key = "HINT_MOVE_KEYS"   # on the PC: arrow keys and Space
+		_guide.hint(key)
+		_next_hint += 1
 
 func _exit_tree() -> void:
 	AudioManager.stop_purr()

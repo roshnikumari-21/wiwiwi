@@ -125,3 +125,25 @@ LEVEL_W5_07_TITLE,Carpet Ride
 LEVEL_W5_08_TITLE,Cactus Canyon
 LEVEL_W5_09_TITLE,Sandstorm Pass
 LEVEL_W5_10_TITLE,Oasis Home
+TOUR_SKIP,Skip
+TOUR_TAP,Tap to go on
+TOUR_HELLO,"Meow! I got lost far from home. Will you help me find my way back?"
+TOUR_PLAY,Tap Play to open the map. Each spot on the path is a level.
+TOUR_COINS,"I pick up coins in every level. They're kept here, safe in my purse."
+TOUR_SHOP,"Spend coins in the Cat Shop on new colours for me! New ones open as we finish worlds."
+TOUR_SETTINGS,"Settings: music, button size, and who waits for me at the end: the girl or the boy."
+TOUR_PLAY_GAMES,"Sign in with Google Play Games for trophies, leaderboards and to keep my progress safe."
+TOUR_GO,"Ready? Let's go home together!"
+SET_HOW_TO_PLAY,How to play
+HINT_MOVE,Use the arrows at the bottom left to walk.
+HINT_MOVE_KEYS,Walk with the arrow keys (or A and D).
+HINT_JUMP,Tap the paw to jump! Hop up to grab the coins.
+HINT_SPIKES,Ouch! Jump over the spikes.
+HINT_WATER,Cats don't like water! Jump across the pond.
+HINT_MILK,Walking makes me tired. Milk fills my energy bar again!
+HINT_FLAG,A paw flag! If I get hurt I come back here.
+HINT_YARN,"Something shiny up high... a Golden Yarn! Hop up the steps."
+HINT_SLIME,Jump on a slime to squish it. Don't walk into it!
+HINT_PLANK,Ride the moving plank across the water.
+HINT_GOAL,Someone is waiting for me! Run to them for a hug.
+HINT_HEARTS,"I have 3 hearts. Lose them all and the level starts again."

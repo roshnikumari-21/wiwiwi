@@ -12,6 +12,7 @@ signal home_pressed
 signal settings_closed
 signal quit_pressed
 signal revive_pressed   ## "Watch an ad to continue" on the Try again? card
+signal tour_requested   ## Settings -> "How to play" on the home page
 signal double_pressed   ## "Watch an ad: 2x coins" on the Level complete! card
 
 ## Which popup is showing: "", "pause", "settings", "complete", "fail", "quit", "notice", "shop", "unlocked".
@@ -106,7 +107,11 @@ func show_settings(from_pause := false) -> void:
 			"none", settings_closed, 190, _set_owner.bind(who))
 		owner_row.add_child(b)
 	_box.add_child(owner_row)
-	var bottom := [_button("CREDITS_TITLE", "brown", "none", settings_closed, 260, show_credits)]
+	var bottom := [_button("CREDITS_TITLE", "brown", "none", settings_closed, 240, show_credits)]
+	if not from_pause:   # on the home page: the kitten's tour again (and her hints in 1-1 next time)
+		bottom.append(_button("SET_HOW_TO_PLAY", "brown", "none", settings_closed, 330, func():
+			SaveManager.set_setting("hints_done", false)
+			tour_requested.emit()))
 	if Ads.privacy_choices_needed():   # players in Europe / UK / Switzerland: change their ad consent
 		bottom.append(_button("SET_PRIVACY", "brown", "none", settings_closed, 330, Ads.show_privacy_choices))
 	bottom.append(_button("BTN_BACK" if from_pause else "BTN_DONE", "green", "none", settings_closed, 300,

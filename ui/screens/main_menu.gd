@@ -51,6 +51,9 @@ func _ready() -> void:
 	play.grab_focus.call_deferred()
 	_add_top_bar()
 	_add_pet_area()
+	menu.tour_requested.connect(start_tour)
+	if not SaveManager.get_setting("tour_done"):
+		start_tour.call_deferred()
 	_breathe()
 	_blink_later()
 	var sway := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
@@ -172,6 +175,9 @@ func _blink_later() -> void:
 
 ## Android Back: close Settings, otherwise ask "Leave wiwiwi?" (no quit button on Android).
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and has_node("Tour"):   # Back during the tour = Skip
+		get_node("Tour")._end()
+		return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and menu and not menu.go_back():
 		menu.show_quit()
 
@@ -222,6 +228,30 @@ func _float_heart(from: Vector2, delay: float) -> void:
 func _exit_tree() -> void:
 	if _petting:
 		AudioManager.stop_purr()
+
+## The kitten's tour of the home page (first launch, or Settings -> How to play).
+func start_tour() -> void:
+	if has_node("Tour"):
+		return
+	menu.close()
+	await get_tree().process_frame   # the buttons have their final place
+	if not is_inside_tree():
+		return
+	var guide := KittenGuide.new()
+	guide.name = "Tour"
+	add_child(guide)
+	guide.tour([
+		{"text": "TOUR_HELLO", "target": null, "pose": "cheer"},
+		{"text": "TOUR_PLAY", "target": play},
+		{"text": "TOUR_COINS", "target": _coins},
+		{"text": "TOUR_SHOP", "target": cat_shop},
+		{"text": "TOUR_SETTINGS", "target": settings},
+		{"text": "TOUR_PLAY_GAMES", "target": achievements},
+		{"text": "TOUR_GO", "target": play, "pose": "cheer"},
+	])
+	await guide.finished
+	SaveManager.set_setting("tour_done", true)
+	play.grab_focus()
 
 func _on_play_games_failed(reason: String) -> void:
 	menu.show_notice("PLAY_GAMES_TITLE", "PLAY_GAMES_UNAVAILABLE" if reason == "unavailable" else "PLAY_GAMES_SIGN_IN_FAILED")
