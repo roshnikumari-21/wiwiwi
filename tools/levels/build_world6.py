@@ -349,7 +349,40 @@ def level_7():
     return L
 
 
-LEVELS = [level_1, level_2, level_3, level_4, level_5, level_6, level_7]
+def level_8():
+    L = NightLevel(8, "Cloudy Night", 0.8)   # clouds over the moon: darker, three dark stretches, everything mixed
+    L.level_props["sky"] = "cloudy"
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.moonbeams(3)
+    L.flat(1400, flag=150, dark=6000, fireflies=[(900, 300)])   # the first dark stretch: bats and moonbeams in the dark
+    L.bat_bridge(3000, bats=[800, 2200], low={"coins": (300, 1500, 2700), "fireflies": [(1500, 260)]})
+    L.moonbeams(4, wave=0.5)
+    L.flat(1500, milk=500, cones=[(1000, 2.5, 0)])            # a gap in the clouds
+    L.mushroom_up(380, 1000, coins=(300, 600))
+    L.down(190, 500)
+    L.down(190, 1000, slimes=[(550, 70)])
+    L.flat(1400, flag=150, dark=7600, fireflies=[(900, 300)])   # the second: a moonbeam staircase in the dark
+    L.flat(1300, slimes=[(700, 70)], fireflies=[(300, 280), (1000, 280)])
+    L.moonbeam_stairs(3)
+    L.flat(1300, cones=[(500, 2.4, 0), (1000, 2.4, 1.2)], fireflies=[(750, 320)])
+    L.crumble_bridge(2)
+    L.flat(1300, milk=900, crates=[(400, 200, 3, False)])     # out again
+    L.planks(3)
+    L.flat(1300, flag=150, hedgehogs=[(850, 120)])
+    L.canopy(3000, low={"hedgehogs": [(1100, 100)], "slimes": [(2100, 70)]}, coins=7)
+    L.flat(1400, flag=150, dark=6600, fireflies=[(900, 300)])   # the darkest: three bats, the yarn below them
+    L.bat_bridge(4200, bats=[700, 2100, 3500], coins=8,
+                 low={"yarn": (2800, 150), "coins": (1400, 3950), "fireflies": [(1400, 260), (2800, 300)]})
+    L.moonbeams(3, wave=0.4)
+    L.flat(1300, milk=600, fireflies=[(650, 320)])
+    L.bobbers(3)
+    L.flat(1000, coins=(300, 600))
+    L.gap(220)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2, level_3, level_4, level_5, level_6, level_7, level_8]
 
 if __name__ == "__main__":
     for make in LEVELS:

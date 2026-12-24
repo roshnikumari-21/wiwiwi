@@ -11,8 +11,9 @@ extends Node2D
 ## The world's look and music. The ground blocks carry the same theme (they're built in the editor).
 @export_enum("meadow", "town", "forest", "snow", "sand", "night") var theme: String = "meadow"
 ## A special sky for one level: "aurora" = World 4's night with the northern lights and heavy snowfall;
-## "sunset" = World 5's warm golden-pink evening; "sandstorm" = World 5's hazy orange storm, sand blowing.
-@export_enum("day", "aurora", "sunset", "sandstorm") var sky: String = "day"
+## "sunset" = World 5's warm golden-pink evening; "sandstorm" = World 5's hazy orange storm, sand blowing;
+## "cloudy" = World 6's cloudy night (the sky and background darker).
+@export_enum("day", "aurora", "sunset", "sandstorm", "cloudy") var sky: String = "day"
 
 const THEMES := {
 	"meadow": {"music": "mus_world1", "background": null},   # level_base.tscn already has the meadow
@@ -78,6 +79,8 @@ func _ready() -> void:
 			_aurora_night(background)
 		elif sky == "sunset":
 			_sunset(background)
+		elif sky == "cloudy":
+			_cloudy(background)
 		elif sky == "sandstorm":
 			_sandstorm(background)
 		add_child(background)
@@ -444,6 +447,19 @@ func _aurora_night(background: Node) -> void:
 
 ## The sunset (World 5's evening levels): the far picture's sky is repainted as a sunset gradient
 ## (sunset.gdshader) and its dunes warmed, the palms glow warm orange, and the level itself gets a soft golden light (the cat and HUD stay easy to read).
+## World 6 "Cloudy Night": clouds over the moon: the sky, the far hills and the trees a shade darker
+## and greyer (the ground and everything she meets keep their colours).
+func _cloudy(background: Node) -> void:
+	var sky_rect := background.get_node_or_null("Sky")
+	if sky_rect:
+		sky_rect.color = sky_rect.color.darkened(0.35)
+	var far := background.get_node_or_null("Far")
+	if far:
+		far.modulate = Color(0.55, 0.57, 0.68)
+	var mid := background.get_node_or_null("Mid")
+	if mid:
+		mid.modulate = Color(0.66, 0.68, 0.78)
+
 func _sunset(background: Node) -> void:
 	var sky_rect := background.get_node_or_null("Sky")
 	if sky_rect:
