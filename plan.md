@@ -637,7 +637,7 @@ Written after the owners' brief (23 Dec 2026): *"game is in production, ads are 
 4. ✅ **Replay content:** star challenges (23 Dec). (Hard mode: later, if wanted.)
 5. **World 6 Moonlight Night** (cheapest new world, harder level rules from §14.3) → then Volcano → Space → Beneath the Ocean (swimming last: biggest new mechanic).
 
-### 14.8 World 6 — Moonlight Night (plan, 24 Dec 2026 — ⚠ waiting for the owners' approval)
+### 14.8 World 6 — Moonlight Night (plan approved by the owners 24 Dec 2026)
 The first of Worlds 6–10 (the big release comes when all 10 are built, §14.7). A cozy moonlit night: the kitten walks home under a huge full moon through sleeping hills, a lantern-lit village and a dark wood, with fireflies, glowing mushrooms and twinkling stars. **Harder and longer than World 5** (owners: "each level way harder", §14.3), and **cheap in size** (target **≤ +3 MB**).
 - **Story / mood across the world:** dusk with the first stars (6-1) → full moon high up (6-3 … 6-7) → clouds drifting over the moon, the darkest night (6-8, 6-9) → the first light of dawn at home (6-10).
 - **Length (harder):** **32k px (6-1) → ~42k (6-9)**, calm finale ~26k. Fewer rests than World 5: a flag every ~7k px (was ~5k), milk every ~8k (was ~6k), start energy 0.8 from 6-3 on.
