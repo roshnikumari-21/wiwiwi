@@ -163,7 +163,43 @@ def level_2():
     return L
 
 
-LEVELS = [level_1, level_2]
+def level_3():
+    L = NightLevel(3, "Moonlit Meadow", 0.8)   # full moon over the meadow: glowing mushrooms bounce her high
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.mushroom_up(380, 1300, coins=(400, 700, 1000))     # the first big bounce, up onto a moonlit hill
+    L.down(190, 600)
+    L.down(190, 1100, slimes=[(600, 80)])
+    L.moonbeams(3)
+    L.flat(1400, flag=150, mushroom=900)                 # a bonus mushroom: coins high up the column
+    L.bat_bridge(3000, bats=[800, 2200], low={"coins": (300, 1500, 2700)})
+    L.gap(240)
+    L.flat(1500, milk=300, hedgehogs=[(1000, 120)])
+    L.mushroom_up(400, 900, coins=(450,))                # mushroom stairs: two big bounces in a row...
+    L.mushroom_up(400, 1300, yarn=(900, 160), fireflies=[(500, 250)])   # ...the yarn on the moonlit top
+    L.down(200, 500)
+    L.down(200, 500, coins=(250,))
+    L.down(200, 500)
+    L.down(200, 1000, slimes=[(550, 70)])
+    L.moonbeams(4, wave=0.5)
+    L.flat(1400, flag=150, spikes=[(700, True)])
+    L.flat(1300, mushroom=350, hedgehogs=[(900, 120)])
+    L.bat_bridge(4200, bats=[700, 2100, 3500], coins=8, low={"coins": (1400, 2800, 3950)})
+    L.flat(1300, flag=150, milk=900)
+    L.bobbers(3)
+    L.flat(1200, coins=(300, 600, 900), mushroom=900)
+    L.mushroom_up(380, 1000, coins=(300, 600))           # one last high hill before home
+    L.down(190, 500)
+    L.down(190, 1000, slimes=[(500, 70)])
+    L.crumble_bridge(3)
+    L.flat(1300, spikes=[(650, False)])
+    L.moonbeams(3, wave=0.4)
+    L.flat(1000, coins=(300, 600))
+    L.gap(220)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2, level_3]
 
 if __name__ == "__main__":
     for make in LEVELS:
