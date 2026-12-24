@@ -60,7 +60,7 @@ class NightLevel(SnowLevel):
             self._obj("dark", x, h, width=float(dark))
         super().flat(length, **kw)
 
-    def moonbeams(self, n, on=3.0, warn=1.0, off=1.6, wave=0.0, always_on=False, start=0.0):
+    def moonbeams(self, n, on=5.0, warn=1.2, off=1.2, wave=0.0, always_on=False, start=0.0):
         """A pond crossed on n moonbeams level with the shore, a short hop apart."""
         assert self.h == 900
         width = BEAM_GAP + n * BEAM_W + (n - 1) * BEAM_GAP + BEAM_GAP
@@ -109,7 +109,7 @@ def level_1():
     L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 260)])
     L.moonbeams(2, always_on=True)                       # the first moonbeams: they never fade
     L.flat(1400, slimes=[(700, 80)])
-    L.moonbeams(3, on=4.0, warn=1.2, off=1.4)            # now they come and go, all together: wait, then go
+    L.moonbeams(3, on=6.0, warn=1.5, off=1.0)            # now they come and go, all together: wait, then go
     L.flat(1600, spikes=[(700, False)], fireflies=[(1200, 300)])
     L.flat(1400, flag=150, crates=[(800, 200, 3, False)])
     L.gap(240)

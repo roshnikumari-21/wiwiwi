@@ -232,9 +232,9 @@ theme = "night"
 [node name="Moonbeam1" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(5250, 900)
 width = 260.0
-on_time = 3.0
-warn_time = 1.0
-off_time = 1.6
+on_time = 5.0
+warn_time = 1.2
+off_time = 1.2
 offset = -0.0
 
 [node name="Coin12" parent="Objects" instance=ExtResource("3_coin")]
@@ -243,9 +243,9 @@ position = Vector2(5250, 790)
 [node name="Moonbeam2" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(5630, 900)
 width = 260.0
-on_time = 3.0
-warn_time = 1.0
-off_time = 1.6
+on_time = 5.0
+warn_time = 1.2
+off_time = 1.2
 offset = -0.0
 
 [node name="Coin13" parent="Objects" instance=ExtResource("3_coin")]
@@ -254,9 +254,9 @@ position = Vector2(5630, 790)
 [node name="Moonbeam3" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(6010, 900)
 width = 260.0
-on_time = 3.0
-warn_time = 1.0
-off_time = 1.6
+on_time = 5.0
+warn_time = 1.2
+off_time = 1.2
 offset = -0.0
 
 [node name="Coin14" parent="Objects" instance=ExtResource("3_coin")]
@@ -392,9 +392,9 @@ theme = "night"
 [node name="Moonbeam4" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(17795, 900)
 width = 260.0
-on_time = 3.0
-warn_time = 1.0
-off_time = 1.6
+on_time = 5.0
+warn_time = 1.2
+off_time = 1.2
 offset = -0.0
 
 [node name="Coin34" parent="Objects" instance=ExtResource("3_coin")]
@@ -403,9 +403,9 @@ position = Vector2(17795, 790)
 [node name="Moonbeam5" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(18175, 900)
 width = 260.0
-on_time = 3.0
-warn_time = 1.0
-off_time = 1.6
+on_time = 5.0
+warn_time = 1.2
+off_time = 1.2
 offset = -0.5
 
 [node name="Coin35" parent="Objects" instance=ExtResource("3_coin")]
@@ -414,9 +414,9 @@ position = Vector2(18175, 790)
 [node name="Moonbeam6" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(18555, 900)
 width = 260.0
-on_time = 3.0
-warn_time = 1.0
-off_time = 1.6
+on_time = 5.0
+warn_time = 1.2
+off_time = 1.2
 offset = -1.0
 
 [node name="Coin36" parent="Objects" instance=ExtResource("3_coin")]
@@ -425,9 +425,9 @@ position = Vector2(18555, 790)
 [node name="Moonbeam7" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(18935, 900)
 width = 260.0
-on_time = 3.0
-warn_time = 1.0
-off_time = 1.6
+on_time = 5.0
+warn_time = 1.2
+off_time = 1.2
 offset = -1.5
 
 [node name="Coin37" parent="Objects" instance=ExtResource("3_coin")]
@@ -594,9 +594,9 @@ theme = "night"
 [node name="Moonbeam8" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(31480, 900)
 width = 260.0
-on_time = 3.0
-warn_time = 1.0
-off_time = 1.6
+on_time = 5.0
+warn_time = 1.2
+off_time = 1.2
 offset = -0.0
 
 [node name="Coin63" parent="Objects" instance=ExtResource("3_coin")]
@@ -605,9 +605,9 @@ position = Vector2(31480, 790)
 [node name="Moonbeam9" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(31860, 900)
 width = 260.0
-on_time = 3.0
-warn_time = 1.0
-off_time = 1.6
+on_time = 5.0
+warn_time = 1.2
+off_time = 1.2
 offset = -0.4
 
 [node name="Coin64" parent="Objects" instance=ExtResource("3_coin")]
@@ -616,9 +616,9 @@ position = Vector2(31860, 790)
 [node name="Moonbeam10" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(32240, 900)
 width = 260.0
-on_time = 3.0
-warn_time = 1.0
-off_time = 1.6
+on_time = 5.0
+warn_time = 1.2
+off_time = 1.2
 offset = -0.8
 
 [node name="Coin65" parent="Objects" instance=ExtResource("3_coin")]

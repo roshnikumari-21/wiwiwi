@@ -16,9 +16,9 @@ enum State { SOLID, WARNING, GONE }
 		width = value
 		_shape()
 		queue_redraw()
-@export var on_time: float = 3.0      ## s solid in full moonlight
-@export var warn_time: float = 1.0    ## s flickering (still solid): the cloud is coming
-@export var off_time: float = 1.6     ## s gone (the cat falls through)
+@export var on_time: float = 5.0      ## s solid in full moonlight
+@export var warn_time: float = 1.2    ## s flickering (still solid): the cloud is coming
+@export var off_time: float = 1.2     ## s gone (the cat falls through)
 @export var offset: float = 0.0       ## s: where in its cycle this one starts
 @export var always_on: bool = false   ## a moonbeam that never fades (to teach them gently)
 
