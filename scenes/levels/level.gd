@@ -89,7 +89,7 @@ func _ready() -> void:
 			for node in objects.find_children("*", "", true, false):
 				if node.scene_file_path.ends_with("water.tscn"):
 					node.theme = "night"   # a dark pond with silver moon glints
-				elif node is Slime or node.scene_file_path.ends_with("mushroom.tscn") or node.scene_file_path.ends_with("moonbeam.tscn"):
+				elif node is Slime or node is Bat or node.scene_file_path.ends_with("mushroom.tscn") or node.scene_file_path.ends_with("moonbeam.tscn"):
 					node.modulate = NIGHT_GLOW   # slimes and mushrooms glow softly at night
 	var coin_total := get_tree().get_nodes_in_group("coins").size()
 	for crate in get_tree().get_nodes_in_group("coin_crates"):   # coins hidden in bump crates count too
@@ -206,6 +206,8 @@ func _first_key(node: Node) -> String:
 		"hedgehog": return "FIRST_HEDGEHOG"
 		"penguin": return "FIRST_PENGUIN"
 		"mole": return "FIRST_MOLE"
+		"bat": return "FIRST_BAT"
+		"moonbeam": return "FIRST_MOONBEAM"
 		"pinecone": return "FIRST_FALL_" + String(node.get("look")).to_upper()   # cone / icicle / coconut
 		"ground_block":
 			var ground: String = node.get("theme")
