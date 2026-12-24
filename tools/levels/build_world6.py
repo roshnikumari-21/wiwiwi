@@ -264,7 +264,42 @@ def level_5():
     return L
 
 
-LEVELS = [level_1, level_2, level_3, level_4, level_5]
+def level_6():
+    L = NightLevel(6, "Owl Hollow", 0.8)   # the owls' tall trees: climb them, mind the falling pinecones, bats in the branches
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.flat(1600, cones=[(500, 0, 0), (1100, 0, 0.6)])      # pinecones drop from the owl trees: watch the shadow
+    L.moonbeams(3)
+    L.flat(1400, flag=150, slimes=[(900, 80)])
+    L.tree_climb(360, 900, coins=(300, 450, 600))           # the first tall tree
+    L.down(180, 500)
+    L.down(180, 1100, hedgehogs=[(650, 120)])
+    L.bat_bridge(3000, bats=[800, 2200], low={"coins": (300, 1500, 2700)})   # bats asleep in the branches
+    L.flat(1500, milk=300, cones=[(700, 2.5, 0), (1200, 2.5, 1.2)])   # a pinecone grove: they fall on a rhythm
+    L.gap(240)
+    L.flat(1400, flag=150, hedgehogs=[(850, 120)])
+    L.tree_climb(540, 900, coins=(300, 600))                # the great owl tree
+    L.flat(1000, cones=[(500, 2.4, 0)])                     # a pinecone up on top too
+    L.down(180, 450)
+    L.down(180, 450)
+    L.down(180, 900, slimes=[(500, 70)])
+    L.canopy(3000, low={"hedgehogs": [(1100, 100)], "slimes": [(2100, 70)]}, coins=7, yarn=True)   # high in the branches: the yarn
+    L.planks(3)
+    L.flat(1300, flag=150, milk=900)
+    L.moonbeams(4, wave=0.5)
+    L.flat(1600, cones=[(400, 2.2, 0.4), (1000, 2.2, 1.5)], fireflies=[(700, 320)])
+    L.bat_bridge(4200, bats=[700, 2100, 3500], coins=8, low={"coins": (1400, 2800, 3950)})
+    L.flat(1300, flag=150, crates=[(700, 200, 3, False)])
+    L.tree_climb(360, 800, coins=(300, 500))                # one more tree before home
+    L.down(180, 500)
+    L.down(180, 1000, hedgehogs=[(600, 100)])
+    L.crumble_bridge(3)
+    L.flat(1300, slimes=[(650, 70)])
+    L.gap(220)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2, level_3, level_4, level_5, level_6]
 
 if __name__ == "__main__":
     for make in LEVELS:

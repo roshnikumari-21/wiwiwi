@@ -129,7 +129,7 @@ func _crossings(data) -> void:
 			if has_icicles:
 				arches.append([b.global_position.x - 150.0, last_end + 250.0, b.global_position.y + 180.0])
 	# World 5 palm groves: coconuts close together (within 700 px) form one run along the ground below them
-	var nuts: Array = arch_probe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("pinecone.tscn") and o.look == "coconut")
+	var nuts: Array = arch_probe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("pinecone.tscn") and (o.look == "coconut" or (o.look == "cone" and data.world >= 6)))
 	nuts.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
 	var ground_start := func(n) -> float:   # start of the ground the coconut stands on (never in water before it)
 		for b in arch_probe.get_node("Terrain").get_children():
@@ -420,7 +420,11 @@ func _icicle_run(id: String, arch: Array, level) -> void:
 					break
 	Input.action_release("move_right")
 	var ok: bool = player.global_position.x > arch[1] and gs.hearts == 3
-	var what := "coconuts" if icicles.any(func(c): return c.look == "coconut" and c.global_position.x > arch[0] and c.global_position.x < arch[1]) else "icicles"
+	var what := "icicles"
+	if icicles.any(func(c): return c.look == "coconut" and c.global_position.x > arch[0] and c.global_position.x < arch[1]):
+		what = "coconuts"
+	elif icicles.any(func(c): return c.look == "cone" and c.global_position.x > arch[0] and c.global_position.x < arch[1]):
+		what = "pinecones"
 	_check("%s: under the %s at x %d, watching the shadows (waited %d times), no heart lost" % [id, what, int(arch[0]), waits], ok, [player.global_position, gs.hearts])
 
 ## Like a player: from the shore, a jump onto each narrow ledge in turn (steering to its middle), then onto the far shore.
