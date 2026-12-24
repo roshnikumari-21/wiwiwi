@@ -199,7 +199,42 @@ def level_3():
     return L
 
 
-LEVELS = [level_1, level_2, level_3]
+def level_4():
+    L = NightLevel(4, "Firefly Wood", 0.8)   # into the dark wood: the first darker stretches, fireflies light the way
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.moonbeams(3)
+    L.flat(1400, slimes=[(700, 80)])
+    L.flat(1400, flag=150, dark=5300, fireflies=[(900, 300)])   # into the wood: it gets dark (a lantern to start)
+    L.flat(1300, slimes=[(600, 80)], fireflies=[(200, 250), (1000, 300)])
+    L.gap(240)
+    L.flat(1300, spikes=[(700, False)], fireflies=[(300, 280), (1100, 280)])
+    L.flat(1300, hedgehogs=[(700, 120)], fireflies=[(400, 300)])
+    L.flat(1300, milk=500, crates=[(900, 200, 3, False)])      # out of the dark
+    L.planks(3)
+    L.flat(1300, flag=150, coins=(600, 900))
+    L.bat_bridge(3000, bats=[800, 2200], low={"coins": (300, 1500, 2700)})
+    L.mushroom_up(380, 1000, coins=(300, 600))
+    L.down(190, 500)
+    L.down(190, 1000, slimes=[(550, 70)])
+    L.flat(1400, flag=150, dark=7700, fireflies=[(900, 300)])   # the deep wood: the longest dark stretch, the yarn inside
+    L.moonbeams(3)
+    L.flat(1300, slimes=[(700, 70)], fireflies=[(300, 280), (1000, 280)])
+    L.crumble_bridge(2)
+    L.flat(1300, yarn=(800, 160), fireflies=[(400, 300), (1100, 260)])
+    L.flat(1300, hedgehogs=[(700, 120)], fireflies=[(200, 300), (1100, 300)])
+    L.flat(1300, flag=150, milk=900)                            # out again: a lantern and milk
+    L.bobbers(3)
+    L.flat(1200, coins=(300, 600, 900), fireflies=[(600, 320)])
+    L.bat_bridge(2400, bats=[1200], low={"coins": (500, 1900)})
+    L.moonbeams(4, wave=0.5)
+    L.flat(1300, spikes=[(650, True)])
+    L.flat(1000, coins=(300, 600))
+    L.gap(220)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2, level_3, level_4]
 
 if __name__ == "__main__":
     for make in LEVELS:

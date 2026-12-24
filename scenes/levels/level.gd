@@ -275,7 +275,11 @@ const DARK_FADE := 1.0       ## per second: how fast it dims / brightens at a st
 const CAT_LIGHT := 340.0     ## px of light around the cat
 const SMALL_GLOW := 120.0    ## px of glow around each hazard / enemy / coin
 const MAX_LIGHTS := 32
+const PLATFORM_GLOW := 190.0   ## px of glow around a moonbeam, plank or crumbling tile (where she lands)
+const GLOWS := ["spikes", "pinecone", "hedgehog", "mushroom", "moonbeam", "moving_platform", "crumble_tile", "bump_crate", "milk_bowl"]
+const PLATFORMS := ["moonbeam", "moving_platform", "crumble_tile"]
 var _dark_zones: Array = []
+var _glow_nodes: Array = []   ## [node, glow radius]: what keeps a glow in the dark, in priority order
 var _dark_rect: ColorRect
 var _dark := 0.0
 
@@ -283,6 +287,17 @@ func _setup_darkness() -> void:
 	_dark_zones = get_tree().get_nodes_in_group("dark_zone")
 	if _dark_zones.is_empty():
 		return
+	var dangers := []
+	var shiny := []   # the yarn, then coins
+	for node in $Objects.find_children("*", "", true, false):
+		var kind: String = node.scene_file_path.get_file().get_basename()
+		if kind == "golden_yarn":
+			shiny.push_front([node, SMALL_GLOW])
+		elif node.is_in_group("coins"):
+			shiny.append([node, SMALL_GLOW])
+		elif node is Slime or node is Bat or kind in GLOWS:
+			dangers.append([node, PLATFORM_GLOW if kind in PLATFORMS else SMALL_GLOW])
+	_glow_nodes = dangers + shiny
 	var layer := CanvasLayer.new()
 	layer.name = "Darkness"
 	layer.layer = 1
@@ -320,12 +335,12 @@ func _update_darkness(delta: float) -> void:
 		var r: float = node.get("light_radius")
 		if r > 0.0:
 			_add_light(lights, node, r, 1.0, view)
-	for node in $Objects.find_children("*", "", true, false):
+	# dangers and what she stands on first (they must always show), then the yarn, then coins
+	for entry in _glow_nodes:
 		if lights.size() >= MAX_LIGHTS:
 			break
-		if node is Slime or node is Bat or node.is_in_group("coins") or node.scene_file_path.ends_with("spikes.tscn") \
-				or node.scene_file_path.ends_with("pinecone.tscn") or node.scene_file_path.ends_with("golden_yarn.tscn"):
-			_add_light(lights, node, SMALL_GLOW, 0.75, view)
+		if is_instance_valid(entry[0]):
+			_add_light(lights, entry[0], entry[1], 0.75, view)
 	var mat := _dark_rect.material as ShaderMaterial
 	var packed := PackedVector4Array(lights.slice(0, MAX_LIGHTS))
 	mat.set_shader_parameter("lights", packed)
