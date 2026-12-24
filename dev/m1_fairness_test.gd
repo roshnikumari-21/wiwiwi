@@ -188,15 +188,18 @@ func _path(level: Node) -> Array[String]:
 				helped = true
 			if rise > 220.0 and tx > edge - 500.0 and tx < b.global_position.x and b.global_position.y > t.global_position.y - 220.0:
 				helped = true
-		# Moonbeams (World 6): a row of them level with the shore, every hop (shore, beams, shore) <= 300 px.
+		# Moonbeams (World 6): a row (or staircase) of them, every hop (shore, beams, shore) <= 300 px.
 		var row: Array = beams.filter(func(m): return m.global_position.x > edge and m.global_position.x < b.global_position.x)
 		if not row.is_empty() and rise <= 0.0:
+			# (a staircase of them: each one at most 160 px above the one before, so every hop is a plain jump)
 			var from := edge
+			var from_y: float = a.global_position.y
 			var hops_ok := true
 			for m in row:
-				hops_ok = hops_ok and m.global_position.x - m.width * 0.5 - from <= 300.0 and absf(m.global_position.y - a.global_position.y) < 2.0
+				hops_ok = hops_ok and m.global_position.x - m.width * 0.5 - from <= 300.0 and from_y - m.global_position.y <= 160.0
 				from = m.global_position.x + m.width * 0.5
-			helped = hops_ok and b.global_position.x - from <= 300.0
+				from_y = m.global_position.y
+			helped = hops_ok and b.global_position.x - from <= 300.0 and from_y - b.global_position.y <= 160.0
 		# Ledge hops (World 4): narrow ledges across a wide river.
 		for ledge in level.get_node("Terrain").get_children():
 			if ledge is GroundBlock and ledge.one_way and String(ledge.name).begins_with("Hop") and rise <= 0.0 \

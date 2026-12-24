@@ -11,6 +11,9 @@ plus World 6's own pieces:
   flat(..., bats=[(x, height)], fireflies=[(x, height)], dark=width)
                  bats asleep `height` px above the ground (they wake when she comes below, swoop
                  down in a curve, fly back); firefly swarms; a DARKER STRETCH from the segment start.
+  moonbeam_stairs(n, step=..., yarn=...)
+                 a river crossed on a STAIRCASE of moonbeams: n steps up (each `step` px higher), a
+                 top beam, n steps back down to the far shore (2n + 1 beams, a short hop apart)
   bat_bridge(length, bats=[x, ...], low=..., coins=..., yarn=...)
                  a long wooden bridge high above the floor (a step, then the walkway): bats sleep
                  under it. Up on the bridge she passes safely (they only wake for her below); the
@@ -75,6 +78,22 @@ class NightLevel(SnowLevel):
                              offset=round(-(start + i * wave), 2))   # each one a little later
             self._obj("moonbeam", cx, self.h, **props)
             self.coins((cx, self.h - 110))
+        self.x += width
+
+    def moonbeam_stairs(self, n, step=110, on=5.0, warn=1.2, off=1.2, wave=0.5, yarn=False):
+        """A river crossed on 2n + 1 moonbeams: up n steps, the top one, down n steps to the far shore."""
+        assert self.h == 900 and step <= 160
+        beams = 2 * n + 1
+        width = BEAM_GAP + beams * BEAM_W + (beams - 1) * BEAM_GAP + BEAM_GAP
+        self._obj("water", self.x, self.h + 100, width=float(width))
+        for i in range(beams):
+            cx = self.x + BEAM_GAP + BEAM_W // 2 + i * (BEAM_W + BEAM_GAP)
+            top = self.h - step * (n - abs(n - i))   # 0, step, 2 step ... n step ... 0
+            self._obj("moonbeam", cx, top, width=float(BEAM_W), on_time=float(on), warn_time=float(warn),
+                      off_time=float(off), offset=round(-i * wave, 2))
+            self.coins((cx, top - 110))
+            if yarn and i == n:
+                self._obj("yarn", cx, top - 230)
         self.x += width
 
     def bat_bridge(self, length, bats=(), low=None, coins=5, yarn=False):
@@ -299,7 +318,38 @@ def level_6():
     return L
 
 
-LEVELS = [level_1, level_2, level_3, level_4, level_5, level_6]
+def level_7():
+    L = NightLevel(7, "Moonbeam Steps", 0.8)   # staircases of moonbeams over the moonlit river
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.moonbeams(3)
+    L.flat(1400, slimes=[(700, 80)])
+    L.moonbeam_stairs(2)                                 # the first staircase: up two, over the top, down two
+    L.flat(1400, flag=150, spikes=[(900, False)])
+    L.bat_bridge(3000, bats=[800, 2200], low={"coins": (300, 1500, 2700)})
+    L.flat(1500, milk=300, cones=[(800, 2.5, 0)])
+    L.moonbeam_stairs(3)                                 # taller: seven beams
+    L.flat(1400, flag=150, hedgehogs=[(850, 120)])
+    L.mushroom_up(380, 1000, coins=(300, 600))
+    L.down(190, 500)
+    L.down(190, 1000, slimes=[(550, 70)])
+    L.moonbeams(4, wave=0.5)
+    L.flat(1300, milk=900, crates=[(400, 200, 3, False)])
+    L.planks(3)
+    L.flat(1300, flag=150, fireflies=[(700, 320)])
+    L.moonbeam_stairs(4, yarn=True)                      # the great staircase: nine beams, the yarn over the top one
+    L.flat(1400, flag=150, cones=[(700, 2.4, 0.6)])
+    L.bat_bridge(4200, bats=[700, 2100, 3500], coins=8, low={"coins": (1400, 2800, 3950)})
+    L.flat(1200, milk=600)
+    L.crumble_bridge(3)
+    L.flat(1300, slimes=[(650, 70)])
+    L.moonbeam_stairs(2, wave=0.4)                       # one last little staircase home
+    L.flat(1000, coins=(300, 600))
+    L.gap(220)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2, level_3, level_4, level_5, level_6, level_7]
 
 if __name__ == "__main__":
     for make in LEVELS:
