@@ -56,6 +56,7 @@ func _ready() -> void:
 	if level_id == "w1_01" and not SaveManager.get_setting("hints_done"):
 		_start_hints()
 	_find_firsts()
+	_setup_darkness()
 	Events.player_hurt.connect(_on_hurt)
 	Events.player_fell_in_water.connect(_on_fell_in_water)
 	for goal in get_tree().get_nodes_in_group("goal"):
@@ -89,6 +90,8 @@ func _ready() -> void:
 			for node in objects.find_children("*", "", true, false):
 				if node.scene_file_path.ends_with("water.tscn"):
 					node.theme = "night"   # a dark pond with silver moon glints
+				elif node.scene_file_path.ends_with("checkpoint.tscn"):
+					node.look = "lantern"   # the night checkpoint: a paper lantern that lights up
 				elif node is Slime or node is Bat or node.scene_file_path.ends_with("mushroom.tscn") or node.scene_file_path.ends_with("moonbeam.tscn"):
 					node.modulate = NIGHT_GLOW   # slimes and mushrooms glow softly at night
 	var coin_total := get_tree().get_nodes_in_group("coins").size()
@@ -208,6 +211,7 @@ func _first_key(node: Node) -> String:
 		"mole": return "FIRST_MOLE"
 		"bat": return "FIRST_BAT"
 		"moonbeam": return "FIRST_MOONBEAM"
+		"dark_zone": return "FIRST_DARK"
 		"pinecone": return "FIRST_FALL_" + String(node.get("look")).to_upper()   # cone / icicle / coconut
 		"ground_block":
 			var ground: String = node.get("theme")
@@ -260,7 +264,85 @@ func _par_time() -> float:
 	var run := bounds.size.x / maxf(player.run_speed, 1.0)
 	return ceilf(run * PAR_FACTOR / 5.0) * 5.0
 
+# --- World 6: darker stretches ------------------------------------------------------------------
+## Inside a DarkZone the screen dims to night blue, but never fully: a soft glow around the cat, lit
+## lanterns and firefly swarms light the way, and every hazard, enemy and coin keeps a small glow of
+## its own, so a player can always see what's dangerous (fair-play, §3; checked on the M11).
+const DARK_MAX := 0.82       ## how dark at most (1 = black)
+const DARK_FADE := 1.0       ## per second: how fast it dims / brightens at a stretch's edges
+const CAT_LIGHT := 340.0     ## px of light around the cat
+const SMALL_GLOW := 120.0    ## px of glow around each hazard / enemy / coin
+const MAX_LIGHTS := 32
+var _dark_zones: Array = []
+var _dark_rect: ColorRect
+var _dark := 0.0
+
+func _setup_darkness() -> void:
+	_dark_zones = get_tree().get_nodes_in_group("dark_zone")
+	if _dark_zones.is_empty():
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "Darkness"
+	layer.layer = 1
+	add_child(layer)
+	$Hud.layer = maxi($Hud.layer, 2)   # the HUD stays on top of the dark
+	_dark_rect = ColorRect.new()
+	_dark_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dark_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scenes/levels/backgrounds/darkness.gdshader")
+	_dark_rect.material = mat
+	_dark_rect.visible = false
+	layer.add_child(_dark_rect)
+
+## True while the cat is in a darker stretch.
+func in_dark() -> bool:
+	var x := player.global_position.x
+	for zone in _dark_zones:
+		if is_instance_valid(zone) and zone.contains_x(x):
+			return true
+	return false
+
+func _update_darkness(delta: float) -> void:
+	_dark = move_toward(_dark, DARK_MAX if in_dark() else 0.0, delta * DARK_FADE)
+	_dark_rect.visible = _dark > 0.001
+	if not _dark_rect.visible:
+		return
+	var screen := get_viewport().get_visible_rect().size
+	_dark_rect.size = screen
+	var view := Rect2(Vector2.ZERO, screen)
+	var lights: Array[Vector4] = []
+	var cat := player.get_global_transform_with_canvas().origin + Vector2(0, -60)
+	lights.append(Vector4(cat.x, cat.y, CAT_LIGHT, 1.0))
+	for node in get_tree().get_nodes_in_group("night_light"):
+		var r: float = node.get("light_radius")
+		if r > 0.0:
+			_add_light(lights, node, r, 1.0, view)
+	for node in $Objects.find_children("*", "", true, false):
+		if lights.size() >= MAX_LIGHTS:
+			break
+		if node is Slime or node is Bat or node.is_in_group("coins") or node.scene_file_path.ends_with("spikes.tscn") \
+				or node.scene_file_path.ends_with("pinecone.tscn") or node.scene_file_path.ends_with("golden_yarn.tscn"):
+			_add_light(lights, node, SMALL_GLOW, 0.75, view)
+	var mat := _dark_rect.material as ShaderMaterial
+	var packed := PackedVector4Array(lights.slice(0, MAX_LIGHTS))
+	mat.set_shader_parameter("lights", packed)
+	mat.set_shader_parameter("count", packed.size())
+	mat.set_shader_parameter("dark", _dark)
+	mat.set_shader_parameter("screen", screen)
+
+func _add_light(lights: Array[Vector4], node: Node, radius: float, strength: float, view: Rect2) -> void:
+	if lights.size() >= MAX_LIGHTS or not node is CanvasItem or not node.is_visible_in_tree():
+		return
+	var at: Vector2 = (node as CanvasItem).get_global_transform_with_canvas().origin
+	if node.scene_file_path.ends_with("checkpoint.tscn"):
+		at += Vector2(0, -110)   # the lantern hangs up on its post
+	if view.grow(radius).has_point(at):
+		lights.append(Vector4(at.x, at.y, radius, strength))
+
 func _process(delta: float) -> void:
+	if _dark_rect:
+		_update_darkness(delta)
 	if not _over and not get_tree().paused:
 		GameState.play_time += delta
 	if _guide:   # a hint never sits on top of a card or the pause menu
