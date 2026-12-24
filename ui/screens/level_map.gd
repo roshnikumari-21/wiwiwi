@@ -49,6 +49,14 @@ const WORLDS: Array[Dictionary] = [
 		],
 		"girl": Vector2(1477, 440), "name": "WORLD_5_NAME",   # on the 11th pad, by the little domed house
 	},
+	{
+		"picture": preload("res://assets/art/backgrounds/map/map_w6.png"),
+		"spots": [   # the first 10 of the picture's 11 pads (tools/art_pipeline/make_map_night.py)
+			Vector2(116, 457), Vector2(267, 500), Vector2(393, 425), Vector2(514, 377), Vector2(611, 468),
+			Vector2(747, 507), Vector2(848, 416), Vector2(987, 461), Vector2(1125, 435), Vector2(1290, 499),
+		],
+		"girl": Vector2(1456, 435), "name": "WORLD_6_NAME",   # on the 11th pad, by the cottage with lit windows
+	},
 ]
 const OPEN := preload("res://assets/art/ui/menu/level_open.png")
 const LOCKED := preload("res://assets/art/ui/menu/level_locked.png")

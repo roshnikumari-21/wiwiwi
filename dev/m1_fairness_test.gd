@@ -153,6 +153,7 @@ func _path(level: Node) -> Array[String]:
 	var planks := []
 	var mushrooms := []
 	var tiles := []   # World 2 crumbling roof tiles
+	var beams := []   # World 6 moonbeams
 	for o in level.get_node("Objects").get_children():
 		if o.scene_file_path.ends_with("crumble_tile.tscn"):
 			tiles.append(o)
@@ -160,6 +161,9 @@ func _path(level: Node) -> Array[String]:
 			planks.append(o)
 		elif o.scene_file_path.ends_with("mushroom.tscn"):
 			mushrooms.append(o)
+		elif o.scene_file_path.ends_with("moonbeam.tscn"):
+			beams.append(o)
+	beams.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
 	for i in ground.size() - 1:
 		var a = ground[i]
 		var b = ground[i + 1]
@@ -184,6 +188,15 @@ func _path(level: Node) -> Array[String]:
 				helped = true
 			if rise > 220.0 and tx > edge - 500.0 and tx < b.global_position.x and b.global_position.y > t.global_position.y - 220.0:
 				helped = true
+		# Moonbeams (World 6): a row of them level with the shore, every hop (shore, beams, shore) <= 300 px.
+		var row: Array = beams.filter(func(m): return m.global_position.x > edge and m.global_position.x < b.global_position.x)
+		if not row.is_empty() and rise <= 0.0:
+			var from := edge
+			var hops_ok := true
+			for m in row:
+				hops_ok = hops_ok and m.global_position.x - m.width * 0.5 - from <= 300.0 and absf(m.global_position.y - a.global_position.y) < 2.0
+				from = m.global_position.x + m.width * 0.5
+			helped = hops_ok and b.global_position.x - from <= 300.0
 		# Ledge hops (World 4): narrow ledges across a wide river.
 		for ledge in level.get_node("Terrain").get_children():
 			if ledge is GroundBlock and ledge.one_way and String(ledge.name).begins_with("Hop") and rise <= 0.0 \

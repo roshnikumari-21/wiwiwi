@@ -421,6 +421,10 @@ func _water_crossing(level, id: String, water, objects: Array, player, gs) -> vo
 		var x0: float = water.global_position.x
 		var x1: float = x0 + water.width
 		var planks: Array = objects.filter(func(o): return o.scene_file_path.ends_with("moving_platform.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
+		var beams: Array = objects.filter(func(o): return o.scene_file_path.ends_with("moonbeam.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
+		if not beams.is_empty():
+			await _moonbeam_crossing(id, beams, player, gs)
+			return
 		if planks.is_empty():
 			return
 		planks.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
@@ -489,6 +493,34 @@ func _ride(player, plank, start: Vector2, end: Vector2) -> void:
 			break
 		await physics_frame
 	await _frames(3)
+
+## World 6: hop along a row of moonbeams like a player who watches them: on the shore, wait until the
+## first one has enough light left to cross the whole row; on a beam, until the next one is solid with
+## at least 1 s of light left; jump onto its middle; last, onto the far shore. Never in the water, no heart lost.
+func _moonbeam_crossing(id: String, beams: Array, player, gs) -> void:
+	gs.hearts = 3
+	beams.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
+	var first = beams[0]
+	await _place(player, Vector2(first.global_position.x - first.width * 0.5 - 200.0, first.global_position.y - 40.0))
+	await _frames(20)
+	var waits := 0
+	var ok := true
+	for m in beams:
+		# from the shore, wait for enough light to cross the whole row; on a beam, just for the next one
+		var need := minf(0.9 * beams.size() + 0.6, m.on_time + m.warn_time - 0.3) if m == first else 1.0
+		for i in 600:
+			if m.always_on or (m.state != m.State.GONE and m.on_time + m.warn_time - m._time >= need):
+				break
+			if i == 0:
+				waits += 1
+			await physics_frame
+		await _hop_onto(player, m.global_position.x)
+		ok = ok and player.is_on_floor() and absf(player.global_position.y - m.global_position.y) < 6.0
+	await _hop(player)
+	var last = beams[-1]
+	ok = ok and player.is_on_floor() and player.global_position.x > last.global_position.x + last.width * 0.5 + 60.0 \
+		and absf(player.global_position.y - last.global_position.y) < 6.0 and gs.hearts == 3
+	_check("%s: %d moonbeams across the pond at x %d (waited %d times), no heart lost" % [id, beams.size(), int(first.global_position.x), waits], ok, [player.global_position, gs.hearts])
 
 ## A full jump to the right, steering like a player: let go of the arrow once she's above x.
 func _hop_onto(player, x: float) -> void:

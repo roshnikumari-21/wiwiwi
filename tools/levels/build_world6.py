@@ -1,0 +1,114 @@
+"""Builds World 6 "Moonlight Night" levels (owners' plan, plan.md §14.8) with World 4's tools
+(build_world4.py, ice-free pieces only: hills, sky routes, ledge hops, planks / bobbers, crumbling
+tiles, crates, hedgehogs, falling cones) on the meadow ground in the NIGHT look (level theme "night":
+the night background and music, moonlit ground, glowing slimes and mushrooms, lantern checkpoints),
+plus World 6's own pieces:
+
+  moonbeams(n, ...)  a pond crossed on n MOONBEAM platforms (solid moonlight, a short hop apart,
+                 level with the shore): solid -> flicker (the warning, still solid) -> gone -> solid.
+                 `wave` s later per beam makes a row that comes and goes one after another;
+                 `always_on` to meet them gently.
+  flat(..., bats=[(x, height)], fireflies=[(x, height)], dark=width)
+                 bats asleep `height` px above the ground (they wake when she comes below, swoop
+                 down in a curve, fly back); firefly swarms; a DARKER STRETCH from the segment start.
+  crumble_bridge(n)  World 4's thin ice → crumbling moonstone
+
+Harder than World 5 (owners: "each level way harder"): ~32k px (6-1) → ~42k (6-9), a lantern
+(checkpoint) about every 7-8k px, milk about every 8k. ONE AT A TIME: each level's recipe is added here
+only when it's designed, checked and played. Then: tools/make_level_data.gd (catalog) and the fairness
++ play-through tests (dev/m1_fairness_test.gd, dev/m1_levels_test.gd -- w6_01).
+Run:  python tools/levels/build_world6.py
+"""
+from build_world1 import RES as BASE_RES
+from build_world4 import SnowLevel
+
+BEAM_W, BEAM_GAP = 260, 120   # a moonbeam's width, and the water between beams (a short hop, like thin ice)
+
+
+class NightLevel(SnowLevel):
+    CRATE_LOOK = "crate"   # wooden crates (moonlit)
+    CRUMBLE_LOOK = "ice"   # pale cracked slabs: crumbling moonstone in the moonlight
+    RES = {
+        **{k: v for k, v in SnowLevel.RES.items() if k != "penguin"},
+        "slime": BASE_RES["slime"],   # green slimes: they glow at night
+        "bat": ("PackedScene", "res://scenes/actors/enemies/bat.tscn"),
+        "moonbeam": ("PackedScene", "res://scenes/objects/moonbeam.tscn"),
+        "fireflies": ("PackedScene", "res://scenes/objects/firefly_swarm.tscn"),
+        "dark": ("PackedScene", "res://scenes/objects/dark_zone.tscn"),
+    }
+
+    def __init__(self, number, name, energy):
+        super(SnowLevel, self).__init__(number, name, energy)   # ForestLevel's set-up...
+        self.world, self.theme = 6, None                         # ...meadow ground, World 6
+        self.level_props["theme"] = "night"                      # the night look on the level only
+
+    def flat(self, length, bats=(), fireflies=(), dark=None, **kw):
+        x, h = self.x, self.h
+        for bx, height in bats:
+            self._obj("bat", x + bx, h - height)
+            self.coins((x + bx, h - height + 120))   # a coin under it: grab it when it's flown past
+        for fx, height in fireflies:
+            self._obj("fireflies", x + fx, h - height)
+        if dark is not None:
+            self._obj("dark", x, h, width=float(dark))
+        super().flat(length, **kw)
+
+    def moonbeams(self, n, on=3.0, warn=1.0, off=1.6, wave=0.0, always_on=False, start=0.0):
+        """A pond crossed on n moonbeams level with the shore, a short hop apart."""
+        assert self.h == 900
+        width = BEAM_GAP + n * BEAM_W + (n - 1) * BEAM_GAP + BEAM_GAP
+        self._obj("water", self.x, self.h + 100, width=float(width))
+        for i in range(n):
+            cx = self.x + BEAM_GAP + BEAM_W // 2 + i * (BEAM_W + BEAM_GAP)
+            props = {"width": float(BEAM_W)}
+            if always_on:
+                props["always_on"] = True
+            else:
+                props.update(on_time=float(on), warn_time=float(warn), off_time=float(off),
+                             offset=round(-(start + i * wave), 2))   # each one a little later
+            self._obj("moonbeam", cx, self.h, **props)
+            self.coins((cx, self.h - 110))
+        self.x += width
+
+    def crumble_bridge(self, n):
+        SnowLevel.thin_ice(self, n)
+
+    def ice(self, *a, **kw):
+        raise NotImplementedError("no ice at night")
+
+
+def level_1():
+    L = NightLevel(1, "Evening Stars", 0.8)   # dusk, the first stars: meet the moonbeams gently
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 260)])
+    L.moonbeams(2, always_on=True)                       # the first moonbeams: they never fade
+    L.flat(1400, slimes=[(700, 80)])
+    L.moonbeams(3, on=4.0, warn=1.2, off=1.4)            # now they come and go, all together: wait, then go
+    L.flat(1600, spikes=[(700, False)], fireflies=[(1200, 300)])
+    L.flat(1400, flag=150, crates=[(800, 200, 3, False)])
+    L.gap(240)
+    L.hill(2, 150, 1000, slimes=[(500, 70)])
+    L.moonbeams(3)                                       # the usual rhythm
+    L.flat(1500, milk=300, crates=[(900, 200, 0, True)])
+    L.planks(2)
+    L.flat(1400, flag=150, hedgehogs=[(850, 120)])
+    L.flat(1300, mushroom=650, fireflies=[(650, 520)])
+    L.moonbeams(4, wave=0.5)                             # a wave: each beam fades a little after the one before
+    L.flat(1500, spikes=[(550, False), (1100, True)])
+    L.sky_route(3000, low={"slimes": [(1300, 80)]}, coins=7, yarn=True)   # the yarn: up the crate stairs, over the stars
+    L.flat(1300, flag=150, milk=900)
+    L.bobbers(3)
+    L.flat(1400, slimes=[(450, 60), (1060, 60)])
+    L.crumble_bridge(2)                                  # crumbling moonstone
+    L.flat(900, coins=(300, 600))
+    L.moonbeams(3, wave=0.4)
+    L.flat(1300, coins=(400, 650, 900))
+    L.gap(220)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1]
+
+if __name__ == "__main__":
+    for make in LEVELS:
+        make().write()
