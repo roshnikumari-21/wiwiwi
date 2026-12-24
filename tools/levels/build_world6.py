@@ -234,7 +234,37 @@ def level_4():
     return L
 
 
-LEVELS = [level_1, level_2, level_3, level_4]
+def level_5():
+    L = NightLevel(5, "Lantern Village", 0.8)   # the sleeping village: crates to bump everywhere, high routes over the roofs
+    L.flat(1500, crates=[(500, 200, 1, False), (604, 200, 3, False), (708, 200, 1, False)], coins=(330,),
+           fireflies=[(1100, 300)])
+    L.flat(1300, slimes=[(700, 80)])
+    L.sky_route(2800, low={"slimes": [(1300, 80)]}, coins=7)   # the first way up: crate stairs to the roof walks
+    L.moonbeams(3)
+    L.flat(1400, flag=150, crates=[(700, 200, 2, False), (804, 200, 0, True)])
+    L.hill(2, 150, 1000, crates=[(500, 200, 3, False)])       # a crate up on the rooftop
+    L.bat_bridge(3000, bats=[800, 2200], low={"coins": (300, 1500, 2700)})
+    L.gap(240)
+    L.flat(1500, milk=300, crates=[(900, 200, 2, False), (1004, 200, 2, False), (1108, 200, 2, False)])
+    L.flat(1300, flag=150, hedgehogs=[(850, 120)])
+    L.sky_route(3400, low={"hedgehogs": [(1200, 120)], "slimes": [(2500, 70)]}, coins=8, yarn=True)   # the long roof walk: the yarn up there
+    L.flat(1300, flag=150, milk=900)
+    L.planks(3)
+    L.flat(1300, crates=[(400, 200, 3, False), (900, 200, 1, False)], fireflies=[(650, 320)])
+    L.moonbeams(4, wave=0.5)
+    L.flat(1400, flag=150, spikes=[(700, True)])
+    L.bat_bridge(4200, bats=[700, 2100, 3500], coins=8, low={"coins": (1400, 2800, 3950)})
+    L.flat(1200, crates=[(600, 200, 2, False)])
+    L.crumble_bridge(3)
+    L.flat(1300, slimes=[(650, 70)], fireflies=[(300, 300)])
+    L.sky_route(2400, coins=6)                                  # one more roof walk, the village's last lanterns
+    L.flat(1000, coins=(300, 600))
+    L.gap(220)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2, level_3, level_4, level_5]
 
 if __name__ == "__main__":
     for make in LEVELS:
