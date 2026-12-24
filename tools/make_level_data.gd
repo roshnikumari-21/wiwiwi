@@ -60,6 +60,7 @@ const LEVELS := [
 	["w5_10", 5, 10, "res://scenes/levels/w5/level_w5_10.tscn"],
 	# World 6 "Moonlight Night" (tools/levels/build_world6.py) — added one level at a time
 	["w6_01", 6, 1, "res://scenes/levels/w6/level_w6_01.tscn"],
+	["w6_02", 6, 2, "res://scenes/levels/w6/level_w6_02.tscn"],
 ]
 
 func _initialize() -> void:

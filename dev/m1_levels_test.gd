@@ -157,7 +157,10 @@ func _crossings(data) -> void:
 	var quick_names: Array = probe2.get_node("Terrain").get_children().filter(func(b): return b is GroundBlock and b.theme == "quicksand" and not b.one_way).map(func(b): return String(b.name))
 	var penguins: Array = probe2.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("penguin.tscn")).map(func(o): return String(o.name))
 	var moles: Array = probe2.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("mole.tscn")).map(func(o): return String(o.name))
+	var bats: Array = probe2.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("bat.tscn")).map(func(o): return String(o.name))
 	probe2.free()
+	for b_name in bats:
+		await _bat_pass(id, data.scene_path, b_name)
 	for p_name in penguins:
 		await _penguin_pass(id, data.scene_path, p_name)
 	for m_name in moles:
@@ -217,6 +220,45 @@ func _penguin_pass(id: String, path: String, name: String) -> void:
 		level.queue_free()
 		await _frames(2)
 	_check("%s: past %s (3 timings), no heart lost" % [id, name], fails.is_empty(), fails)
+
+## World 6: walk along the floor under a sleeping bat like a player: when it wakes (eyes glow), step back,
+## let it swoop past, and run on under its perch while it flies home. No heart lost.
+func _bat_pass(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var bat = level.get_node("Objects/" + name)
+	await _frames(80)
+	gs.hearts = 3
+	var perch: Vector2 = bat.global_position
+	var floor_y: float = perch.y + 340.0
+	await _place(player, Vector2(perch.x - 700.0, floor_y - 5.0))
+	await _frames(10)
+	var B = load("res://scenes/actors/enemies/bat.gd")
+	var stepped_back := false
+	Input.action_press("move_right")
+	for i in 900:
+		await physics_frame
+		if not stepped_back and is_instance_valid(bat) and bat.mode == B.Mode.WAKE:
+			stepped_back = true
+			Input.action_release("move_right")
+			Input.action_press("move_left")
+			await _frames(30)
+			Input.action_release("move_left")
+			for j in 300:   # wait until it has swooped past and is flying home
+				if not is_instance_valid(bat) or bat.mode == B.Mode.RETURN:
+					break
+				await physics_frame
+			Input.action_press("move_right")
+		if player.global_position.x > perch.x + 250.0:
+			break
+	Input.action_release("move_right")
+	Input.action_release("move_left")
+	await _frames(4)
+	var ok: bool = player.global_position.x > perch.x + 250.0 and gs.hearts == 3
+	_check("%s: under the bat at x %d (woke: %s), stepped back and ran on, no heart lost" % [id, int(perch.x), stepped_back], ok, [player.global_position, gs.hearts])
+	level.queue_free()
+	await _frames(2)
 
 ## World 5: walk past a sand mole like a player, at 3 moments of its rhythm. Tunnelling, its mound is
 ## safe to walk over. If it starts trembling just ahead she waits for it to pop up; if it trembles right

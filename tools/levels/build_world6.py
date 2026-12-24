@@ -11,6 +11,10 @@ plus World 6's own pieces:
   flat(..., bats=[(x, height)], fireflies=[(x, height)], dark=width)
                  bats asleep `height` px above the ground (they wake when she comes below, swoop
                  down in a curve, fly back); firefly swarms; a DARKER STRETCH from the segment start.
+  bat_bridge(length, bats=[x, ...], low=..., coins=..., yarn=...)
+                 a long wooden bridge high above the floor (a step, then the walkway): bats sleep
+                 under it. Up on the bridge she passes safely (they only wake for her below); the
+                 floor route under them has its own coins (and maybe the yarn), but the bats swoop.
   crumble_bridge(n)  World 4's thin ice → crumbling moonstone
 
 Harder than World 5 (owners: "each level way harder"): ~32k px (6-1) → ~42k (6-9), a lantern
@@ -23,6 +27,10 @@ from build_world1 import RES as BASE_RES
 from build_world4 import SnowLevel
 
 BEAM_W, BEAM_GAP = 260, 120   # a moonbeam's width, and the water between beams (a short hop, like thin ice)
+BRIDGE = 420        # bat bridge: the high walkway is this far above the floor (a step of 200, then 220)
+BAT_HANG = 340      # bats hang just under it (their body's middle this far above the floor)
+BAT_REACH = 450     # px either side: the cat on the floor this close wakes a bat
+BAT_DEPTH = 260     # its swoop dips to ~80 px above the floor: jump it, stomp it, or let it pass
 
 
 class NightLevel(SnowLevel):
@@ -44,7 +52,7 @@ class NightLevel(SnowLevel):
     def flat(self, length, bats=(), fireflies=(), dark=None, **kw):
         x, h = self.x, self.h
         for bx, height in bats:
-            self._obj("bat", x + bx, h - height)
+            self._obj("bat", x + bx, h - height, trigger_reach=float(BAT_REACH), swoop_depth=float(BAT_DEPTH))
             self.coins((x + bx, h - height + 120))   # a coin under it: grab it when it's flown past
         for fx, height in fireflies:
             self._obj("fireflies", x + fx, h - height)
@@ -68,6 +76,26 @@ class NightLevel(SnowLevel):
             self._obj("moonbeam", cx, self.h, **props)
             self.coins((cx, self.h - 110))
         self.x += width
+
+    def bat_bridge(self, length, bats=(), low=None, coins=5, yarn=False):
+        x, h = self.x, self.h
+        bats = sorted(bats)
+        # fair-play: between two bats there's always a safe spot (out of both wake zones) to wait in
+        assert all(b - a >= 2 * BAT_REACH + 400 for a, b in zip(bats, bats[1:])), "bats too close together"
+        self.bridges = getattr(self, "bridges", 0) + 1
+        tag = f"Bridge{self.bridges}"
+        self.tags[len(self.blocks)] = f"{tag}_Step"
+        self._block(x + 150, h - 200, 220, 40, True)               # a mossy step up (one-way)
+        start, end = x + 450, x + length - 250
+        self.tags[len(self.blocks)] = f"{tag}_Walk"
+        self._block(start, h - BRIDGE, end - start, 40, True)      # the long high walkway
+        step = (end - start) / max(coins, 1)
+        self.coins(*[(round(start + 100 + i * step), h - BRIDGE - 80) for i in range(coins)])
+        if yarn:
+            self._obj("yarn", end - 120, h - BRIDGE - 120)
+        low = dict(low or {})
+        low["bats"] = [(bx, BAT_HANG) for bx in bats]
+        self.flat(length, **low)
 
     def crumble_bridge(self, n):
         SnowLevel.thin_ice(self, n)
@@ -106,7 +134,36 @@ def level_1():
     return L
 
 
-LEVELS = [level_1]
+def level_2():
+    L = NightLevel(2, "Bat Bridge", 0.8)   # meet the bats, asleep under long high bridges
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.bat_bridge(2200, bats=[1100], low={"coins": (500, 1700)})   # the first bat, alone: watch it wake and swoop
+    L.flat(1300, slimes=[(700, 80)])
+    L.moonbeams(3)
+    L.flat(1400, flag=150, spikes=[(900, False)])
+    L.bat_bridge(3000, bats=[800, 2200], low={"coins": (300, 1500, 2700)})   # two bats: let one pass, then the next
+    L.gap(240)
+    L.flat(1500, milk=300, hedgehogs=[(1000, 120)])
+    L.planks(3)
+    L.flat(1300, flag=150, crates=[(800, 200, 3, False)])
+    L.hill(2, 150, 1000, slimes=[(500, 70)])
+    L.moonbeams(4, wave=0.5)
+    L.flat(1400, flag=150, spikes=[(700, True)])
+    L.bat_bridge(4200, bats=[700, 2100, 3500], coins=8,
+                 low={"yarn": (2800, 150), "coins": (1400, 3950)})   # the long bat bridge: the yarn waits below, among the bats
+    L.flat(1300, flag=150, milk=900)
+    L.bobbers(3)
+    L.flat(1200, coins=(300, 600, 900), fireflies=[(600, 320)])
+    L.crumble_bridge(3)
+    L.flat(1300, slimes=[(650, 70)])
+    L.moonbeams(3, wave=0.4)
+    L.flat(1000, coins=(300, 600))
+    L.gap(220)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2]
 
 if __name__ == "__main__":
     for make in LEVELS:
