@@ -9,7 +9,7 @@ extends Node2D
 @export var fall_margin: float = 400.0       ## falling this far below the lowest ground = fell in a pit
 @export_range(0.0, 1.0) var start_energy: float = 1.0  ## the cat's energy at the start (lower = milk matters sooner)
 ## The world's look and music. The ground blocks carry the same theme (they're built in the editor).
-@export_enum("meadow", "town", "forest", "snow", "sand") var theme: String = "meadow"
+@export_enum("meadow", "town", "forest", "snow", "sand", "night") var theme: String = "meadow"
 ## A special sky for one level: "aurora" = World 4's night with the northern lights and heavy snowfall;
 ## "sunset" = World 5's warm golden-pink evening; "sandstorm" = World 5's hazy orange storm, sand blowing.
 @export_enum("day", "aurora", "sunset", "sandstorm") var sky: String = "day"
@@ -20,7 +20,14 @@ const THEMES := {
 	"forest": {"music": "mus_world3", "background": preload("res://scenes/levels/backgrounds/forest_background.tscn")},
 	"snow": {"music": "mus_world4", "background": preload("res://scenes/levels/backgrounds/snow_background.tscn")},
 	"sand": {"music": "mus_world5", "background": preload("res://scenes/levels/backgrounds/sand_background.tscn")},
+	# World 6 Moonlight Night: the meadow / town / forest ground under a night sky (no new ground art)
+	"night": {"music": "mus_world6", "background": preload("res://scenes/levels/backgrounds/night_background.tscn")},
 }
+## World 6 at night: the ground deep moonlit blue, the things in the level (coins, hazards, enemies,
+## water) a little less dark so they stay easy to see, and the cat left as she is, so she stands out.
+const NIGHT_GROUND := Color(0.46, 0.52, 0.82)
+const NIGHT_OBJECTS := Color(0.72, 0.77, 0.98)
+const NIGHT_GLOW := Color(1.45, 1.4, 1.55)   ## on top of NIGHT_OBJECTS: brighter than day, a soft glow
 
 @onready var player: Player = $Player
 @onready var camera: Camera2D = $Player/Camera
@@ -74,6 +81,16 @@ func _ready() -> void:
 			_sandstorm(background)
 		add_child(background)
 	AudioManager.play_music(look.music)
+	if theme == "night":
+		terrain.modulate = NIGHT_GROUND
+		var objects := get_node_or_null("Objects")
+		if objects:
+			objects.modulate = NIGHT_OBJECTS
+			for node in objects.find_children("*", "", true, false):
+				if node.scene_file_path.ends_with("water.tscn"):
+					node.theme = "night"   # a dark pond with silver moon glints
+				elif node is Slime or node.scene_file_path.ends_with("mushroom.tscn"):
+					node.modulate = NIGHT_GLOW   # slimes and mushrooms glow softly at night
 	var coin_total := get_tree().get_nodes_in_group("coins").size()
 	for crate in get_tree().get_nodes_in_group("coin_crates"):   # coins hidden in bump crates count too
 		coin_total += crate.coins

@@ -16,6 +16,7 @@ const TINTS := {
 	"forest": [Color(0.14, 0.40, 0.40), Color(0.40, 0.74, 0.70), Color(0.92, 1.0, 0.86)],   # clear green-blue stream
 	"snow": [Color(0.08, 0.16, 0.36), Color(0.22, 0.38, 0.62), Color(0.85, 0.93, 1.0)],   # deep, dark icy water: never mistaken for the light blue ice
 	"sand": [Color(0.04, 0.42, 0.48), Color(0.30, 0.82, 0.80), Color(1.0, 0.97, 0.84)],   # turquoise oasis with sunny glints
+	"night": [Color(0.05, 0.08, 0.26), Color(0.20, 0.30, 0.62), Color(0.95, 0.96, 1.0)],   # dark night pond with silver moon glints
 }
 const TINT_SHADER := preload("res://scenes/objects/water_tint.gdshader")
 
@@ -27,7 +28,7 @@ const TINT_SHADER := preload("res://scenes/objects/water_tint.gdshader")
 	set(value):
 		depth = value
 		_rebuild()
-@export_enum("meadow", "town", "forest", "snow", "sand") var theme: String = "meadow":
+@export_enum("meadow", "town", "forest", "snow", "sand", "night") var theme: String = "meadow":
 	set(value):
 		theme = value
 		_rebuild()
