@@ -83,7 +83,9 @@ func _ready() -> void:
 		add_child(background)
 	AudioManager.play_music(look.music)
 	if theme == "night":
-		terrain.modulate = NIGHT_GROUND
+		# World 6's own ground is painted at night; older ground dressed as night gets the moonlit tint
+		if not terrain.get_children().any(func(b): return b is GroundBlock and b.theme == "night"):
+			terrain.modulate = NIGHT_GROUND
 		var objects := get_node_or_null("Objects")
 		if objects:
 			objects.modulate = NIGHT_OBJECTS

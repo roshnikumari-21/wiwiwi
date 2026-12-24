@@ -29,111 +29,137 @@ theme = "night"
 [node name="LeftWall" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(-128, -200)
 size = Vector2(128, 1500)
+theme = "night"
 
 [node name="Ground1" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(0, 900)
 size = Vector2(1500, 400)
+theme = "night"
 
 [node name="Ground2" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(2380, 900)
 size = Vector2(1400, 400)
+theme = "night"
 
 [node name="Ground3" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(5040, 900)
 size = Vector2(1600, 400)
+theme = "night"
 
 [node name="Ground4" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(6640, 900)
 size = Vector2(1400, 400)
+theme = "night"
 
 [node name="Ground5" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(8280, 750)
 size = Vector2(320, 550)
+theme = "night"
 
 [node name="Ground6" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(8600, 600)
 size = Vector2(320, 700)
+theme = "night"
 
 [node name="Ground7" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(8920, 600)
 size = Vector2(1000, 700)
+theme = "night"
 
 [node name="Ground8" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(9920, 750)
 size = Vector2(320, 550)
+theme = "night"
 
 [node name="Ground9" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(10240, 900)
 size = Vector2(400, 400)
+theme = "night"
 
 [node name="Ground10" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(11900, 900)
 size = Vector2(1500, 400)
+theme = "night"
 
 [node name="Ground11" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(14505, 900)
 size = Vector2(1400, 400)
+theme = "night"
 
 [node name="Ground12" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(15905, 900)
 size = Vector2(1300, 400)
+theme = "night"
 
 [node name="Ground13" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(18845, 900)
 size = Vector2(1500, 400)
+theme = "night"
 
 [node name="Ground14" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(19795, 700)
 size = Vector2(300, 40)
 one_way = true
+theme = "night"
 
 [node name="Sky1_Step" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(20495, 720)
 size = Vector2(220, 40)
 one_way = true
+theme = "night"
 
 [node name="Sky1_Walk1" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(21245, 180)
 size = Vector2(460, 40)
 one_way = true
+theme = "night"
 
 [node name="Sky1_Walk2" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(21845, 180)
 size = Vector2(460, 40)
 one_way = true
+theme = "night"
 
 [node name="Sky1_Walk3" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(22445, 180)
 size = Vector2(460, 40)
 one_way = true
+theme = "night"
 
 [node name="Ground19" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(20345, 900)
 size = Vector2(3000, 400)
+theme = "night"
 
 [node name="Ground20" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(23345, 900)
 size = Vector2(1300, 400)
+theme = "night"
 
 [node name="Ground21" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(25910, 900)
 size = Vector2(1400, 400)
+theme = "night"
 
 [node name="Ground22" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(28270, 900)
 size = Vector2(900, 400)
+theme = "night"
 
 [node name="Ground23" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(30430, 900)
 size = Vector2(1300, 400)
+theme = "night"
 
 [node name="Ground24" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(31950, 900)
 size = Vector2(2100, 400)
+theme = "night"
 
 [node name="RightWall" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(34050, -200)
 size = Vector2(128, 1500)
+theme = "night"
 
 [node name="Fireflies1" parent="Objects" instance=ExtResource("19_fireflies")]
 position = Vector2(1100, 640)
@@ -153,6 +179,7 @@ position = Vector2(450, 840)
 [node name="Water1" parent="Objects" instance=ExtResource("11_water")]
 position = Vector2(1500, 1000)
 width = 880.0
+theme = "night"
 
 [node name="Moonbeam1" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(1750, 900)
@@ -180,6 +207,7 @@ position = Vector2(3080, 670)
 [node name="Water2" parent="Objects" instance=ExtResource("11_water")]
 position = Vector2(3780, 1000)
 width = 1260.0
+theme = "night"
 
 [node name="Moonbeam3" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(4030, 900)
@@ -236,6 +264,7 @@ position = Vector2(6790, 900)
 [node name="Water3" parent="Objects" instance=ExtResource("11_water")]
 position = Vector2(8040, 1000)
 width = 240.0
+theme = "night"
 
 [node name="Coin10" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(8070, 740)
@@ -256,6 +285,7 @@ position = Vector2(9420, 370)
 [node name="Water4" parent="Objects" instance=ExtResource("11_water")]
 position = Vector2(10640, 1000)
 width = 1260.0
+theme = "night"
 
 [node name="Moonbeam6" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(10890, 900)
@@ -302,11 +332,13 @@ position = Vector2(12200, 900)
 [node name="Water5" parent="Objects" instance=ExtResource("11_water")]
 position = Vector2(13400, 1000)
 width = 1105.0
+theme = "night"
 
 [node name="Plank1" parent="Objects" instance=ExtResource("10_plank")]
 position = Vector2(13540, 900)
 move_by = Vector2(330, 0)
 travel_time = 2.6
+theme = "night"
 
 [node name="Coin17" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(13705, 780)
@@ -315,6 +347,7 @@ position = Vector2(13705, 780)
 position = Vector2(13920, 900)
 move_by = Vector2(330, 0)
 travel_time = 2.6
+theme = "night"
 
 [node name="Coin18" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(14085, 780)
@@ -344,6 +377,7 @@ position = Vector2(16555, 480)
 [node name="Water6" parent="Objects" instance=ExtResource("11_water")]
 position = Vector2(17205, 1000)
 width = 1640.0
+theme = "night"
 
 [node name="Moonbeam9" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(17455, 900)
@@ -458,11 +492,13 @@ position = Vector2(23495, 900)
 [node name="Water7" parent="Objects" instance=ExtResource("11_water")]
 position = Vector2(24645, 1000)
 width = 1265.0
+theme = "night"
 
 [node name="Plank3" parent="Objects" instance=ExtResource("10_plank")]
 position = Vector2(24785, 900)
 move_by = Vector2(0, -220)
 travel_time = 1.6
+theme = "night"
 
 [node name="Coin37" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(24785, 600)
@@ -471,6 +507,7 @@ position = Vector2(24785, 600)
 position = Vector2(25205, 900)
 move_by = Vector2(0, -220)
 travel_time = 1.6
+theme = "night"
 
 [node name="Coin38" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(25205, 600)
@@ -479,6 +516,7 @@ position = Vector2(25205, 600)
 position = Vector2(25625, 900)
 move_by = Vector2(0, -220)
 travel_time = 1.6
+theme = "night"
 
 [node name="Coin39" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(25625, 600)
@@ -500,6 +538,7 @@ position = Vector2(26970, 670)
 [node name="Water8" parent="Objects" instance=ExtResource("11_water")]
 position = Vector2(27310, 1000)
 width = 960.0
+theme = "night"
 
 [node name="Crumble1" parent="Objects" instance=ExtResource("16_crumble")]
 position = Vector2(27580, 900)
@@ -524,6 +563,7 @@ position = Vector2(28870, 840)
 [node name="Water9" parent="Objects" instance=ExtResource("11_water")]
 position = Vector2(29170, 1000)
 width = 1260.0
+theme = "night"
 
 [node name="Moonbeam13" parent="Objects" instance=ExtResource("18_moonbeam")]
 position = Vector2(29420, 900)
@@ -570,6 +610,7 @@ position = Vector2(31330, 840)
 [node name="Water10" parent="Objects" instance=ExtResource("11_water")]
 position = Vector2(31730, 1000)
 width = 220.0
+theme = "night"
 
 [node name="Coin52" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(31755, 740)

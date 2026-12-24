@@ -39,8 +39,7 @@ class NightLevel(SnowLevel):
 
     def __init__(self, number, name, energy):
         super(SnowLevel, self).__init__(number, name, energy)   # ForestLevel's set-up...
-        self.world, self.theme = 6, None                         # ...meadow ground, World 6
-        self.level_props["theme"] = "night"                      # the night look on the level only
+        self.world, self.theme = 6, "night"                      # ...in World 6's moonlit night
 
     def flat(self, length, bats=(), fireflies=(), dark=None, **kw):
         x, h = self.x, self.h

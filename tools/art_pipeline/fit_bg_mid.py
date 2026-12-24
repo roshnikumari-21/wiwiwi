@@ -27,7 +27,10 @@ SOURCES = {
     "forest": "Lush Hand-Painted Forest Understory.png",
     "snow": "Snowy Pine Forest with Berry Bushes.png",
     "sand": "Cartoon Desert Dunes with Cacti.png",
+    "night": "Cozy Moonless Village Nightscape.png",   # World 6 (24 Dec 2026): new, no old picture to match
 }
+LIKE = {}   # a world without an old picture can take the size and height of one painted the same way
+HEIGHT = {"night": "meadow"}   # ...or just the height of a world's mid layer (World 6 sits over meadow-like hills)
 DARK = 34          # brighter than this (max channel) is scenery, not the black sky
 SOFT = 95          # sky edge pixels up to this brightness fade in (soft edge, no black halo)
 SEAM = 260         # px where the right edge overlaps the left one (joined along the best-matching path)
@@ -144,8 +147,21 @@ def fit(world: str, check_dir: Path | None) -> None:
     rgb = unblack(rgb, alpha)
     rgba = np.dstack([rgb, alpha])
 
-    old = np.asarray(Image.open(RAW / "bg_mid_originals" / f"{world}_bg_mid.png").convert("RGBA")).astype(np.float32)
-    scale, dy = best_fit(old, rgba)                         # same scenery size and height as the old picture
+    if world in HEIGHT:   # a new picture: as tall as that world's mid layer, its top at the top
+        old = np.asarray(Image.open(ROOT / "assets" / "art" / "backgrounds" / HEIGHT[world] / "bg_mid.png").convert("RGBA")).astype(np.float32)
+        scale, dy = old.shape[0] / rgba.shape[0], 0
+    elif world in LIKE:   # the same scale and shift as that world's picture (same size from ChatGPT)
+        ref = LIKE[world]
+        rr = np.asarray(Image.open(RAW / SOURCES[ref]).convert("RGB")).astype(np.float32)
+        l2, r2 = trim_sides(rr)
+        rr = rr[:, l2:r2]
+        ra = key_out_sky(rr)
+        old = np.asarray(Image.open(RAW / "bg_mid_originals" / f"{ref}_bg_mid.png").convert("RGBA")).astype(np.float32)
+        scale, dy = best_fit(old, np.dstack([unblack(rr, ra), ra]))
+        scale *= rr.shape[1] / rgba.shape[1]
+    else:
+        old = np.asarray(Image.open(RAW / "bg_mid_originals" / f"{world}_bg_mid.png").convert("RGBA")).astype(np.float32)
+        scale, dy = best_fit(old, rgba)                     # same scenery size and height as the old picture
     size = (round(rgba.shape[1] * scale), round(rgba.shape[0] * scale))
     big = np.asarray(Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8)).resize(size, Image.LANCZOS)).astype(np.float32)
     # place it dy rows lower (or higher) on a canvas at least as tall as the old picture
@@ -157,11 +173,15 @@ def fit(world: str, check_dir: Path | None) -> None:
         canvas[: big.shape[0] + dy] = big[-dy:]
     fade = 40                                                # the picture's top edge fades in (no straight line)
     canvas[:fade, :, 3] *= np.linspace(0, 1, fade)[:, None]
-    canvas = seamless(canvas, SEAM)
+    if world in HEIGHT:   # a narrow (portrait) picture: itself, then mirrored, so it repeats less often and
+        canvas = np.concatenate([canvas, canvas[:, ::-1]], axis=1)   # its edges always meet seamlessly
+    else:
+        canvas = seamless(canvas, SEAM)
     # 2 see-through rows at the bottom, like the old pictures: the texture repeats, and without them its
     # bottom row bleeds into the top edge on screen as a thin line
     canvas = np.concatenate([canvas, np.zeros((2,) + canvas.shape[1:], np.float32)])
     out = Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8))
+    (ROOT / "assets" / "art" / "backgrounds" / world).mkdir(parents=True, exist_ok=True)
     out.save(ROOT / "assets" / "art" / "backgrounds" / world / "bg_mid.png")
     print(world, "source", src.size, "-> ", out.size, "scale", round(scale, 3), "shift", dy, "px, trimmed", left, rgb.shape[1] + left)
     if check_dir:   # old (left) vs new (right), over a sky colour

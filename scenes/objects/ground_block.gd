@@ -8,13 +8,14 @@ extends StaticBody2D
 ## stops where the lower ground begins. One-way blocks use the thin floating-platform art.
 ## Theme picks the art kit: "meadow" (World 1), "town" (World 2, cobbles + bricks) or "forest"
 ## (World 3, moss + earth), "snow" (World 4) or "ice" (World 4's slippery ground), "sand" (World 5)
-## or "quicksand" (World 5's sinking sand).
+## or "quicksand" (World 5's sinking sand), "night" (World 6, moonlit grass over purple mossy stones).
 
 const MEADOW := "res://assets/art/tiles/meadow/"
 const TOWN := "res://assets/art/tiles/town/"
 const FOREST := "res://assets/art/tiles/forest/"
 const SNOW := "res://assets/art/tiles/snow/"
 const SAND := "res://assets/art/tiles/sand/"
+const NIGHT := "res://assets/art/tiles/night/"
 # Each kit's pieces and where the walkable line sits in them (printed by make_ground.py / make_town.py).
 const KITS := {
 	"meadow": {
@@ -122,6 +123,23 @@ const KITS := {
 		"fill_from": 38,
 		"deco_gap": Vector2(300, 600), "deco_sink": 0,
 	},
+	"night": {   # World 6 (tools/art_pipeline/make_night_ground.py): moonlit grass over purple mossy stones
+		"top": preload(NIGHT + "ground_top.png"), "fill": preload(NIGHT + "ground_fill.png"),
+		"cap_left": preload(NIGHT + "ground_cap_left.png"), "cap_right": preload(NIGHT + "ground_cap_right.png"),
+		"thin_left": preload(NIGHT + "thin_left.png"), "thin_mid": preload(NIGHT + "thin_mid.png"),
+		"thin_right": preload(NIGHT + "thin_right.png"),
+		"decos": [
+			preload(NIGHT + "deco_bluebells.png"), preload(NIGHT + "deco_mushrooms.png"), preload(NIGHT + "deco_lantern.png"),
+			preload(NIGHT + "deco_rock.png"), preload(NIGHT + "deco_tuft.png"), preload(NIGHT + "deco_owl_stump.png"),
+			preload(NIGHT + "deco_flowers.png"),
+		],
+		"top_surface": 23, "cap_surface": 25,
+		"cap_inset_left": 29, "cap_inset_right": 32,
+		"thin_side_surface": 11, "thin_mid_surface": 11,
+		"fill_from": 70,
+		"deco_gap": Vector2(380, 760), "deco_sink": 6,
+		"outline": Color(0.13, 0.09, 0.22),
+	},
 }
 const OUTLINE_FROM := 40
 const OUTLINE_WIDTH := 6.0
@@ -139,7 +157,7 @@ const OUTLINE_COLOR := Color(0.33, 0.2, 0.12)
 	set(value):
 		decorate = value
 		_rebuild()
-@export_enum("meadow", "town", "forest", "snow", "ice", "sand", "quicksand") var theme: String = "meadow":
+@export_enum("meadow", "town", "forest", "snow", "ice", "sand", "quicksand", "night") var theme: String = "meadow":
 	set(value):
 		theme = value
 		_rebuild()
@@ -187,7 +205,7 @@ func _build_ground(art: Node2D) -> void:
 			continue
 		var x := 0.0 if side < 0 else size.x - OUTLINE_WIDTH
 		var line := ColorRect.new()
-		line.color = OUTLINE_COLOR
+		line.color = _kit.get("outline", OUTLINE_COLOR)
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.position = Vector2(x, OUTLINE_FROM)
 		line.size = Vector2(OUTLINE_WIDTH, maxf(below - OUTLINE_FROM, 0.0))
