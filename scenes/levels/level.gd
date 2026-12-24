@@ -12,8 +12,9 @@ extends Node2D
 @export_enum("meadow", "town", "forest", "snow", "sand", "night") var theme: String = "meadow"
 ## A special sky for one level: "aurora" = World 4's night with the northern lights and heavy snowfall;
 ## "sunset" = World 5's warm golden-pink evening; "sandstorm" = World 5's hazy orange storm, sand blowing;
-## "cloudy" = World 6's cloudy night (the sky and background darker).
-@export_enum("day", "aurora", "sunset", "sandstorm", "cloudy") var sky: String = "day"
+## "cloudy" = World 6's cloudy night (the sky and background darker); "dawn" = World 6's finale, the night
+## sky turning pink as the sun comes.
+@export_enum("day", "aurora", "sunset", "sandstorm", "cloudy", "dawn") var sky: String = "day"
 
 const THEMES := {
 	"meadow": {"music": "mus_world1", "background": null},   # level_base.tscn already has the meadow
@@ -81,6 +82,8 @@ func _ready() -> void:
 			_sunset(background)
 		elif sky == "cloudy":
 			_cloudy(background)
+		elif sky == "dawn":
+			_dawn(background)
 		elif sky == "sandstorm":
 			_sandstorm(background)
 		add_child(background)
@@ -447,6 +450,23 @@ func _aurora_night(background: Node) -> void:
 
 ## The sunset (World 5's evening levels): the far picture's sky is repainted as a sunset gradient
 ## (sunset.gdshader) and its dunes warmed, the palms glow warm orange, and the level itself gets a soft golden light (the cat and HUD stay easy to read).
+## World 6's finale "Dawn Home": the first light: a soft pink-violet sky, the moonlit hills and trees
+## warmed with rose, a gentle warm tint over the level.
+func _dawn(background: Node) -> void:
+	var sky_rect := background.get_node_or_null("Sky")
+	if sky_rect:
+		sky_rect.color = Color(0.55, 0.42, 0.66)
+	var far := background.get_node_or_null("Far")
+	if far:
+		far.modulate = Color(1.15, 0.86, 0.95)
+	var mid := background.get_node_or_null("Mid")
+	if mid:
+		mid.modulate = Color(1.1, 0.88, 0.98)
+	var tint := CanvasModulate.new()
+	tint.name = "DawnTint"
+	tint.color = Color(1.0, 0.95, 0.96)
+	add_child(tint)
+
 ## World 6 "Cloudy Night": clouds over the moon: the sky, the far hills and the trees a shade darker
 ## and greyer (the ground and everything she meets keep their colours).
 func _cloudy(background: Node) -> void:
