@@ -31,6 +31,11 @@ class VolcanoLevel(NightLevel):
         super().__init__(number, name, energy)
         self.world, self.theme = 7, "volcano"
 
+    def _obj(self, kind, x, y, **props):
+        if kind == "cone":   # World 7's falling hazard is a volcanic rock
+            props.setdefault("look", "rock")
+        super()._obj(kind, x, y, **props)
+
     def flat(self, length, vents=(), **kw):
         """vents: (x, offset s) fire vents on this stretch (rest 2 s, smoke 1 s, fire 1.5 s)."""
         x, h = self.x, self.h
@@ -239,7 +244,39 @@ def level_4():
     return L
 
 
-LEVELS = [level_1, level_2, level_3, level_4]
+def level_5():
+    L = VolcanoLevel(5, "Rockfall Ridge", 0.75)   # along the ridges: rocks tumble down, vents in between
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.flat(1600, cones=[(500, 0, 0), (1100, 0, 0.6)], coins=(250, 800, 1350))     # the first rocks: each drops once, watch the shadow
+    L.lava_pit(240)
+    L.flat(1400, flag=150, vents=[(900, 0)])
+    L.hill(2, 150, 1100, cones=[(550, 2.4, 0)])          # a rock on a rhythm up on the ridge
+    L.planks(3)
+    L.flat(1500, milk=300, cones=[(500, 2.5, 0), (1000, 2.5, 1.2)], coins=(750, 1300))   # a rockfall: two out of step
+    L.vent_row(3)
+    L.flat(1400, flag=150, hedgehogs=[(850, 120)])
+    L.tree_climb(540, 1000, cones=[(600, 2.4, 0.4)])     # up the ridge (zigzag ledges), rocks on top
+    L.down(180, 450, coins=(225,))
+    L.down(180, 450, coins=(225,))
+    L.down(180, 900, slimes=[(500, 70)])
+    L.lava_pit(240, offset=1.0)
+    L.flat(1300, flag=150, milk=900)
+    L.flat(1800, cones=[(400, 2.2, 0), (870, 2.2, 1.1), (1340, 2.2, 0.5)], coins=(630, 1100, 1600))   # the great rockfall
+    L.steam_up(450, 1300, yarn=(900, 160), cones=[(400, 0, 0)])   # steam up to the yarn, a rock waiting
+    L.down(225, 500, coins=(250,))
+    L.down(225, 1000, vents=[(600, 0)])
+    L.bobbers(3)
+    L.flat(1300, flag=150, crates=[(600, 200, 3, False)])
+    L.vent_row(4)
+    L.flat(1500, cones=[(500, 2.4, 0.2), (1000, 2.4, 1.4)], coins=(250, 750, 1250))
+    L.crumble_bridge(3)
+    L.flat(1000, coins=(300, 600))
+    L.lava_pit(220, offset=1.5)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2, level_3, level_4, level_5]
 
 if __name__ == "__main__":
     if "demo" in sys.argv[1:]:

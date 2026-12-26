@@ -10,13 +10,15 @@ extends Node2D
 
 const ART := "res://assets/art/objects/"
 ## World 5 uses it as a COCONUT (look = "coconut"): it hangs on its leafy stem, tumbles as it falls and
-## cracks open where it lands (no roll).
+## cracks open where it lands (no roll). World 7: a volcanic ROCK (look = "rock", make_rock.py) resting
+## on a little rocky ledge high up; it tumbles down and cracks where it lands.
 ## look: hanging, falling, landed pictures; how far down the falling picture starts; spins while
 ## falling; rolls after landing
 const LOOKS := {
 	"cone": [preload(ART + "cone_hanging.png"), preload(ART + "cone_falling.png"), preload(ART + "cone_landed.png"), 30.0, true, true],
 	"icicle": [preload(ART + "icicle_hanging.png"), preload(ART + "icicle_falling.png"), preload(ART + "icicle_landed.png"), 10.0, false, false],
 	"coconut": [preload(ART + "coconut_hanging.png"), preload(ART + "coconut_falling.png"), preload(ART + "coconut_landed.png"), 20.0, true, false],
+	"rock": [preload(ART + "rock_hanging.png"), preload(ART + "rock_falling.png"), preload(ART + "rock_landed.png"), 0.0, true, false],
 }
 const GRAVITY := 2600.0
 const HURT_RADIUS := 34.0     ## around the falling cone's middle
@@ -26,7 +28,7 @@ const WAKE_DISTANCE := 700.0  ## starts its rhythm when the cat is this close (o
 @export var warn_time: float = 1.0   ## shaking + growing shadow before it drops
 @export var every: float = 0.0       ## seconds between drops (0 = drops once)
 @export var first_delay: float = 0.0 ## extra wait before the first drop (to put cones out of step)
-@export_enum("cone", "icicle", "coconut") var look: String = "cone"
+@export_enum("cone", "icicle", "coconut", "rock") var look: String = "cone"
 
 enum State { WAITING, WARNING, FALLING, DONE }
 var state := State.WAITING

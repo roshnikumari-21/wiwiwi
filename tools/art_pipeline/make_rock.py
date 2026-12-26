@@ -1,0 +1,46 @@
+"""World 7's falling volcanic rock, from the owners' ChatGPT sheet (real transparency, 3 poses in a row):
+a rock resting on a rocky ledge (it hangs there), the rock falling (speed lines left off), the rock cracked
+on the ground with a puff of dust. Each pose = its shapes grouped by x; the falling one = just the rock
+(its largest shape). All on one scale: the rock ROCK_WIDTH px wide; the hanging picture padded so its rock is in its middle.
+Writes assets/art/objects/rock_hanging.png, rock_falling.png, rock_landed.png (Pinecone look = "rock")
+Run:  python tools/art_pipeline/make_rock.py
+"""
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+from make_sand import groups_by_x, union
+from pipeline import ART, RAW, find_sprites
+
+ROCK_WIDTH = 72
+
+
+def main():
+    sheet = np.asarray(Image.open(RAW / "Chibi Lava Rock Rolling Sequence.png").convert("RGBA")).astype(np.float32)
+    groups = groups_by_x(find_sprites(sheet, min_area=40), 3)
+    hanging = union(sheet, groups[0])[0]
+    # centre the hanging picture on its rock (so the rock sits right above where it lands): the rock is
+    # the round shape top-right; find it as the biggest shape in the top half
+    lab, n = ndimage.label(hanging[: hanging.shape[0] // 2, :, 3] > 40)
+    big = max(range(1, n + 1), key=lambda i: (lab == i).sum())
+    ys, xs = np.nonzero(lab == big)
+    cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
+    w = int(2 * max(cx, hanging.shape[1] - cx)) + 2
+    h = int(2 * max(cy, hanging.shape[0] - cy)) + 2
+    canvas = np.zeros((h, w, 4), np.float32)
+    ox, oy = int(w / 2 - cx), int(h / 2 - cy)
+    canvas[oy:oy + hanging.shape[0], ox:ox + hanging.shape[1]] = hanging
+    hanging = canvas
+    falling_box = max(groups[1], key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+    falling = union(sheet, [falling_box])[0]
+    landed = union(sheet, groups[2])[0]
+    s = ROCK_WIDTH / falling.shape[1]
+    for name, p in [("rock_hanging", hanging), ("rock_falling", falling), ("rock_landed", landed)]:
+        im = Image.fromarray(np.clip(p, 0, 255).astype(np.uint8))
+        im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+        im.save(ART / "objects" / f"{name}.png", optimize=True)
+        print(name, im.size)
+
+
+if __name__ == "__main__":
+    main()
