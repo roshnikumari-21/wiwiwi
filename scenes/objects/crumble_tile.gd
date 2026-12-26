@@ -29,10 +29,17 @@ const LOOKS := {
 		"chunk_at": [Vector2(0, 0), Vector2(78, 0), Vector2(160, 0), Vector2(232, 0)],
 		"surface": 6.0,
 	},
+	"basalt": {   # World 7: ashy crumbling basalt, cracks glowing (tools/art_pipeline/make_crumble_volcano.py)
+		"whole": preload(ART + "crumble_basalt_whole.png"), "cracked": preload(ART + "crumble_basalt_cracked.png"),
+		"chunks": [preload(ART + "crumble_basalt_chunk_0.png"), preload(ART + "crumble_basalt_chunk_1.png"),
+			preload(ART + "crumble_basalt_chunk_2.png"), preload(ART + "crumble_basalt_chunk_3.png")],
+		"chunk_at": [Vector2(0, 0), Vector2(78, 6), Vector2(160, 4), Vector2(232, 0)],
+		"surface": 15.0,
+	},
 }
 const WIDTH := 306.0
 
-@export_enum("roof", "ice", "sandstone") var look: String = "roof"
+@export_enum("roof", "ice", "sandstone", "basalt") var look: String = "roof"
 @export var shake_time: float = 0.5    ## seconds from landing to breaking
 @export var return_time: float = 3.0   ## seconds until it's back after breaking
 

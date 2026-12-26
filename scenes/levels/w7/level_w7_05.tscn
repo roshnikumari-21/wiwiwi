@@ -541,21 +541,21 @@ theme = "volcano"
 
 [node name="Crumble1" parent="Objects" instance=ExtResource("16_crumble")]
 position = Vector2(30070, 900)
-look = "sandstone"
+look = "basalt"
 
 [node name="Coin45" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(30070, 790)
 
 [node name="Crumble2" parent="Objects" instance=ExtResource("16_crumble")]
 position = Vector2(30490, 900)
-look = "sandstone"
+look = "basalt"
 
 [node name="Coin46" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(30490, 790)
 
 [node name="Crumble3" parent="Objects" instance=ExtResource("16_crumble")]
 position = Vector2(30910, 900)
-look = "sandstone"
+look = "basalt"
 
 [node name="Coin47" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(30910, 790)

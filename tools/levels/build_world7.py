@@ -13,12 +13,13 @@ Run:  python tools/levels/build_world7.py   (python tools/levels/build_world7.py
 import sys
 
 from build_world1 import RES as BASE_RES
+from build_world5 import DesertLevel
 from build_world6 import NightLevel
 
 
 class VolcanoLevel(NightLevel):
     CRATE_LOOK = "crate"
-    CRUMBLE_LOOK = "sandstone"   # (a basalt look comes with the crumbling basalt step)
+    CRUMBLE_LOOK = "basalt"      # ashy crumbling basalt, its cracks glowing
     RES = {
         **{k: v for k, v in NightLevel.RES.items() if k not in ("bat", "moonbeam")},
         "slime": ("PackedScene", "res://scenes/actors/enemies/fire_slime.tscn"),
@@ -69,6 +70,9 @@ class VolcanoLevel(NightLevel):
         self.coins((self.x - 200, self.h - rise // 2), (self.x - 200, self.h - rise + 40))
         self.h -= rise
         self.flat(length, **kw)
+
+    crumble_steps = DesertLevel.crumble_steps   # crumbling basalt steps up to a ledge (World 5's)
+    ruins_down = DesertLevel.ruins_down         # and back down in steps
 
     def moonbeams(self, *a, **kw):
         raise NotImplementedError("moonbeams stay in World 6")
@@ -314,7 +318,44 @@ def level_6():
     return L
 
 
-LEVELS = [level_1, level_2, level_3, level_4, level_5, level_6]
+def level_7():
+    L = VolcanoLevel(7, "Ash Slopes", 0.75)   # the ash slopes: crumbling basalt everywhere, keep moving
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.crumble_bridge(2)                                   # the first crumbling basalt
+    L.flat(1300, vents=[(700, 0)])
+    L.crumble_steps(2, 1000, coins=(300, 600))            # crumbling steps up the slope
+    L.ruins_down(3, 170, 500)
+    L.flat(1400, flag=150, slimes=[(800, 70)])
+    L.crumble_bridge(3)
+    L.flat(500, coins=(250,))
+    L.lava_pit(240)
+    L.flat(1400, milk=300, cones=[(900, 2.4, 0)])
+    L.crumble_steps(3, 1000, cones=[(600, 2.4, 0.5)])     # a taller crumbling stair, a rock on top
+    L.ruins_down(4, 170, 400)
+    L.planks(3)
+    L.flat(1400, flag=150, hedgehogs=[(850, 120)])
+    L.crumble_bridge(4)                                   # the long crumbling bridge
+    L.flat(1300, vents=[(400, 0), (900, 0.8)])
+    L.steam_up(450, 1000, coins=(400, 700))
+    L.down(225, 500)
+    L.down(225, 900, slimes=[(500, 70)])
+    L.crumble_bridge(3)
+    L.flat(1300, flag=150, milk=900)
+    L.vent_row(3)
+    L.crumble_steps(3, 1100, yarn=(600, 220))             # the yarn on top of the crumbling stair
+    L.ruins_down(4, 170, 400)
+    L.bobbers(3)
+    L.flat(500, coins=(250,))
+    L.lava_pit(240, offset=1.0)
+    L.flat(1300, crates=[(500, 200, 3, False)])
+    L.crumble_bridge(4)
+    L.flat(1000, coins=(300, 600))
+    L.lava_pit(220, offset=1.5)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2, level_3, level_4, level_5, level_6, level_7]
 
 if __name__ == "__main__":
     if "demo" in sys.argv[1:]:
