@@ -173,6 +173,19 @@ func _crossings(data) -> void:
 		await _bat_pass(id, data.scene_path, b_name)
 	for e_name in embers:
 		await _ember_pass(id, data.scene_path, e_name)
+	# World 7 fire vents: vents close together on one stretch = a row, run behind its wave of fire
+	var vprobe = load(data.scene_path).instantiate()
+	var vents: Array = vprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("fire_vent.tscn"))
+	vents.sort_custom(func(a, b): return a.position.x < b.position.x)
+	var rows := []
+	for v in vents:
+		if rows.is_empty() or v.position.x - rows[-1][-1].position.x > 700.0 or absf(v.position.y - rows[-1][-1].position.y) > 2.0:
+			rows.append([])
+		rows[-1].append(v)
+	var row_names: Array = rows.map(func(r): return r.map(func(v): return String(v.name)))
+	vprobe.free()
+	for names in row_names:
+		await _vent_run(id, data.scene_path, names)
 	for p_name in penguins:
 		await _penguin_pass(id, data.scene_path, p_name)
 	for m_name in moles:
@@ -269,6 +282,35 @@ func _bat_pass(id: String, path: String, name: String) -> void:
 	await _frames(4)
 	var ok: bool = player.global_position.x > perch.x + 250.0 and gs.hearts == 3
 	_check("%s: under the bat at x %d (woke: %s), stepped back and ran on, no heart lost" % [id, int(perch.x), stepped_back], ok, [player.global_position, gs.hearts])
+	level.queue_free()
+	await _frames(2)
+
+## World 7: a row of fire vents (or one alone): like a player, wait a little before the first one until
+## its fire has just gone out, then run along the row behind the wave of fire. No heart lost.
+func _vent_run(id: String, path: String, names: Array) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var row: Array = names.map(func(n): return level.get_node("Objects/" + n))
+	var V = load("res://scenes/objects/fire_vent.gd")
+	await _frames(80)
+	gs.hearts = 3
+	var first = row[0]
+	var last = row[-1]
+	await _place(player, Vector2(first.global_position.x - 260.0, first.global_position.y - 5.0))
+	for i in 600:
+		if first.state == V.State.REST and first._time < 0.08:
+			break
+		await physics_frame
+	Input.action_press("move_right")
+	for i in 600:
+		await physics_frame
+		if player.global_position.x > last.global_position.x + 200.0:
+			break
+	Input.action_release("move_right")
+	await _frames(4)
+	var ok: bool = player.global_position.x > last.global_position.x + 200.0 and gs.hearts == 3
+	_check("%s: %d fire vent%s at x %d, run behind the fire, no heart lost" % [id, row.size(), "" if row.size() == 1 else "s", int(first.global_position.x)], ok, [player.global_position, gs.hearts])
 	level.queue_free()
 	await _frames(2)
 

@@ -89,7 +89,37 @@ def demo():
     return L
 
 
-LEVELS = []
+def level_1():
+    L = VolcanoLevel(1, "Ember Trail", 0.8)   # the warm foothills: meet lava and the fire vents, gently
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.gap(220)                                            # the first lava: just a small pit to jump
+    L.flat(1400, vents=[(800, 0)])                        # one fire vent alone: watch the smoke, then the fire
+    L.flat(1300, slimes=[(700, 80)])
+    L.planks(2)                                           # obsidian rafts over the lava
+    L.flat(1400, flag=150, crates=[(800, 200, 3, False)])
+    L.vent_row(2, gap=500, wave=1.0)                      # two vents, one after the other
+    L.gap(240)
+    L.flat(1500, milk=300, spikes=[(1000, False)])
+    L.hill(2, 150, 1000, vents=[(500, 0)])                # a vent up on the hilltop
+    L.flat(1300, hedgehogs=[(700, 120)])
+    L.vent_row(3)                                         # a little wave of fire
+    L.flat(1400, flag=150, coins=(600, 900))
+    L.bobbers(3)
+    L.flat(1300, slimes=[(500, 70)], mushroom=1000)
+    L.sky_route(3000, low={"vents": [(900, 0), (1900, 1.2)]}, coins=7, yarn=True)   # the yarn up high, vents below
+    L.flat(1300, flag=150, milk=900)
+    L.vent_row(4)                                         # the longest wave
+    L.planks(3)
+    L.flat(1300, crates=[(400, 200, 2, False)], spikes=[(800, True)])
+    L.crumble_bridge(2)
+    L.flat(1300, vents=[(650, 0.5)], fireflies=[(300, 300)])
+    L.flat(1000, coins=(300, 600))
+    L.gap(220)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1]
 
 if __name__ == "__main__":
     if "demo" in sys.argv[1:]:

@@ -69,6 +69,8 @@ const LEVELS := [
 	["w6_08", 6, 8, "res://scenes/levels/w6/level_w6_08.tscn"],
 	["w6_09", 6, 9, "res://scenes/levels/w6/level_w6_09.tscn"],
 	["w6_10", 6, 10, "res://scenes/levels/w6/level_w6_10.tscn"],
+	# World 7 "Ember Mountain" (tools/levels/build_world7.py) — added one level at a time
+	["w7_01", 7, 1, "res://scenes/levels/w7/level_w7_01.tscn"],
 ]
 
 func _initialize() -> void:

@@ -57,6 +57,14 @@ const WORLDS: Array[Dictionary] = [
 		],
 		"girl": Vector2(1456, 435), "name": "WORLD_6_NAME",   # on the 11th pad, by the cottage with lit windows
 	},
+	{
+		"picture": preload("res://assets/art/backgrounds/map/map_w7.png"),
+		"spots": [   # the first 10 of the picture's 11 pads, in path order (tools/art_pipeline/make_map_volcano.py)
+			Vector2(179, 633), Vector2(351, 605), Vector2(517, 558), Vector2(537, 426), Vector2(657, 345),
+			Vector2(806, 319), Vector2(959, 366), Vector2(953, 489), Vector2(1052, 619), Vector2(1270, 591),
+		],
+		"girl": Vector2(1472, 468), "name": "WORLD_7_NAME",   # on the 11th pad, by the hot-spring cottage
+	},
 ]
 const OPEN := preload("res://assets/art/ui/menu/level_open.png")
 const LOCKED := preload("res://assets/art/ui/menu/level_locked.png")
