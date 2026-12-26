@@ -215,8 +215,9 @@ func _rebuild() -> void:
 func _build_ground(art: Node2D) -> void:
 	var top: Texture2D = _kit.top
 	var top_surface: float = _kit.top_surface
-	_tiled(art, _kit.fill, Vector2(0, _kit.fill_from), Vector2(size.x, size.y - _kit.fill_from))
-	_tiled(art, top, Vector2(0, -top_surface), Vector2(size.x, minf(top.get_height(), size.y + top_surface)))
+	# the pattern lines up with the world, not the block: no seam where two blocks meet side by side
+	_tiled(art, _kit.fill, Vector2(0, _kit.fill_from), Vector2(size.x, size.y - _kit.fill_from), true)
+	_tiled(art, top, Vector2(0, -top_surface), Vector2(size.x, minf(top.get_height(), size.y + top_surface)), true)
 	var half := size.x * 0.5
 	for side in [-1, 1]:
 		var below := _open_depth(side)   # how much of this side is open to the air (0 = covered)
@@ -313,8 +314,26 @@ func _scatter_decorations(art: Node2D) -> void:
 		art.add_child(deco)
 		x += rng.randf_range(gap.x, gap.y)
 
-func _tiled(art: Node2D, texture: Texture2D, at: Vector2, area: Vector2) -> void:
+func _tiled(art: Node2D, texture: Texture2D, at: Vector2, area: Vector2, world_aligned := false) -> void:
 	if area.x <= 0.0 or area.y <= 0.0:
+		return
+	if world_aligned:   # a clipping frame, the tiles inside it shifted to the world's tile grid
+		var phase := fposmod(position.x + at.x, float(texture.get_width()))
+		var frame := Control.new()
+		frame.clip_contents = true
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.position = at
+		frame.size = area
+		art.add_child(frame)
+		var inner := TextureRect.new()
+		inner.texture = texture
+		inner.stretch_mode = TextureRect.STRETCH_TILE
+		inner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		inner.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inner.position = Vector2(-phase, 0)
+		inner.size = Vector2(area.x + phase, area.y)
+		frame.add_child(inner)
 		return
 	var tile := TextureRect.new()
 	tile.texture = texture

@@ -69,6 +69,10 @@ func _audit(level: Node) -> Array[String]:
 			span = Vector2(obj.global_position.x - obj.patrol_distance - 50.0, obj.global_position.x + obj.patrol_distance + 50.0)
 			after = SLIME_AFTER_LANDING
 			before = SLIME_BEFORE_EDGE
+		elif obj.scene_file_path.ends_with("fire_vent.tscn"):   # World 7: its fire column
+			span = Vector2(obj.global_position.x - 70.0, obj.global_position.x + 70.0)
+			after = SLIME_AFTER_LANDING
+			before = SLIME_BEFORE_EDGE
 		elif obj.scene_file_path.ends_with("pinecone.tscn"):   # World 3: where it lands
 			span = Vector2(obj.global_position.x - 80.0, obj.global_position.x + 80.0)
 			after = SLIME_AFTER_LANDING
@@ -134,6 +138,9 @@ func _audit(level: Node) -> Array[String]:
 			var b = hazards[j]
 			if absf(a[1] - b[1]) > 5.0:   # different heights: not the same stretch of ground
 				continue
+			if String(a[2]).begins_with("Vent") and String(b[2]).begins_with("Vent"):
+				break   # a row of fire vents goes off one after another: it's timed, not jumped
+
 			var room: float = b[0].x - a[0].y
 			if room < BETWEEN_HAZARDS:
 				problems.append("%s and %s have only %d px between them (needs %d)" % [a[2], b[2], int(room), int(BETWEEN_HAZARDS)])

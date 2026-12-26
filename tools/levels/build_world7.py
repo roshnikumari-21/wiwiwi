@@ -22,11 +22,25 @@ class VolcanoLevel(NightLevel):
     RES = {
         **{k: v for k, v in NightLevel.RES.items() if k not in ("bat", "moonbeam")},
         "slime": ("PackedScene", "res://scenes/actors/enemies/fire_slime.tscn"),
+        "vent": ("PackedScene", "res://scenes/objects/fire_vent.tscn"),
     }
 
     def __init__(self, number, name, energy):
         super().__init__(number, name, energy)
         self.world, self.theme = 7, "volcano"
+
+    def flat(self, length, vents=(), **kw):
+        """vents: (x, offset s) fire vents on this stretch (rest 2 s, smoke 1 s, fire 1.5 s)."""
+        x, h = self.x, self.h
+        for vx, off in vents:
+            self._obj("vent", x + vx, h, offset=float(-off))
+            self.coins((x + vx, h - 330))   # a coin above the fire: for a brave jump over it
+        super().flat(length, **kw)
+
+    def vent_row(self, n, gap=380, wave=0.6, lead=500, tail=500, **kw):
+        """n fire vents `gap` px apart on one stretch, each going off `wave` s after the one before
+        (a wave of fire running along the row: wait for it to pass, then follow it)."""
+        self.flat(lead + (n - 1) * gap + tail, vents=[(lead + i * gap, i * wave) for i in range(n)], **kw)
 
     def moonbeams(self, *a, **kw):
         raise NotImplementedError("moonbeams stay in World 6")
@@ -42,6 +56,7 @@ def demo():
     L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
     L.gap(240)
     L.flat(1300, slimes=[(700, 80)], spikes=[(1100, False)])
+    L.vent_row(4)                                         # a row of fire vents, going off one after another
     L.planks(2)
     L.hill(2, 150, 1000, coins=(300, 600))
     L.flat(1300, cones=[(700, 2.4, 0)], bridge=(300, 400))
