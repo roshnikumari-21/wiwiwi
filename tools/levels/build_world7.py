@@ -24,6 +24,7 @@ class VolcanoLevel(NightLevel):
         "slime": ("PackedScene", "res://scenes/actors/enemies/fire_slime.tscn"),
         "vent": ("PackedScene", "res://scenes/objects/fire_vent.tscn"),
         "ember": ("PackedScene", "res://scenes/actors/enemies/ember_hopper.tscn"),
+        "steam": ("PackedScene", "res://scenes/objects/steam_vent.tscn"),
     }
 
     def __init__(self, number, name, energy):
@@ -50,6 +51,16 @@ class VolcanoLevel(NightLevel):
         self.gap(width)
         self._obj("ember", x + width // 2, self.h + 100, offset=float(-offset))
 
+    def steam_up(self, rise, length, **kw):
+        """A steam vent 200 px before a cliff `rise` px high (too high to jump, up to 600): float up in
+        the steam, then steer right onto the top."""
+        assert 220 < rise <= 600
+        self.flat(450, coins=(100,))
+        self._obj("steam", self.x - 200, self.h, height=float(rise + 120))
+        self.coins((self.x - 200, self.h - rise // 2), (self.x - 200, self.h - rise + 40))
+        self.h -= rise
+        self.flat(length, **kw)
+
     def moonbeams(self, *a, **kw):
         raise NotImplementedError("moonbeams stay in World 6")
 
@@ -66,6 +77,9 @@ def demo():
     L.flat(1300, slimes=[(700, 80)], spikes=[(1100, False)])
     L.vent_row(4)                                         # a row of fire vents, going off one after another
     L.lava_pit(240)                                       # an ember hopper's pit
+    L.steam_up(480, 900)                                  # a steam vent up a tall cliff
+    L.down(240, 500)
+    L.down(240, 600)
     L.planks(2)
     L.hill(2, 150, 1000, coins=(300, 600))
     L.flat(1300, cones=[(700, 2.4, 0)], bridge=(300, 400))

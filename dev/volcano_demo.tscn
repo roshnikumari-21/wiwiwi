@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/dark_zone.tscn" id="18_dark"]
 [ext_resource type="PackedScene" path="res://scenes/objects/fire_vent.tscn" id="19_vent"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/ember_hopper.tscn" id="20_ember"]
+[ext_resource type="PackedScene" path="res://scenes/objects/steam_vent.tscn" id="21_steam"]
 
 [node name="LevelW7_00" instance=ExtResource("1_base")]
 level_id = "w7_00"
@@ -47,53 +48,73 @@ size = Vector2(2140, 400)
 theme = "volcano"
 
 [node name="Ground4" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(6525, 750)
-size = Vector2(320, 550)
+position = Vector2(5420, 900)
+size = Vector2(450, 400)
 theme = "volcano"
 
 [node name="Ground5" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(6845, 600)
-size = Vector2(320, 700)
+position = Vector2(5870, 420)
+size = Vector2(900, 880)
 theme = "volcano"
 
 [node name="Ground6" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(7165, 600)
-size = Vector2(1000, 700)
+position = Vector2(6770, 660)
+size = Vector2(500, 640)
 theme = "volcano"
 
 [node name="Ground7" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(8165, 750)
-size = Vector2(320, 550)
+position = Vector2(7270, 900)
+size = Vector2(600, 400)
 theme = "volcano"
 
 [node name="Ground8" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(8485, 900)
-size = Vector2(400, 400)
+position = Vector2(8975, 750)
+size = Vector2(320, 550)
 theme = "volcano"
 
 [node name="Ground9" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(8885, 900)
-size = Vector2(1300, 400)
+position = Vector2(9295, 600)
+size = Vector2(320, 700)
 theme = "volcano"
 
 [node name="Ground10" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(9185, 680)
+position = Vector2(9615, 600)
+size = Vector2(1000, 700)
+theme = "volcano"
+
+[node name="Ground11" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(10615, 750)
+size = Vector2(320, 550)
+theme = "volcano"
+
+[node name="Ground12" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(10935, 900)
+size = Vector2(400, 400)
+theme = "volcano"
+
+[node name="Ground13" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(11335, 900)
+size = Vector2(1300, 400)
+theme = "volcano"
+
+[node name="Ground14" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(11635, 680)
 size = Vector2(400, 40)
 one_way = true
 theme = "volcano"
 
-[node name="Ground11" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(11145, 900)
+[node name="Ground15" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(13595, 900)
 size = Vector2(1200, 400)
 theme = "volcano"
 
-[node name="Ground12" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(12345, 900)
+[node name="Ground16" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(14795, 900)
 size = Vector2(1900, 400)
 theme = "volcano"
 
 [node name="RightWall" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(14245, -200)
+position = Vector2(16695, -200)
 size = Vector2(128, 1500)
 theme = "volcano"
 
@@ -183,82 +204,95 @@ position = Vector2(5390, 740)
 position = Vector2(5300, 1000)
 offset = -0.0
 
+[node name="Coin15" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(5520, 840)
+
+[node name="Steam1" parent="Objects" instance=ExtResource("21_steam")]
+position = Vector2(5670, 900)
+height = 600.0
+
+[node name="Coin16" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(5670, 660)
+
+[node name="Coin17" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(5670, 460)
+
 [node name="Water3" parent="Objects" instance=ExtResource("11_water")]
-position = Vector2(5420, 1000)
+position = Vector2(7870, 1000)
 width = 1105.0
 theme = "volcano"
 
 [node name="Plank1" parent="Objects" instance=ExtResource("10_plank")]
-position = Vector2(5560, 900)
+position = Vector2(8010, 900)
 move_by = Vector2(330, 0)
 travel_time = 2.6
 theme = "volcano"
-
-[node name="Coin15" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(5725, 780)
-
-[node name="Plank2" parent="Objects" instance=ExtResource("10_plank")]
-position = Vector2(5940, 900)
-move_by = Vector2(330, 0)
-travel_time = 2.6
-theme = "volcano"
-
-[node name="Coin16" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(6105, 780)
-
-[node name="Coin17" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(7465, 540)
 
 [node name="Coin18" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(7765, 540)
+position = Vector2(8175, 780)
+
+[node name="Plank2" parent="Objects" instance=ExtResource("10_plank")]
+position = Vector2(8390, 900)
+move_by = Vector2(330, 0)
+travel_time = 2.6
+theme = "volcano"
+
+[node name="Coin19" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(8555, 780)
+
+[node name="Coin20" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(9915, 540)
+
+[node name="Coin21" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(10215, 540)
 
 [node name="Cone1" parent="Objects" instance=ExtResource("14_cone")]
-position = Vector2(9585, 900)
+position = Vector2(12035, 900)
 every = 2.4
 first_delay = 0.0
 
-[node name="Coin19" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(9245, 620)
+[node name="Coin22" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(11695, 620)
 
-[node name="Coin20" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(9365, 620)
+[node name="Coin23" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(11815, 620)
 
 [node name="Water4" parent="Objects" instance=ExtResource("11_water")]
-position = Vector2(10185, 1000)
+position = Vector2(12635, 1000)
 width = 960.0
 theme = "volcano"
 
 [node name="Crumble1" parent="Objects" instance=ExtResource("16_crumble")]
-position = Vector2(10455, 900)
+position = Vector2(12905, 900)
 look = "sandstone"
-
-[node name="Coin21" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(10455, 790)
-
-[node name="Crumble2" parent="Objects" instance=ExtResource("16_crumble")]
-position = Vector2(10875, 900)
-look = "sandstone"
-
-[node name="Coin22" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(10875, 790)
-
-[node name="Mushroom1" parent="Objects" instance=ExtResource("12_mushroom")]
-position = Vector2(11745, 900)
-
-[node name="Coin23" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(11745, 620)
 
 [node name="Coin24" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(11745, 480)
+position = Vector2(12905, 790)
+
+[node name="Crumble2" parent="Objects" instance=ExtResource("16_crumble")]
+position = Vector2(13325, 900)
+look = "sandstone"
 
 [node name="Coin25" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(12495, 840)
+position = Vector2(13325, 790)
+
+[node name="Mushroom1" parent="Objects" instance=ExtResource("12_mushroom")]
+position = Vector2(14195, 900)
 
 [node name="Coin26" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(12645, 840)
+position = Vector2(14195, 620)
 
 [node name="Coin27" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(12795, 840)
+position = Vector2(14195, 480)
+
+[node name="Coin28" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(14945, 840)
+
+[node name="Coin29" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(15095, 840)
+
+[node name="Coin30" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(15245, 840)
 
 [node name="GoalGirl" parent="Objects" instance=ExtResource("6_girl")]
-position = Vector2(13045, 900)
+position = Vector2(15495, 900)

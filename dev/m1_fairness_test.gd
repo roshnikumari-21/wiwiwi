@@ -161,6 +161,7 @@ func _path(level: Node) -> Array[String]:
 	var mushrooms := []
 	var tiles := []   # World 2 crumbling roof tiles
 	var beams := []   # World 6 moonbeams
+	var steams := []  # World 7 steam vents
 	for o in level.get_node("Objects").get_children():
 		if o.scene_file_path.ends_with("crumble_tile.tscn"):
 			tiles.append(o)
@@ -170,6 +171,8 @@ func _path(level: Node) -> Array[String]:
 			mushrooms.append(o)
 		elif o.scene_file_path.ends_with("moonbeam.tscn"):
 			beams.append(o)
+		elif o.scene_file_path.ends_with("steam_vent.tscn"):
+			steams.append(o)
 	beams.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
 	for i in ground.size() - 1:
 		var a = ground[i]
@@ -207,6 +210,11 @@ func _path(level: Node) -> Array[String]:
 				from = m.global_position.x + m.width * 0.5
 				from_y = m.global_position.y
 			helped = hops_ok and b.global_position.x - from <= 300.0 and from_y - b.global_position.y <= 160.0
+		# A steam vent (World 7) just before a cliff: she floats up to its top and steers onto the cliff.
+		for st in steams:
+			var sx: float = st.global_position.x
+			if sx > edge - 450.0 and sx < edge and absf(st.global_position.y - a.global_position.y) < 2.0 and gap <= 120.0 and rise <= st.height - 80.0:
+				helped = true
 		# Ledge hops (World 4): narrow ledges across a wide river.
 		for ledge in level.get_node("Terrain").get_children():
 			if ledge is GroundBlock and ledge.one_way and String(ledge.name).begins_with("Hop") and rise <= 0.0 \

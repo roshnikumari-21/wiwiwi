@@ -54,6 +54,9 @@ const TRUDGE_STEPS := 3.2   ## heavy steps per second at full run speed
 const ART_SINK := 10.0
 const TRUDGE_DIP := 3.0     ## px the body sinks at each step (a small extra heaviness on the walk)
 var energy := 1.0 : set = set_energy   ## 0..1; drains while moving, milk refills it
+const LIFT_ACCEL := 2400.0   ## px/s² she speeds up / slows to a steam vent's lift
+var _lift_speed := 0.0
+var _lift_left := 0.0
 var frozen := false     ## true when the level is over: no input, gravity only
 var _safe_left := 0.0   ## seconds of "can't be hurt" left
 var _walk_target := NAN ## while frozen, the game can walk her to this x (e.g. into the girl's arms)
@@ -111,7 +114,16 @@ func _bump_head() -> void:
 		if hit.get_normal().y > 0.5 and hit.get_collider().has_method("bumped_from_below"):
 			hit.get_collider().bumped_from_below()
 
+## World 7's steam vents lift her: each physics step a vent she's in calls lift(); it lasts a moment.
+func lift(speed: float) -> void:
+	_lift_speed = maxf(_lift_speed if _lift_left > 0.0 else 0.0, speed)
+	_lift_left = 0.08
+
 func _apply_gravity(delta: float) -> void:
+	if _lift_left > 0.0:   # in steam: float up towards the lift speed instead of falling
+		_lift_left -= delta
+		velocity.y = move_toward(velocity.y, -_lift_speed, LIFT_ACCEL * delta)
+		return
 	if is_on_floor():
 		return
 	var g := _rise_gravity * (fall_gravity_scale if velocity.y > 0.0 else 1.0)

@@ -57,6 +57,7 @@ func _crossings(data) -> void:
 	var probe = await _load(data.scene_path)
 	var waters := []
 	var mushrooms := []
+	var steams := []
 	var tiles := []   # World 2 crumbling roof tiles (positions)
 	for o in probe.get_node("Objects").get_children():
 		if o.scene_file_path.ends_with("crumble_tile.tscn"):
@@ -65,6 +66,8 @@ func _crossings(data) -> void:
 			waters.append(String(o.name))
 		elif o.scene_file_path.ends_with("mushroom.tscn"):
 			mushrooms.append(String(o.name))
+		elif o.scene_file_path.ends_with("steam_vent.tscn"):
+			steams.append(String(o.name))
 	probe.queue_free()
 	await _frames(2)
 	for water_name in waters:
@@ -81,6 +84,12 @@ func _crossings(data) -> void:
 		var level = await _load(data.scene_path)
 		await _frames(80)
 		await _mushroom_crossing(level, id, level.get_node("Objects/" + m_name), level.get_node("Player"))
+		level.queue_free()
+		await _frames(2)
+	for s_name in steams:
+		var level = await _load(data.scene_path)
+		await _frames(80)
+		await _steam_crossing(level, id, level.get_node("Objects/" + s_name), level.get_node("Player"))
 		level.queue_free()
 		await _frames(2)
 	tiles.sort_custom(func(a, b): return a.x < b.x)
@@ -548,6 +557,33 @@ func _mushroom_crossing(level, id: String, m, player) -> void:
 				break
 		Input.action_release("move_right")
 		_check("%s: mushroom at x %d bounces her up the cliff" % [id, int(m.global_position.x)], player.is_on_floor() and absf(player.global_position.y - cliff.global_position.y) < 4.0, player.global_position)
+
+## World 7: like a player, walk into the steam, float up until she's above the cliff's top, then steer
+## right onto it.
+func _steam_crossing(level, id: String, st, player) -> void:
+	var cliff = _cliff_after(level, st)
+	if cliff == null:
+		return
+	var gs = root.get_node("GameState")
+	gs.hearts = 3
+	await _place(player, st.global_position + Vector2(-120, -5))
+	Input.action_press("move_right")
+	for i in 30:
+		await physics_frame
+		if player.global_position.x >= st.global_position.x - 10.0:
+			break
+	Input.action_release("move_right")
+	for i in 400:   # float up
+		await physics_frame
+		if player.global_position.y < cliff.global_position.y - 40.0:
+			break
+	Input.action_press("move_right")
+	for i in 200:
+		await physics_frame
+		if player.is_on_floor() and player.global_position.x > cliff.global_position.x:
+			break
+	Input.action_release("move_right")
+	_check("%s: steam vent at x %d lifts her up the cliff" % [id, int(st.global_position.x)], player.is_on_floor() and absf(player.global_position.y - cliff.global_position.y) < 4.0 and gs.hearts == 3, player.global_position)
 
 ## The higher ground right after a mushroom (it is a "mushroom cliff"), or null.
 func _cliff_after(level, m):
