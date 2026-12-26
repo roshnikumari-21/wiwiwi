@@ -160,7 +160,47 @@ def level_2():
     return L
 
 
-LEVELS = [level_1, level_2]
+def level_3():
+    L = VolcanoLevel(3, "Steam Vents", 0.75)   # ride the steam up and up: tall cliffs, steam stairs, the yarn on top
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.steam_up(400, 1100, coins=(400, 700))               # the first steam vent: float up, steer onto the cliff
+    L.down(200, 500)
+    L.down(200, 1000, slimes=[(550, 70)])
+    L.lava_pit(240)
+    L.flat(1400, flag=150, vents=[(900, 0)])
+    L.steam_up(520, 1000, vents=[(600, 0.5)])             # taller, with a vent waiting on top
+    L.down(260, 500)
+    L.down(260, 1000, hedgehogs=[(550, 100)])
+    L.planks(2)
+    L.flat(1500, milk=300, crates=[(900, 200, 3, False)])
+    L.vent_row(3)
+    L.flat(1400, flag=150, coins=(600, 900))
+    L.steam_up(450, 900)                                  # steam stairs: three lifts, one after another...
+    L.steam_up(450, 900, coins=(300, 600))
+    L.steam_up(450, 1300, yarn=(900, 160))                # ...the yarn waits high above the mountain
+    L.down(270, 450)
+    L.down(270, 450)
+    L.down(270, 450)
+    L.down(270, 450)
+    L.down(270, 1000, slimes=[(550, 70)])
+    L.lava_pit(240, offset=1.0)
+    L.flat(1300, flag=150, milk=900)
+    L.bobbers(3)
+    L.flat(1300, vents=[(700, 0)])
+    L.steam_up(560, 1100, coins=(400, 700))               # the tallest lift
+    L.down(280, 500)
+    L.down(280, 1000, hedgehogs=[(500, 100)])
+    L.lava_pit(240, offset=2.0)
+    L.flat(1300, flag=150, crates=[(500, 200, 2, False)])
+    L.vent_row(4)
+    L.crumble_bridge(2)
+    L.flat(1000, coins=(300, 600))
+    L.gap(220)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2, level_3]
 
 if __name__ == "__main__":
     if "demo" in sys.argv[1:]:
