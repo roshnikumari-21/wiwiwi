@@ -200,7 +200,46 @@ def level_3():
     return L
 
 
-LEVELS = [level_1, level_2, level_3]
+def level_4():
+    L = VolcanoLevel(4, "Lava Lake", 0.75)   # across the lava lake on long obsidian raft rides, hoppers on the islands
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.planks(3)                                          # the first lake: three rafts
+    L.flat(600, coins=(300,))                            # a little island...
+    L.lava_pit(240)                                      # ...with a hopper's pit
+    L.flat(1300, slimes=[(700, 80)])
+    L.planks(4)                                          # four rafts
+    L.flat(1400, flag=150, vents=[(900, 0)])
+    L.bobbers(4)                                         # bobbing rafts
+    L.flat(600, coins=(300,))
+    L.lava_pit(240, offset=1.2)
+    L.flat(1500, milk=300, hedgehogs=[(1000, 120)])
+    L.diagonal(200, 1200, coins=(400, 800))              # a raft rides up to a higher shore
+    L.down(200, 1000, vents=[(600, 0)])
+    L.planks(5)                                          # the long crossing: five rafts
+    L.flat(1400, flag=150, crates=[(800, 200, 3, False)])
+    L.steam_up(420, 1000)
+    L.down(210, 500)
+    L.down(210, 900, slimes=[(500, 70)])
+    L.bobbers(3)
+    L.flat(500, coins=(250,))
+    L.lava_pit(240, offset=0.8)
+    L.flat(500, coins=(250,))
+    L.planks(4)
+    L.flat(1300, flag=150, milk=900)
+    L.vent_row(3)
+    L.lift(380, 1000, coins=(400, 700), yarn=(800, 160))  # a lift up out of the lake: the yarn on the cliff
+    L.down(190, 500)
+    L.down(190, 900)
+    L.planks(5)                                          # the last long crossing
+    L.flat(1300, spikes=[(650, False)])
+    L.crumble_bridge(3)
+    L.flat(1000, coins=(300, 600))
+    L.lava_pit(220, offset=1.5)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2, level_3, level_4]
 
 if __name__ == "__main__":
     if "demo" in sys.argv[1:]:
