@@ -119,7 +119,48 @@ def level_1():
     return L
 
 
-LEVELS = [level_1]
+def level_2():
+    L = VolcanoLevel(2, "Hopping Embers", 0.8)   # meet the ember hoppers: wait for the splash, then jump
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.lava_pit(220)                                       # the first hopper, alone in a small pit
+    L.flat(1400, slimes=[(700, 80)])
+    L.lava_pit(240, offset=1.0)
+    L.flat(1400, flag=150, vents=[(900, 0)])
+    L.planks(2)
+    L.flat(1300, crates=[(600, 200, 3, False)])
+    L.lava_pit(240)                                       # three pits in a row, their hoppers out of step
+    L.flat(500, coins=(250,))
+    L.lava_pit(240, offset=1.4)
+    L.flat(500, coins=(250,))
+    L.lava_pit(240, offset=2.8)
+    L.flat(1500, milk=300, hedgehogs=[(1000, 120)])
+    L.vent_row(3)
+    L.lava_pit(240, offset=0.6)
+    L.flat(1400, flag=150, coins=(600, 900))
+    L.hill(2, 150, 1000, vents=[(500, 0)])
+    L.bobbers(3)
+    L.flat(1300, slimes=[(600, 70)], mushroom=1050)
+    L.sky_route(3000, low={"vents": [(1000, 0)], "slimes": [(2200, 70)]}, coins=7)
+    L.lava_pit(240, offset=2.0)
+    L.flat(1300, flag=150, milk=900)
+    L.lava_pit(240)                                       # the hopper gauntlet: four pits close together
+    L.flat(450, coins=(225,))
+    L.lava_pit(240, offset=1.0)
+    L.flat(450, coins=(225,), yarn=(225, 220))            # the yarn between the hoppers
+    L.lava_pit(240, offset=2.0)
+    L.flat(450, coins=(225,))
+    L.lava_pit(240, offset=3.0)
+    L.flat(1300, crates=[(400, 200, 2, False)], vents=[(900, 0.5)])
+    L.planks(3)
+    L.flat(1300, spikes=[(650, False)])
+    L.crumble_bridge(2)
+    L.flat(1000, coins=(300, 600))
+    L.lava_pit(220, offset=1.5)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2]
 
 if __name__ == "__main__":
     if "demo" in sys.argv[1:]:
