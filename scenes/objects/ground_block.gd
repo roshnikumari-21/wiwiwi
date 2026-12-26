@@ -8,7 +8,8 @@ extends StaticBody2D
 ## stops where the lower ground begins. One-way blocks use the thin floating-platform art.
 ## Theme picks the art kit: "meadow" (World 1), "town" (World 2, cobbles + bricks) or "forest"
 ## (World 3, moss + earth), "snow" (World 4) or "ice" (World 4's slippery ground), "sand" (World 5)
-## or "quicksand" (World 5's sinking sand), "night" (World 6, moonlit grass over purple mossy stones).
+## or "quicksand" (World 5's sinking sand), "night" (World 6, moonlit grass over purple mossy stones),
+## "volcano" (World 7, grey ash over basalt with glowing cracks).
 
 const MEADOW := "res://assets/art/tiles/meadow/"
 const TOWN := "res://assets/art/tiles/town/"
@@ -16,6 +17,7 @@ const FOREST := "res://assets/art/tiles/forest/"
 const SNOW := "res://assets/art/tiles/snow/"
 const SAND := "res://assets/art/tiles/sand/"
 const NIGHT := "res://assets/art/tiles/night/"
+const VOLCANO := "res://assets/art/tiles/volcano/"
 # Each kit's pieces and where the walkable line sits in them (printed by make_ground.py / make_town.py).
 const KITS := {
 	"meadow": {
@@ -140,6 +142,23 @@ const KITS := {
 		"deco_gap": Vector2(380, 760), "deco_sink": 6,
 		"outline": Color(0.13, 0.09, 0.22),
 	},
+	"volcano": {   # World 7 (tools/art_pipeline/make_volcano.py): grey ash and ember plants over glowing basalt
+		"top": preload(VOLCANO + "ground_top.png"), "fill": preload(VOLCANO + "ground_fill.png"),
+		"cap_left": preload(VOLCANO + "ground_cap_left.png"), "cap_right": preload(VOLCANO + "ground_cap_right.png"),
+		"thin_left": preload(VOLCANO + "thin_left.png"), "thin_mid": preload(VOLCANO + "thin_mid.png"),
+		"thin_right": preload(VOLCANO + "thin_right.png"),
+		"decos": [
+			preload(VOLCANO + "deco_crystals.png"), preload(VOLCANO + "deco_pool.png"), preload(VOLCANO + "deco_flowers.png"),
+			preload(VOLCANO + "deco_stump.png"), preload(VOLCANO + "deco_cauldron.png"), preload(VOLCANO + "deco_rock.png"),
+			preload(VOLCANO + "deco_tuft.png"),
+		],
+		"top_surface": 43, "cap_surface": 21,
+		"cap_inset_left": 14, "cap_inset_right": 16,
+		"thin_side_surface": 15, "thin_mid_surface": 14,
+		"fill_from": 50,
+		"deco_gap": Vector2(380, 760), "deco_sink": 6,
+		"outline": Color(0.2, 0.1, 0.12),
+	},
 }
 const OUTLINE_FROM := 40
 const OUTLINE_WIDTH := 6.0
@@ -157,7 +176,7 @@ const OUTLINE_COLOR := Color(0.33, 0.2, 0.12)
 	set(value):
 		decorate = value
 		_rebuild()
-@export_enum("meadow", "town", "forest", "snow", "ice", "sand", "quicksand", "night") var theme: String = "meadow":
+@export_enum("meadow", "town", "forest", "snow", "ice", "sand", "quicksand", "night", "volcano") var theme: String = "meadow":
 	set(value):
 		theme = value
 		_rebuild()

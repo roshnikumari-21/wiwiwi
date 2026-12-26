@@ -28,9 +28,10 @@ SOURCES = {
     "snow": "Snowy Pine Forest with Berry Bushes.png",
     "sand": "Cartoon Desert Dunes with Cacti.png",
     "night": "Cozy Moonless Village Nightscape.png",   # World 6 (24 Dec 2026): new, no old picture to match
+    "volcano": "Glowing Lava Pools and Crystals.png",   # World 7 (26 Dec 2026)
 }
 LIKE = {}   # a world without an old picture can take the size and height of one painted the same way
-HEIGHT = {"night": "meadow"}   # ...or just the height of a world's mid layer (World 6 sits over meadow-like hills)
+HEIGHT = {"night": "meadow", "volcano": "meadow"}   # ...or just the height of a world's mid layer (World 6 sits over meadow-like hills)
 DARK = 34          # brighter than this (max channel) is scenery, not the black sky
 SOFT = 95          # sky edge pixels up to this brightness fade in (soft edge, no black halo)
 SEAM = 260         # px where the right edge overlaps the left one (joined along the best-matching path)
