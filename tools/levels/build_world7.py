@@ -23,6 +23,7 @@ class VolcanoLevel(NightLevel):
         **{k: v for k, v in NightLevel.RES.items() if k not in ("bat", "moonbeam")},
         "slime": ("PackedScene", "res://scenes/actors/enemies/fire_slime.tscn"),
         "vent": ("PackedScene", "res://scenes/objects/fire_vent.tscn"),
+        "ember": ("PackedScene", "res://scenes/actors/enemies/ember_hopper.tscn"),
     }
 
     def __init__(self, number, name, energy):
@@ -42,6 +43,13 @@ class VolcanoLevel(NightLevel):
         (a wave of fire running along the row: wait for it to pass, then follow it)."""
         self.flat(lead + (n - 1) * gap + tail, vents=[(lead + i * gap, i * wave) for i in range(n)], **kw)
 
+    def lava_pit(self, width=240, offset=0.0):
+        """A small lava pit to jump (like gap()) with an EMBER HOPPER in its middle: wait for it to
+        splash back in, then jump."""
+        x = self.x
+        self.gap(width)
+        self._obj("ember", x + width // 2, self.h + 100, offset=float(-offset))
+
     def moonbeams(self, *a, **kw):
         raise NotImplementedError("moonbeams stay in World 6")
 
@@ -57,6 +65,7 @@ def demo():
     L.gap(240)
     L.flat(1300, slimes=[(700, 80)], spikes=[(1100, False)])
     L.vent_row(4)                                         # a row of fire vents, going off one after another
+    L.lava_pit(240)                                       # an ember hopper's pit
     L.planks(2)
     L.hill(2, 150, 1000, coins=(300, 600))
     L.flat(1300, cones=[(700, 2.4, 0)], bridge=(300, 400))

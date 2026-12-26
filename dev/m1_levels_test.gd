@@ -158,9 +158,12 @@ func _crossings(data) -> void:
 	var penguins: Array = probe2.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("penguin.tscn")).map(func(o): return String(o.name))
 	var moles: Array = probe2.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("mole.tscn")).map(func(o): return String(o.name))
 	var bats: Array = probe2.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("bat.tscn")).map(func(o): return String(o.name))
+	var embers: Array = probe2.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("ember_hopper.tscn")).map(func(o): return String(o.name))
 	probe2.free()
 	for b_name in bats:
 		await _bat_pass(id, data.scene_path, b_name)
+	for e_name in embers:
+		await _ember_pass(id, data.scene_path, e_name)
 	for p_name in penguins:
 		await _penguin_pass(id, data.scene_path, p_name)
 	for m_name in moles:
@@ -257,6 +260,32 @@ func _bat_pass(id: String, path: String, name: String) -> void:
 	await _frames(4)
 	var ok: bool = player.global_position.x > perch.x + 250.0 and gs.hearts == 3
 	_check("%s: under the bat at x %d (woke: %s), stepped back and ran on, no heart lost" % [id, int(perch.x), stepped_back], ok, [player.global_position, gs.hearts])
+	level.queue_free()
+	await _frames(2)
+
+## World 7: an ember hopper in a lava pit: like a player, wait at the edge for it to splash back in,
+## then jump the pit. No heart lost.
+func _ember_pass(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var hop = level.get_node("Objects/" + name)
+	var pit: Node2D
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("water.tscn") and hop.global_position.x > o.global_position.x and hop.global_position.x < o.global_position.x + o.width:
+			pit = o
+	await _frames(80)
+	gs.hearts = 3
+	await _place(player, Vector2(pit.global_position.x - 150.0, pit.global_position.y - 105.0))
+	var E = load("res://scenes/actors/enemies/ember_hopper.gd")
+	for i in 400:
+		if hop.mode == E.Mode.HIDDEN and hop._time < 0.1:
+			break
+		await physics_frame
+	await _hop(player)
+	await _frames(10)
+	var ok: bool = player.is_on_floor() and player.global_position.x > pit.global_position.x + pit.width + 10.0 and gs.hearts == 3
+	_check("%s: over the ember hopper's lava pit at x %d (after its splash), no heart lost" % [id, int(pit.global_position.x)], ok, [player.global_position, gs.hearts])
 	level.queue_free()
 	await _frames(2)
 
