@@ -25,6 +25,7 @@ class VolcanoLevel(NightLevel):
         "vent": ("PackedScene", "res://scenes/objects/fire_vent.tscn"),
         "ember": ("PackedScene", "res://scenes/actors/enemies/ember_hopper.tscn"),
         "steam": ("PackedScene", "res://scenes/objects/steam_vent.tscn"),
+        "crystal": ("PackedScene", "res://scenes/objects/crystal_light.tscn"),
     }
 
     def __init__(self, number, name, energy):
@@ -36,9 +37,12 @@ class VolcanoLevel(NightLevel):
             props.setdefault("look", "rock")
         super()._obj(kind, x, y, **props)
 
-    def flat(self, length, vents=(), **kw):
-        """vents: (x, offset s) fire vents on this stretch (rest 2 s, smoke 1 s, fire 1.5 s)."""
+    def flat(self, length, vents=(), crystals=(), **kw):
+        """vents: (x, offset s) fire vents on this stretch (rest 2 s, smoke 1 s, fire 1.5 s);
+        crystals: x of glowing crystal clusters (light in the Crystal Cave's dark)."""
         x, h = self.x, self.h
+        for cx in crystals:
+            self._obj("crystal", x + cx, h)
         for vx, off in vents:
             self._obj("vent", x + vx, h, offset=float(-off))
             self.coins((x + vx, h - 330))   # a coin above the fire: for a brave jump over it
@@ -276,7 +280,41 @@ def level_5():
     return L
 
 
-LEVELS = [level_1, level_2, level_3, level_4, level_5]
+def level_6():
+    L = VolcanoLevel(6, "Crystal Cave", 0.75)   # inside the mountain: dark tunnels lit by glowing crystals
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.lava_pit(240)
+    L.flat(1400, flag=150, dark=6200, crystals=(600, 1200,))   # into the cave: it gets dark, crystals glow
+    L.flat(1300, vents=[(700, 0)], crystals=(250, 1100,), coins=(350, 1050))
+    L.planks(3)
+    L.flat(1300, slimes=[(700, 70)], crystals=(200, 1100,))
+    L.lava_pit(240, offset=1.0)
+    L.flat(1300, crystals=(300, 1000,), coins=(650,))
+    L.flat(1500, flag=150, milk=900, coins=(500,))        # out into the light
+    L.steam_up(450, 1000)
+    L.down(225, 500)
+    L.down(225, 900, hedgehogs=[(500, 100)])
+    L.vent_row(3)
+    L.flat(1400, flag=150, dark=8200, crystals=(700,))  # the deep cave: the longest dark, the yarn inside
+    L.flat(1500, cones=[(500, 2.4, 0), (1000, 2.4, 1.2)], crystals=(250, 750, 1250,))
+    L.vent_row(3, crystals=(150, 1500,))
+    L.bobbers(3)
+    L.flat(1300, crystals=(300, 1100,), yarn=(500, 160), hedgehogs=[(850, 80)], coins=(250, 1150))
+    L.lava_pit(240, offset=2.0)
+    L.flat(1200, crystals=(200, 900,), coins=(550,))
+    L.flat(1400, flag=150, milk=900)                      # out again
+    L.planks(4)
+    L.flat(1300, crates=[(600, 200, 3, False)], cones=[(1050, 0, 0)])
+    L.flat(1400, dark=4300, crystals=(300, 1000,))       # a last short tunnel
+    L.crumble_bridge(3)
+    L.flat(1300, vents=[(650, 0.5)], crystals=(200, 1100,))
+    L.flat(1000, coins=(300, 600))
+    L.lava_pit(220, offset=1.5)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2, level_3, level_4, level_5, level_6]
 
 if __name__ == "__main__":
     if "demo" in sys.argv[1:]:

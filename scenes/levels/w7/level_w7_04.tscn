@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/fire_vent.tscn" id="19_vent"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/ember_hopper.tscn" id="20_ember"]
 [ext_resource type="PackedScene" path="res://scenes/objects/steam_vent.tscn" id="21_steam"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crystal_light.tscn" id="22_crystal"]
 
 [node name="LevelW7_04" instance=ExtResource("1_base")]
 level_id = "w7_04"

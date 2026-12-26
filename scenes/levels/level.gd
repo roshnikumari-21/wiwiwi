@@ -317,6 +317,8 @@ func _setup_darkness() -> void:
 	_dark_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://scenes/levels/backgrounds/darkness.gdshader")
+	if theme == "volcano":   # inside the mountain: a warm, smoky dark, not night blue
+		mat.set_shader_parameter("night", Vector3(0.09, 0.03, 0.05))
 	_dark_rect.material = mat
 	_dark_rect.visible = false
 	layer.add_child(_dark_rect)
