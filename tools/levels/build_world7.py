@@ -267,6 +267,7 @@ def level_5():
     L.hill(2, 150, 1100, cones=[(550, 2.4, 0)])          # a rock on a rhythm up on the ridge
     L.planks(3)
     L.flat(1500, milk=300, cones=[(500, 2.5, 0), (1000, 2.5, 1.2)], coins=(750, 1300))   # a rockfall: two out of step
+    L.flat(1800, crushers=(600, 1200))                    # TWIST: crushers along the ridge
     L.vent_row(3)
     L.flat(1400, flag=150, hedgehogs=[(850, 120)])
     L.tree_climb(540, 1000, cones=[(600, 2.4, 0.4)])     # up the ridge (zigzag ledges), rocks on top
@@ -279,6 +280,7 @@ def level_5():
     L.steam_up(450, 1300, yarn=(900, 160), cones=[(400, 0, 0)])   # steam up to the yarn, a rock waiting
     L.down(225, 500, coins=(250,))
     L.down(225, 1000, vents=[(600, 0)])
+    L.flat(2200, crushers=(500, 1100, 1700))              # three crushers in a row
     L.bobbers(3)
     L.flat(1300, flag=150, crates=[(600, 200, 3, False)])
     L.vent_row(4)
@@ -350,7 +352,8 @@ def level_7():
     L.vent_row(3)
     L.crumble_steps(3, 1100, yarn=(600, 220))             # the yarn on top of the crumbling stair
     L.ruins_down(4, 170, 400)
-    L.falling_row(4)                                      # TWIST: falling platforms (crushers come later)
+    L.flat(1800, crushers=(600, 1200))                    # TWIST: crushers...
+    L.falling_row(4)                                      # ...and falling platforms
     L.flat(500, coins=(250,))
     L.bobbers(3)
     L.flat(500, coins=(250,))

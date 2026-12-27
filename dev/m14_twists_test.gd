@@ -2,6 +2,7 @@ extends SceneTree
 ## The per-level twists (owners, 27 Dec 2026), one section per mechanic as they're built.
 ## Falling platforms: still until she lands, then wobble (the warning, still solid), drop away with her,
 ## and grow back after a while. Wind gusts: calm, a warning (streaks, no push), a gust that pushes her, calm.
+## Crushers: hang calm, angry when she's under, slam, hurt only if she's under it while it falls.
 ## Run: godot --headless --path . --script res://dev/m14_twists_test.gd
 
 var _fails := 0
@@ -66,6 +67,38 @@ func _run() -> void:
 	var x2: float = cat.global_position.x
 	await create_timer(0.5).timeout
 	_check("calm again: she stops", wz.state == W.State.CALM and absf(cat.global_position.x - x2) < 5.0, [wz.state])
+	# --- crushers ------------------------------------------------------------------------------
+	change_scene_to_file("res://scenes/levels/w1/level_w1_01.tscn")
+	for i in 10:
+		await process_frame
+	level = current_scene
+	cat = level.player
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("spikes.tscn"):
+			o.free()
+	var C = load("res://scenes/objects/crusher.gd")
+	var cr = load("res://scenes/objects/crusher.tscn").instantiate()
+	cr.position = Vector2(900, 900)
+	level.get_node("Objects").add_child(cr)
+	cat.global_position = Vector2(300, 895)
+	await _frames(80)
+	_check("far away: it hangs, calm", cr.state == C.State.WAIT, cr.state)
+	var hurts := [0]
+	root.get_node("Events").player_hurt.connect(func(): hurts[0] += 1)
+	cat.global_position = Vector2(900, 895)   # right under it
+	await _frames(3)
+	_check("under it: it gets angry (the warning)", cr.state == C.State.ANGRY, cr.state)
+	cat.global_position = Vector2(1200, 895)   # step out from under it
+	await create_timer(1.15).timeout
+	_check("it slams down", cr.state == C.State.SLAM, cr.state)
+	_check("out from under it: not hurt", hurts[0] == 0, hurts[0])
+	for i in 600:   # back up at the top and calm again
+		if cr.state == C.State.WAIT and cr._rest <= 0.0:
+			break
+		await physics_frame
+	cat.global_position = Vector2(900, 895)
+	await create_timer(1.3).timeout
+	_check("back up: under it while it falls = hurt", hurts[0] >= 1, hurts[0])
 	DirAccess.remove_absolute("user://twists_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)

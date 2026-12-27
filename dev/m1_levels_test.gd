@@ -191,6 +191,11 @@ func _crossings(data) -> void:
 	wprobe.free()
 	for w_name in winds:
 		await _wind_run(id, data.scene_path, w_name)
+	var cprobe = load(data.scene_path).instantiate()
+	var crushers: Array = cprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("crusher.tscn")).map(func(o): return String(o.name))
+	cprobe.free()
+	for c_name in crushers:
+		await _crusher_pass(id, data.scene_path, c_name)
 	for p_name in penguins:
 		await _penguin_pass(id, data.scene_path, p_name)
 	for m_name in moles:
@@ -353,6 +358,40 @@ func _wind_run(id: String, path: String, name: String) -> void:
 			break
 	Input.action_release("move_right")
 	_check("%s: across the windy stretch at x %d (%s), no heart lost" % [id, int(x0), "headwind" if zone.strength < 0.0 else "tailwind"], player.global_position.x > x1 - 60.0 and gs.hearts == 3, [player.global_position, gs.hearts])
+	level.queue_free()
+	await _frames(2)
+
+## A crusher (a twist): like a player, walk up to it; when it gets angry, stop and wait for the slam,
+## then run on past while it sits and winds back up. No heart lost.
+func _crusher_pass(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var cr = level.get_node("Objects/" + name)
+	var C = load("res://scenes/objects/crusher.gd")
+	var x0: float = cr.global_position.x
+	for o in level.get_node("Objects").get_children():   # the stretch's other enemies have their own checks
+		if (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("bat.tscn")) \
+				and absf(o.global_position.x - x0) < 700.0:
+			o.queue_free()
+	await _frames(80)
+	gs.hearts = 3
+	await _place(player, Vector2(x0 - 400.0, cr.global_position.y - 5.0))
+	Input.action_press("move_right")
+	var waited := false
+	for i in 900:
+		await physics_frame
+		if cr.state == C.State.ANGRY or cr.state == C.State.FALL:
+			if not waited:
+				Input.action_release("move_right")
+				waited = true
+		elif waited and cr.state in [C.State.SLAM, C.State.RISE]:
+			Input.action_press("move_right")
+		if player.global_position.x > x0 + 250.0:
+			break
+	Input.action_release("move_right")
+	var ok: bool = player.global_position.x > x0 + 250.0 and gs.hearts == 3
+	_check("%s: past the crusher at x %d (waited for the slam: %s), no heart lost" % [id, int(x0), waited], ok, [player.global_position, gs.hearts])
 	level.queue_free()
 	await _frames(2)
 

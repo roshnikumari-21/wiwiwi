@@ -50,6 +50,7 @@ class NightLevel(SnowLevel):
         "yarnball": ("PackedScene", "res://scenes/objects/yarn_ball_pickup.tscn"),
         "falling": ("PackedScene", "res://scenes/objects/falling_platform.tscn"),
         "wind": ("PackedScene", "res://scenes/objects/wind_zone.tscn"),
+        "crusher": ("PackedScene", "res://scenes/objects/crusher.tscn"),
     }
 
     def __init__(self, number, name, energy):
@@ -111,10 +112,14 @@ class NightLevel(SnowLevel):
         self._pit_flyers = []
         return super().write()
 
-    def flat(self, length, bats=(), fireflies=(), dark=None, heart=None, wind=None, _busy=(), **kw):
+    def flat(self, length, bats=(), fireflies=(), dark=None, heart=None, wind=None, crushers=(), _busy=(), **kw):
         """heart: (x, height) a heart pickup (only in hard spots); wind: (width, strength px/s) a
         wind-gust stretch starting here (minus = a headwind)."""
         x, h = self.x, self.h
+        for cx in crushers:   # TWIST: crushers hanging over the path (a coin under each, for a brave dash)
+            self._obj("crusher", x + cx, h, look="basalt" if self.world == 7 else "moon")
+            self.coins((x + cx, h - 60))
+        _busy = list(_busy) + list(crushers)
         if wind is not None:
             self._obj("wind", x, h, width=float(wind[0]), strength=float(wind[1]),
                       look="ash" if self.world == 7 else "leaves")
