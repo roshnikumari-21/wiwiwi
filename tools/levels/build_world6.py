@@ -53,6 +53,7 @@ class NightLevel(SnowLevel):
         "crusher": ("PackedScene", "res://scenes/objects/crusher.tscn"),
         "gate": ("PackedScene", "res://scenes/objects/gate.tscn"),
         "conveyor": ("PackedScene", "res://scenes/objects/conveyor.tscn"),
+        "chase": ("PackedScene", "res://scenes/objects/rising_liquid.tscn"),
         "switch": ("PackedScene", "res://scenes/objects/gate_switch.tscn"),
     }
 
@@ -203,6 +204,17 @@ class NightLevel(SnowLevel):
         low = dict(low or {})
         low["bats"] = [(bx, BAT_HANG) for bx in bats]
         self.flat(length, **low)
+
+    def chase_begin(self):
+        """A twist, THE CHASE: everything built until chase_end() is a climb with lava / flood water rising
+        behind her (it starts when she gets here; put a flag just before)."""
+        self._chase = (self.x, self.h, len(self.blocks))
+
+    def chase_end(self, speed=85.0):
+        x0, h0, first = self._chase
+        tops = [b[1] for b in self.blocks[first:] if not b[4]]   # the solid ground she climbs to
+        self._obj("chase", x0, h0, width=float(self.x - x0), base=float(h0 + 160), top=float(min(tops) + 70),
+                  speed=float(speed), look="lava" if self.world == 7 else "water")
 
     def conveyor(self, length, speed=230, **kw):
         """A twist: a stretch of CONVEYOR GROUND (a moving wooden belt set into the ground) carrying her
@@ -421,8 +433,14 @@ def level_6():
     L.flat(1500, milk=300, cones=[(700, 2.5, 0), (1200, 2.5, 1.2)])   # a pinecone grove: they fall on a rhythm
     L.gap(240)
     L.flat(1400, flag=150, hedgehogs=[(850, 120)])
-    L.tree_climb(540, 900, coins=(300, 600))                # the great owl tree
+    L.chase_begin()                                         # TWIST: the flood — dark water rising as you climb
+    L.tree_climb(540, 600, coins=(300,))                    # the great owl tree...
+    L.tree_climb(540, 900, coins=(300, 600))                # ...and higher still
+    L.chase_end()
     L.flat(1000, cones=[(500, 2.4, 0)])                     # a pinecone up on top too
+    L.down(180, 450)
+    L.down(180, 450)
+    L.down(180, 450)
     L.down(180, 450)
     L.down(180, 450)
     L.down(180, 900, slimes=[(500, 70)])

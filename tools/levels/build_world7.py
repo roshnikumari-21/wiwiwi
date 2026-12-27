@@ -386,8 +386,13 @@ def level_8():
     L.flat(1500, milk=300, hedgehogs=[(1000, 120)])
     L.planks(4)
     L.flat(1400, flag=150, cones=[(500, 2.2, 0), (1000, 2.2, 1.1)])
+    L.chase_begin()                                       # TWIST: the lava chase up the falls
     L.steam_up(450, 900)                                  # steam stairs over the falls...
+    L.steam_up(450, 900)
     L.steam_up(450, 1300, vents=[(700, 0)], yarn=(1100, 160))   # ...the yarn past a vent at the top
+    L.chase_end()
+    L.down(225, 450)
+    L.down(225, 450)
     L.down(225, 450)
     L.down(225, 450)
     L.down(225, 450)

@@ -2,6 +2,7 @@ extends SceneTree
 ## The per-level twists (owners, 27 Dec 2026), one section per mechanic as they're built.
 ## Falling platforms: still until she lands, then wobble (the warning, still solid), drop away with her,
 ## and grow back after a while. Wind gusts: calm, a warning (streaks, no push), a gust that pushes her, calm.
+## The chase: still until she arrives, a rumble, then it rises and catches a cat who dawdles.
 ## Conveyor ground: it carries her; walking against it is slow going.
 ## Switch gates: closed stops her; land on the switch (or hit it with yarn) → open; time's up → shut.
 ## Crushers: hang calm, angry when she's under, slam, hurt only if she's under it while it falls.
@@ -170,6 +171,34 @@ func _run() -> void:
 	Input.action_release("move_right")
 	var against: float = cat.global_position.x - bx
 	_check("walking against it: slow going, but going", against > 60.0 and against < cat.run_speed * 0.75, against)
+	# --- the chase -------------------------------------------------------------------------------
+	change_scene_to_file("res://scenes/levels/w1/level_w1_01.tscn")
+	for i in 10:
+		await process_frame
+	level = current_scene
+	cat = level.player
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("spikes.tscn"):
+			o.free()
+	var R = load("res://scenes/objects/rising_liquid.gd")
+	var liq = load("res://scenes/objects/rising_liquid.tscn").instantiate()
+	liq.position = Vector2(400, 900)
+	liq.width = 1200.0
+	liq.base = 1000.0
+	liq.top = 500.0
+	level.get_node("Objects").add_child(liq)
+	cat.global_position = Vector2(250, 895)
+	await _frames(80)
+	_check("before it: still", liq.state == R.State.WAIT, liq.state)
+	var falls := [0]
+	root.get_node("Events").player_fell_in_water.connect(func(): falls[0] += 1)
+	cat.global_position = Vector2(700, 895)
+	await _frames(5)
+	_check("she reaches it: the rumble (the warning)", liq.state == R.State.RUMBLE, liq.state)
+	await create_timer(1.4).timeout
+	_check("during the rumble it hasn't risen yet", is_equal_approx(liq.level, 1000.0) and falls[0] == 0, liq.level)
+	await create_timer(2.5).timeout
+	_check("it rises, and catches her if she dawdles (back at the start, it drains)", falls[0] >= 1, [liq.level, falls[0]])
 	DirAccess.remove_absolute("user://twists_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)

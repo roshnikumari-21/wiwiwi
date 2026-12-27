@@ -206,6 +206,11 @@ func _crossings(data) -> void:
 	bprobe.free()
 	for b_name in belts:
 		await _belt_run(id, data.scene_path, b_name)
+	var rprobe = load(data.scene_path).instantiate()
+	var chases: Array = rprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("rising_liquid.tscn")).map(func(o): return String(o.name))
+	rprobe.free()
+	for r_name in chases:
+		await _chase_run(id, data.scene_path, r_name)
 	for p_name in penguins:
 		await _penguin_pass(id, data.scene_path, p_name)
 	for m_name in moles:
@@ -469,6 +474,91 @@ func _belt_run(id: String, path: String, name: String) -> void:
 	_check("%s: along the %s conveyor at x %d (%.1f s), no heart lost" % [id, "backward" if belt.speed < 0.0 else "forward", int(x0), frames / 60.0], ok, [player.global_position, gs.hearts])
 	level.queue_free()
 	await _frames(2)
+
+## The chase (a twist): like a player, climb straight up ahead of the rising lava / water — hop up the
+## tree's ledges, or float up each steam vent and steer onto its cliff — and reach the top, no heart lost.
+func _chase_run(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var liq = level.get_node("Objects/" + name)
+	var x0: float = liq.global_position.x
+	var x1: float = x0 + liq.width
+	for o in level.get_node("Objects").get_children():   # its enemies / rocks have their own checks
+		if (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("bat.tscn") \
+				or o.scene_file_path.ends_with("pinecone.tscn") or o.scene_file_path.ends_with("fire_vent.tscn")) and o.global_position.x > x0 and o.global_position.x < x1:
+			o.queue_free()
+	await _frames(80)
+	gs.hearts = 3
+	await _place(player, Vector2(x0 + 20.0, liq.global_position.y - 5.0))
+	var steams: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("steam_vent.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
+	steams.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
+	if not steams.is_empty():
+		for st in steams:
+			var cliff = _cliff_after(level, st)
+			await _walk_to(player, st.global_position.x)
+			for i in 400:
+				await physics_frame
+				if player.global_position.y < cliff.global_position.y - 40.0:
+					break
+			Input.action_press("move_right")
+			for i in 200:
+				await physics_frame
+				if player.is_on_floor() and player.global_position.x > cliff.global_position.x + 40.0:
+					break
+			Input.action_release("move_right")
+	else:
+		var ledges: Array = level.get_node("Terrain").get_children().filter(func(b): return b is GroundBlock and String(b.name).begins_with("Climb") \
+			and b.global_position.x > x0 and b.global_position.x < x1)
+		var climbs := {}
+		for b in ledges:
+			var tag := String(b.name).get_slice("_", 0)
+			if not climbs.has(tag):
+				climbs[tag] = []
+			climbs[tag].append(b)
+		var tags: Array = climbs.keys()
+		tags.sort_custom(func(a, b): return climbs[a][0].global_position.x < climbs[b][0].global_position.x)
+		for tag in tags:
+			var steps: Array = climbs[tag]
+			steps.sort_custom(func(a, b): return a.global_position.y > b.global_position.y)   # lowest first
+			await _walk_to(player, steps[0].global_position.x - 120.0)
+			for b in steps:
+				await _hop_to(player, b.global_position.x + b.size.x * 0.5)
+			var top_x: float = steps[-1].global_position.x + steps[-1].size.x + 120.0   # onto the cliff, beside the top ledge
+			await _hop_to(player, top_x)
+	await _walk_to(player, x1 - 60.0)
+	var top_ok: bool = player.global_position.y < liq.top
+	_check("%s: climbed ahead of the rising %s at x %d, no heart lost" % [id, liq.look, int(x0)], top_ok and gs.hearts == 3, [player.global_position, liq.level, gs.hearts])
+	level.queue_free()
+	await _frames(2)
+
+func _walk_to(player, x: float) -> void:
+	var dir := "move_right" if x > player.global_position.x else "move_left"
+	Input.action_press(dir)
+	for i in 600:
+		await physics_frame
+		if (dir == "move_right" and player.global_position.x >= x) or (dir == "move_left" and player.global_position.x <= x):
+			break
+	Input.action_release(dir)
+	await _frames(4)
+
+## A full jump towards x (either way), letting go of the arrow once she's above it.
+func _hop_to(player, x: float) -> void:
+	var right: bool = x > player.global_position.x
+	var dir := "move_right" if right else "move_left"
+	Input.action_press(dir)
+	Input.action_press("jump")
+	for i in 120:
+		await physics_frame
+		if i == 25:
+			Input.action_release("jump")
+		if (right and player.global_position.x >= x - 20.0) or (not right and player.global_position.x <= x + 20.0):
+			Input.action_release(dir)
+		if i > 6 and player.is_on_floor():
+			break
+	Input.action_release(dir)
+	Input.action_release("jump")
+	await _frames(4)
 
 ## World 7: an ember hopper in a lava pit: like a player, wait at the edge for it to splash back in,
 ## then jump the pit. No heart lost.
