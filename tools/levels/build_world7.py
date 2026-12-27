@@ -247,6 +247,17 @@ def level_4():
     L.flat(500, coins=(250,))
     L.planks(4)
     L.flat(1300, flag=150, milk=900)
+    L.scroll_begin()                                      # TWIST: carried down the lava river — keep moving
+    L.flat(900, coins=(300, 600))
+    L.crumble_bridge(3)
+    L.flat(1200, slimes=[(600, 60)])
+    L.falling_row(4)
+    L.flat(800, coins=(400,))
+    L.gap(230)
+    L.flat(900, coins=(300, 600))
+    L.crumble_bridge(3)
+    L.flat(700, coins=(350,))
+    L.scroll_end()
     L.vent_row(3)
     L.lift(380, 1000, coins=(400, 700), yarn=(800, 160))  # a lift up out of the lake: the yarn on the cliff
     L.down(190, 500)

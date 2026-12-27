@@ -2,6 +2,7 @@ extends SceneTree
 ## The per-level twists (owners, 27 Dec 2026), one section per mechanic as they're built.
 ## Falling platforms: still until she lands, then wobble (the warning, still solid), drop away with her,
 ## and grow back after a while. Wind gusts: calm, a warning (streaks, no push), a gust that pushes her, calm.
+## Auto-scroll: once in, the edge moves on and nudges her; the screen can't go back; free again at the end.
 ## The chase: still until she arrives, a rumble, then it rises and catches a cat who dawdles.
 ## Conveyor ground: it carries her; walking against it is slow going.
 ## Switch gates: closed stops her; land on the switch (or hit it with yarn) → open; time's up → shut.
@@ -199,6 +200,29 @@ func _run() -> void:
 	_check("during the rumble it hasn't risen yet", is_equal_approx(liq.level, 1000.0) and falls[0] == 0, liq.level)
 	await create_timer(2.5).timeout
 	_check("it rises, and catches her if she dawdles (back at the start, it drains)", falls[0] >= 1, [liq.level, falls[0]])
+	# --- auto-scroll ---------------------------------------------------------------------------
+	change_scene_to_file("res://scenes/levels/w1/level_w1_01.tscn")
+	for i in 10:
+		await process_frame
+	level = current_scene
+	cat = level.player
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("spikes.tscn") or o.scene_file_path.ends_with("water.tscn"):
+			o.free()
+	var sc = load("res://scenes/objects/auto_scroll.tscn").instantiate()
+	sc.position = Vector2(300, 900)
+	sc.width = 900.0
+	sc.speed = 300.0
+	level.get_node("Objects").add_child(sc)
+	cat.global_position = Vector2(400, 895)
+	cat.velocity = Vector2.ZERO
+	await _frames(10)
+	_check("she's in: the edge starts moving", sc.active, sc.active)
+	await create_timer(1.5).timeout
+	_check("standing still, the edge nudges her along", cat.global_position.x > 700.0, cat.global_position.x)
+	_check("the screen can't go back", level.camera.limit_left > 300, level.camera.limit_left)
+	await create_timer(2.0).timeout
+	_check("at the end it stops and the screen is free again", not sc.active and level.camera.limit_left <= 0, [sc.active, level.camera.limit_left])
 	DirAccess.remove_absolute("user://twists_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)

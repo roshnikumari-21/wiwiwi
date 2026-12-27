@@ -211,6 +211,11 @@ func _crossings(data) -> void:
 	rprobe.free()
 	for r_name in chases:
 		await _chase_run(id, data.scene_path, r_name)
+	var aprobe = load(data.scene_path).instantiate()
+	var scrolls: Array = aprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("auto_scroll.tscn")).map(func(o): return String(o.name))
+	aprobe.free()
+	for a_name in scrolls:
+		await _scroll_run(id, data.scene_path, a_name)
 	for p_name in penguins:
 		await _penguin_pass(id, data.scene_path, p_name)
 	for m_name in moles:
@@ -529,6 +534,75 @@ func _chase_run(id: String, path: String, name: String) -> void:
 	await _walk_to(player, x1 - 60.0)
 	var top_ok: bool = player.global_position.y < liq.top
 	_check("%s: climbed ahead of the rising %s at x %d, no heart lost" % [id, liq.look, int(x0)], top_ok and gs.hearts == 3, [player.global_position, liq.level, gs.hearts])
+	level.queue_free()
+	await _frames(2)
+
+## The auto-scroll ride (a twist): like a player, keep running right and jump at the end of each piece of
+## ground (crumbling / falling rows included) — the moving edge never catches her, no heart lost.
+func _scroll_run(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var sc = level.get_node("Objects/" + name)
+	var x0: float = sc.global_position.x
+	var x1: float = x0 + sc.width
+	var surfaces := []   # [from x, to x]
+	for b in level.get_node("Terrain").get_children():
+		if b is GroundBlock and not b.one_way and b.global_position.x < x1 + 400.0 and b.global_position.x + b.size.x > x0 - 400.0:
+			surfaces.append([b.global_position.x, b.global_position.x + b.size.x, false])
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("crumble_tile.tscn") and o.global_position.x > x0 and o.global_position.x < x1:
+			surfaces.append([o.global_position.x - 153.0, o.global_position.x + 153.0, true])
+		elif o.scene_file_path.ends_with("falling_platform.tscn") and o.global_position.x > x0 and o.global_position.x < x1:
+			surfaces.append([o.global_position.x - o.width * 0.5, o.global_position.x + o.width * 0.5, true])
+		elif (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("bat.tscn")) and o.global_position.x > x0 - 300.0 and o.global_position.x < x1 + 300.0:
+			o.queue_free()   # its enemies have their own checks
+	surfaces.sort_custom(func(a, b): return a[0] < b[0])
+	var tiles: Array = surfaces.filter(func(t): return t[2])
+	var jumps := []
+	for i in surfaces.size() - 1:
+		if surfaces[i + 1][0] > surfaces[i][1] + 10.0 and surfaces[i][1] > x0 and surfaces[i][1] < x1 and not surfaces[i][2]:
+			jumps.append(surfaces[i][1] - 40.0)
+	await _frames(80)
+	gs.hearts = 3
+	await _place(player, Vector2(x0 + 60.0, sc.global_position.y - 5.0))
+	var pushed := false
+	Input.action_press("move_right")
+	var jump_left := 0
+	var aim := INF   # while in the air: the middle of the piece of ground she's jumping to
+	for i in 2400:
+		await physics_frame
+		pushed = pushed or sc.active
+		if player.is_on_floor() and jump_left < 20:   # (not the frames right after a jump: she's still leaving)
+			aim = INF
+			Input.action_press("move_right")
+		elif aim < INF and player.global_position.x >= aim - 20.0:
+			Input.action_release("move_right")   # steer: drop down onto its middle, like a player
+		if OS.has_environment("DBG") and i % 15 == 0:
+			print("DBG t=%d x=%d y=%d floor=%s edge=%d hearts=%d jumps=%s" % [i, player.global_position.x, player.global_position.y, player.is_on_floor(), sc.edge, gs.hearts, str(jumps.slice(0, 2))])
+		if jump_left > 0:
+			jump_left -= 1
+			if jump_left == 0:
+				Input.action_release("jump")
+		elif player.is_on_floor() and ((not jumps.is_empty() and player.global_position.x >= jumps[0]) \
+				or tiles.any(func(t): return player.global_position.x > t[0] - 10.0 and player.global_position.x < t[1] + 10.0)):
+			if not jumps.is_empty() and player.global_position.x >= jumps[0] - 400.0:
+				jumps.pop_front()   # (on a crumbling / falling tile: hop on at once, like a player)
+			Input.action_press("jump")
+			jump_left = 25
+			var px: float = player.global_position.x
+			for sfc in surfaces:   # the next piece of ground ahead
+				if sfc[0] > px + 20.0:
+					aim = (sfc[0] + sfc[1]) * 0.5 if sfc[2] else sfc[0] + 120.0
+					break
+		while not jumps.is_empty() and player.global_position.x > jumps[0] + 120.0:
+			jumps.pop_front()
+		if player.global_position.x > x1 + 100.0:
+			break
+	Input.action_release("move_right")
+	Input.action_release("jump")
+	var ok: bool = pushed and player.global_position.x > x1 + 100.0 and gs.hearts == 3
+	_check("%s: rode the auto-scroll at x %d to its end, no heart lost" % [id, int(x0)], ok, [pushed, player.global_position, gs.hearts])
 	level.queue_free()
 	await _frames(2)
 

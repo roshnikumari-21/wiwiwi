@@ -54,6 +54,7 @@ class NightLevel(SnowLevel):
         "gate": ("PackedScene", "res://scenes/objects/gate.tscn"),
         "conveyor": ("PackedScene", "res://scenes/objects/conveyor.tscn"),
         "chase": ("PackedScene", "res://scenes/objects/rising_liquid.tscn"),
+        "scroll": ("PackedScene", "res://scenes/objects/auto_scroll.tscn"),
         "switch": ("PackedScene", "res://scenes/objects/gate_switch.tscn"),
     }
 
@@ -204,6 +205,15 @@ class NightLevel(SnowLevel):
         low = dict(low or {})
         low["bats"] = [(bx, BAT_HANG) for bx in bats]
         self.flat(length, **low)
+
+    def scroll_begin(self):
+        """A twist, the AUTO-SCROLL ride: from here to scroll_end() the screen's edge moves on by itself
+        (no waiting: only pieces you can keep moving through — gaps, crumbling / falling rows, enemies)."""
+        self._scroll = (self.x, self.h)
+
+    def scroll_end(self, speed=300.0):
+        x0, h0 = self._scroll
+        self._obj("scroll", x0, h0, width=float(self.x - x0), speed=float(speed), look="lava" if self.world == 7 else "moon")
 
     def chase_begin(self):
         """A twist, THE CHASE: everything built until chase_end() is a climb with lava / flood water rising
@@ -479,6 +489,17 @@ def level_7():
     L.flat(1300, milk=900, crates=[(400, 200, 3, False)])
     L.planks(3)
     L.flat(1300, flag=150, fireflies=[(700, 320)])
+    L.scroll_begin()                                     # TWIST: the moonbeam stream carries the screen on
+    L.flat(900, coins=(300, 600))
+    L.falling_row(4)
+    L.flat(1200, slimes=[(600, 60)])
+    L.crumble_bridge(3)
+    L.flat(800, coins=(400,))
+    L.gap(230)
+    L.flat(900, coins=(300, 600))
+    L.falling_row(3)
+    L.flat(700, coins=(350,))
+    L.scroll_end()
     L.moonbeam_stairs(4, yarn=True)                      # the great staircase: nine beams, the yarn over the top one
     L.flat(1400, flag=150, cones=[(700, 2.4, 0.6)])
     L.bat_bridge(4200, bats=[700, 2100, 3500], coins=8, low={"coins": (1400, 2800, 3950)})

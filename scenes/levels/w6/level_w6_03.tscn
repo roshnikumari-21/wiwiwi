@@ -28,7 +28,8 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/gate.tscn" id="26_gate"]
 [ext_resource type="PackedScene" path="res://scenes/objects/conveyor.tscn" id="27_conveyor"]
 [ext_resource type="PackedScene" path="res://scenes/objects/rising_liquid.tscn" id="28_chase"]
-[ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="29_switch"]
+[ext_resource type="PackedScene" path="res://scenes/objects/auto_scroll.tscn" id="29_scroll"]
+[ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="30_switch"]
 
 [node name="LevelW6_03" instance=ExtResource("1_base")]
 level_id = "w6_03"
