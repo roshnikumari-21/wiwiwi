@@ -186,6 +186,11 @@ func _crossings(data) -> void:
 	vprobe.free()
 	for names in row_names:
 		await _vent_run(id, data.scene_path, names)
+	var wprobe = load(data.scene_path).instantiate()
+	var winds: Array = wprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("wind_zone.tscn")).map(func(o): return String(o.name))
+	wprobe.free()
+	for w_name in winds:
+		await _wind_run(id, data.scene_path, w_name)
 	for p_name in penguins:
 		await _penguin_pass(id, data.scene_path, p_name)
 	for m_name in moles:
@@ -317,6 +322,37 @@ func _vent_run(id: String, path: String, names: Array) -> void:
 	await _frames(4)
 	var ok: bool = player.global_position.x > last.global_position.x + 200.0 and gs.hearts == 3
 	_check("%s: %d fire vent%s at x %d, run behind the fire, no heart lost" % [id, row.size(), "" if row.size() == 1 else "s", int(first.global_position.x)], ok, [player.global_position, gs.hearts])
+	level.queue_free()
+	await _frames(2)
+
+## Worlds 6+: a wind-gust stretch: like a player, wait at its start for the calm, then run across it
+## (gusts push her back or on; the stretch's enemies have their own checks and are taken away here).
+func _wind_run(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var zone = level.get_node("Objects/" + name)
+	var x0: float = zone.global_position.x
+	var x1: float = x0 + zone.width
+	for o in level.get_node("Objects").get_children():
+		if (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("bat.tscn")) \
+				and o.global_position.x > x0 - 300.0 and o.global_position.x < x1 + 300.0:
+			o.queue_free()
+	await _frames(80)
+	gs.hearts = 3
+	await _place(player, Vector2(x0 + 60.0, zone.global_position.y - 5.0))
+	var W = load("res://scenes/objects/wind_zone.gd")
+	for i in 600:
+		if zone.state == W.State.CALM and zone._time < 0.1:
+			break
+		await physics_frame
+	Input.action_press("move_right")
+	for i in 900:
+		await physics_frame
+		if player.global_position.x > x1 - 60.0:
+			break
+	Input.action_release("move_right")
+	_check("%s: across the windy stretch at x %d (%s), no heart lost" % [id, int(x0), "headwind" if zone.strength < 0.0 else "tailwind"], player.global_position.x > x1 - 60.0 and gs.hearts == 3, [player.global_position, gs.hearts])
 	level.queue_free()
 	await _frames(2)
 

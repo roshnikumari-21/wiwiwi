@@ -49,6 +49,7 @@ class NightLevel(SnowLevel):
         "heart": ("PackedScene", "res://scenes/objects/heart_pickup.tscn"),
         "yarnball": ("PackedScene", "res://scenes/objects/yarn_ball_pickup.tscn"),
         "falling": ("PackedScene", "res://scenes/objects/falling_platform.tscn"),
+        "wind": ("PackedScene", "res://scenes/objects/wind_zone.tscn"),
     }
 
     def __init__(self, number, name, energy):
@@ -110,9 +111,13 @@ class NightLevel(SnowLevel):
         self._pit_flyers = []
         return super().write()
 
-    def flat(self, length, bats=(), fireflies=(), dark=None, heart=None, _busy=(), **kw):
-        """heart: (x, height) a heart pickup (only in hard spots)."""
+    def flat(self, length, bats=(), fireflies=(), dark=None, heart=None, wind=None, _busy=(), **kw):
+        """heart: (x, height) a heart pickup (only in hard spots); wind: (width, strength px/s) a
+        wind-gust stretch starting here (minus = a headwind)."""
         x, h = self.x, self.h
+        if wind is not None:
+            self._obj("wind", x, h, width=float(wind[0]), strength=float(wind[1]),
+                      look="ash" if self.world == 7 else "leaves")
         if self.TOUGH:
             self._tough(length, kw, list(_busy) + [bx for bx, _ in bats])
             # a yarn ball to throw before every other stretch with enemies on it (owners, 27 Dec 2026)
@@ -447,6 +452,7 @@ def level_8():
     L.bat_bridge(3000, bats=[800, 2200], low={"coins": (300, 1500, 2700), "fireflies": [(1500, 260)]})
     L.moonbeams(4, wave=0.5)
     L.flat(1500, milk=500, cones=[(1000, 2.5, 0)])            # a gap in the clouds
+    L.flat(2400, wind=(2400, -260), slimes=[(1200, 80)])      # TWIST: wind gusts blowing the clouds (a headwind)
     L.mushroom_up(380, 1000, coins=(300, 600))
     L.down(190, 500)
     L.down(190, 1000, slimes=[(550, 70)])
@@ -458,6 +464,7 @@ def level_8():
     L.flat(1300, milk=900, crates=[(400, 200, 3, False)])     # out again
     L.planks(3)
     L.flat(1300, flag=150, hedgehogs=[(850, 120)])
+    L.flat(2200, wind=(2200, 230), slimes=[(1100, 80)])       # a tailwind: careful, it pushes you on
     L.canopy(3000, low={"hedgehogs": [(1100, 100)], "slimes": [(2100, 70)]}, coins=7)
     L.flat(1400, flag=150, dark=6600, fireflies=[(900, 300)])   # the darkest: three bats, the yarn below them
     L.bat_bridge(4200, bats=[700, 2100, 3500], coins=8,

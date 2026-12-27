@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/heart_pickup.tscn" id="21_heart"]
 [ext_resource type="PackedScene" path="res://scenes/objects/yarn_ball_pickup.tscn" id="22_yarnball"]
 [ext_resource type="PackedScene" path="res://scenes/objects/falling_platform.tscn" id="23_falling"]
+[ext_resource type="PackedScene" path="res://scenes/objects/wind_zone.tscn" id="24_wind"]
 
 [node name="LevelW6_01" instance=ExtResource("1_base")]
 level_id = "w6_01"

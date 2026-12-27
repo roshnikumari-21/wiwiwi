@@ -188,6 +188,7 @@ def level_3():
     L.steam_up(520, 1000, vents=[(600, 0.5)])             # taller, with a vent waiting on top
     L.down(260, 500)
     L.down(260, 1000, hedgehogs=[(550, 100)])
+    L.flat(2300, wind=(2300, -260), slimes=[(1150, 80)])      # TWIST: hot gusts of ash across the slope
     L.planks(2)
     L.flat(1500, milk=300, crates=[(900, 200, 3, False)])
     L.vent_row(3)
@@ -202,6 +203,7 @@ def level_3():
     L.down(270, 1000, slimes=[(550, 70)])
     L.lava_pit(240, offset=1.0)
     L.flat(1300, flag=150, milk=900)
+    L.flat(2000, wind=(2000, 230), slimes=[(1000, 80)])       # a hot tailwind
     L.bobbers(3)
     L.flat(1300, vents=[(700, 0)])
     L.steam_up(560, 1100, coins=(400, 700))               # the tallest lift

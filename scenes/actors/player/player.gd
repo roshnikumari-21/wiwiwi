@@ -115,6 +115,14 @@ func _bump_head() -> void:
 		if hit.get_normal().y > 0.5 and hit.get_collider().has_method("bumped_from_below"):
 			hit.get_collider().bumped_from_below()
 
+## A wind gust pushes her (px/s, + = right); a zone calls this each physics step while it blows.
+var _wind := 0.0
+var _wind_left := 0.0
+
+func blow(speed: float) -> void:
+	_wind = speed
+	_wind_left = 0.08
+
 ## World 7's steam vents lift her: each physics step a vent she's in calls lift(); it lasts a moment.
 func lift(speed: float) -> void:
 	_lift_speed = maxf(_lift_speed if _lift_left > 0.0 else 0.0, speed)
@@ -173,11 +181,15 @@ func _handle_run(delta: float) -> void:
 	if on_ice and is_on_floor():   # World 4: slippery — slow to get going, slower to stop or turn
 		speed_up = acceleration * ice_grip
 		slow_down = deceleration * ice_slide
+	var wind := 0.0
+	if _wind_left > 0.0:   # a wind gust (World 6+ twist): it shifts where she's heading, on the ground and in the air
+		_wind_left -= delta
+		wind = _wind
 	if direction != 0.0:
-		velocity.x = move_toward(velocity.x, direction * run_speed * _speed_factor(), speed_up * delta)
+		velocity.x = move_toward(velocity.x, direction * run_speed * _speed_factor() + wind, speed_up * delta)
 		sprite.flip_h = direction < 0.0
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, slow_down * delta)
+		velocity.x = move_toward(velocity.x, wind, slow_down * delta)
 
 ## Standing on slippery ice or on quicksand? (a GroundBlock with that theme under her feet)
 func _check_ice() -> void:
