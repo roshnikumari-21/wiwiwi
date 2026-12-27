@@ -62,6 +62,7 @@ func _ready() -> void:
 	_setup_darkness()
 	Events.player_hurt.connect(_on_hurt)
 	Events.player_fell_in_water.connect(_on_fell_in_water)
+	Events.enemy_stomped.connect(_stomp_coin)
 	for goal in get_tree().get_nodes_in_group("goal"):
 		goal.reached.connect(_on_goal_reached.bind(goal))
 	hud.restart_pressed.connect(restart)
@@ -402,6 +403,25 @@ func _go_next() -> void:
 	var next := GameState.catalog.next_after(level_id)
 	if next:
 		GameState.start_level(next.id)
+
+## Squishing an enemy pops a coin out of it (owners, 27 Dec 2026): it hops up over the cat and into
+## the purse. The level's total grows with it, so the "all coins" challenge never gets harder.
+func _stomp_coin() -> void:
+	if _over:
+		return
+	GameState.coin_total += 1
+	var coin: Node2D = preload("res://scenes/objects/coin.tscn").instantiate()
+	coin.position = player.global_position + Vector2(0, -150)
+	coin.set_deferred("monitoring", false)   # it's hers already: no touching needed
+	$Objects.add_child(coin)
+	var t := coin.create_tween()
+	t.tween_property(coin, "position:y", coin.position.y - 90.0, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	t.tween_callback(func():
+		if is_instance_valid(coin):
+			Events.coin_collected.emit()
+			AudioManager.play_coin()
+			Fx.spawn(coin, &"coin", coin.global_position, 0.5)
+			coin.queue_free())
 
 ## Play the level again from the start (fresh hearts, coins and flags).
 func restart() -> void:

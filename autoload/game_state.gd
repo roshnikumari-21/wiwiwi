@@ -18,6 +18,7 @@ var _first_clear := false
 var hearts: int = MAX_HEARTS
 var coins: int = 0
 var coin_total: int = 0
+var was_hurt := false   ## lost a heart this attempt (healing with a heart pickup doesn't undo it)
 var has_yarn: bool = false
 var revive_used := false
 ## Star challenges (owners, 23 Dec 2026): extra goals in every level. "coins" = every coin (boxes too),
@@ -68,12 +69,14 @@ func begin_attempt(level_id: String, coins_in_level: int) -> void:
 	coin_total = coins_in_level
 	has_yarn = false
 	revive_used = false
+	was_hurt = false
 	play_time = 0.0
 	new_challenges = []
 	Events.hearts_changed.emit(hearts)
 
 ## Returns true if the cat still has hearts left.
 func lose_heart() -> bool:
+	was_hurt = true
 	hearts = max(hearts - 1, 0)
 	Events.hearts_changed.emit(hearts)
 	return hearts > 0
@@ -83,7 +86,7 @@ func challenges_met() -> Array:
 	var met := []
 	if coin_total > 0 and coins >= coin_total:
 		met.append("coins")
-	if hearts == MAX_HEARTS and not revive_used:
+	if not was_hurt and not revive_used:   # (a heart picked up after a hit doesn't count)
 		met.append("flawless")
 	if par_time > 0.0 and play_time <= par_time:
 		met.append("time")

@@ -8,7 +8,15 @@ extends Node2D
 ## other way while it's flying hurts. Asleep or waking, it's harmless (it's out of reach up there).
 ## Origin = the middle of its body. Art faces left.
 
-enum Mode { SLEEP, WAKE, SWOOP, RETURN, BONKED }
+## A FLYER (patrol_range > 0, owners 27 Dec 2026): it never sleeps; it flaps back and forth over
+## patrol_range px either side of its spot, bobbing gently, taking patrol_time s each way. Same rules:
+## stomp it from above, touching it any other way hurts. `ember` = World 7's glowing ember bat.
+
+enum Mode { SLEEP, WAKE, SWOOP, RETURN, BONKED, PATROL }
+
+@export var patrol_range: float = 0.0     ## > 0: a patrolling flyer
+@export var patrol_time: float = 2.4      ## s from one end to the other
+@export var ember: bool = false           ## World 7: glowing orange-red
 
 @export var trigger_reach: float = 300.0   ## px either side: the cat this close (and below) wakes it
 @export var swoop_width: float = 560.0     ## px from the perch to the far end of the swoop
@@ -43,10 +51,22 @@ func _ready() -> void:
 	_sprite.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_sprite)
 	_show(SLEEP, HANG_DROP)
+	if ember:
+		modulate = Color(1.5, 0.85, 0.55)
+	if patrol_range > 0.0:
+		mode = Mode.PATROL
+		_t = fposmod(position.x * 0.0007, 2.0)   # neighbours out of step
 
 func _physics_process(delta: float) -> void:
 	var cat := get_tree().get_first_node_in_group("player") as Player
 	match mode:
+		Mode.PATROL:
+			_t += delta / patrol_time
+			var k := fposmod(_t, 2.0)                       # 0..2: there and back
+			var along := -cos(PI * k)                       # -1 .. 1 .. -1, easing at the ends
+			_dir = 1.0 if k < 1.0 else -1.0
+			position = _home + Vector2(along * patrol_range, sin(_t * PI * 2.0) * 18.0)
+			_fly(delta)
 		Mode.SLEEP:
 			_rest -= delta
 			if _rest <= 0.0 and cat and not cat.frozen and _cat_below(cat):
@@ -77,7 +97,7 @@ func _physics_process(delta: float) -> void:
 				mode = Mode.SLEEP
 				_rest = rest_time
 				_show(SLEEP, HANG_DROP)
-	if mode in [Mode.SWOOP, Mode.RETURN] and cat:
+	if mode in [Mode.SWOOP, Mode.RETURN, Mode.PATROL] and cat:
 		_check_cat(cat)
 
 ## The cat is below the perch and within reach to the side.

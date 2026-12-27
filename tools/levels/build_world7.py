@@ -21,7 +21,7 @@ class VolcanoLevel(NightLevel):
     CRATE_LOOK = "crate"
     CRUMBLE_LOOK = "basalt"      # ashy crumbling basalt, its cracks glowing
     RES = {
-        **{k: v for k, v in NightLevel.RES.items() if k not in ("bat", "moonbeam")},
+        **{k: v for k, v in NightLevel.RES.items() if k != "moonbeam"},   # bats only as flyers (ember bats)
         "slime": ("PackedScene", "res://scenes/actors/enemies/fire_slime.tscn"),
         "vent": ("PackedScene", "res://scenes/objects/fire_vent.tscn"),
         "ember": ("PackedScene", "res://scenes/actors/enemies/ember_hopper.tscn"),
@@ -47,7 +47,7 @@ class VolcanoLevel(NightLevel):
         for vx, off in vents:
             self._obj("vent", x + vx, h, offset=float(-off))
             self.coins((x + vx, h - 330))   # a coin above the fire: for a brave jump over it
-        super().flat(length, **kw)
+        super().flat(length, _busy=[vx for vx, _ in vents], **kw)
 
     def vent_row(self, n, gap=380, wave=0.6, lead=500, tail=500, **kw):
         """n fire vents `gap` px apart on one stretch, each going off `wave` s after the one before
@@ -58,7 +58,9 @@ class VolcanoLevel(NightLevel):
         """A small lava pit to jump (like gap()) with an EMBER HOPPER in its middle: wait for it to
         splash back in, then jump."""
         x = self.x
+        self._no_flyer = True   # a hopper's pit is enough on its own
         self.gap(width)
+        self._no_flyer = False
         self._obj("ember", x + width // 2, self.h + 100, offset=float(-offset))
 
     def steam_up(self, rise, length, **kw):

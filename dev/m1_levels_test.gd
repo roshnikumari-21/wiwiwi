@@ -249,6 +249,12 @@ func _penguin_pass(id: String, path: String, name: String) -> void:
 ## World 6: walk along the floor under a sleeping bat like a player: when it wakes (eyes glow), step back,
 ## let it swoop past, and run on under its perch while it flies home. No heart lost.
 func _bat_pass(id: String, path: String, name: String) -> void:
+	var probe = load(path).instantiate()
+	var flyer: bool = probe.get_node("Objects/" + name).patrol_range > 0.0
+	probe.free()
+	if flyer:
+		await _flyer_pass(id, path, name)
+		return
 	var level = await _load(path)
 	var gs = root.get_node("GameState")
 	var player = level.get_node("Player")
@@ -337,6 +343,58 @@ func _ember_pass(id: String, path: String, name: String) -> void:
 	await _frames(10)
 	var ok: bool = player.is_on_floor() and player.global_position.x > pit.global_position.x + pit.width + 10.0 and gs.hearts == 3
 	_check("%s: over the ember hopper's lava pit at x %d (after its splash), no heart lost" % [id, int(pit.global_position.x)], ok, [player.global_position, gs.hearts])
+	level.queue_free()
+	await _frames(2)
+
+## A patrolling flyer (Worlds 6+). Over a pit: wait at the edge until it's at the far end, then jump
+## the pit. Over ground: walk under it (it flies above her head; the stretch's other enemies are taken
+## away here, they have their own checks). No heart lost.
+func _flyer_pass(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var bat = level.get_node("Objects/" + name)
+	var home: Vector2 = bat._home
+	var ember: bool = bat.ember
+	var reach: float = bat.patrol_range
+	var pit: Node2D = null
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("water.tscn") and home.x > o.global_position.x and home.x < o.global_position.x + o.width:
+			pit = o
+		elif o != bat and (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn")) \
+				and absf(o.global_position.x - home.x) < 900.0:
+			o.queue_free()
+	await _frames(80)
+	gs.hearts = 3
+	var ok := false
+	if pit:
+		var floor_y: float = pit.global_position.y - 100.0
+		await _place(player, Vector2(pit.global_position.x - 150.0, floor_y - 5.0))
+		for i in 600:   # until it's at the far end of its patrol
+			if not is_instance_valid(bat) or bat.position.x > home.x + reach * 0.9:
+				break
+			await physics_frame
+		await _hop(player)
+		await _frames(10)
+		ok = player.is_on_floor() and player.global_position.x > pit.global_position.x + pit.width and gs.hearts == 3
+	else:
+		var floor_y: float = home.y + 220.0
+		var from: float = home.x - reach - 300.0
+		var to: float = home.x + reach + 200.0
+		for b in level.get_node("Terrain").get_children():   # stay on the flyer's own stretch of ground
+			if b is GroundBlock and not b.one_way and absf(b.global_position.y - floor_y) < 2.0 \
+					and home.x >= b.global_position.x and home.x <= b.global_position.x + b.size.x:
+				from = maxf(from, b.global_position.x + 60.0)
+				to = minf(to, b.global_position.x + b.size.x - 80.0)
+		await _place(player, Vector2(from, floor_y - 5.0))
+		Input.action_press("move_right")
+		for i in 400:
+			await physics_frame
+			if player.global_position.x > to:
+				break
+		Input.action_release("move_right")
+		ok = player.global_position.x > to and gs.hearts == 3
+	_check("%s: past the flying %s at x %d (%s), no heart lost" % [id, "ember bat" if ember else "bat", int(home.x), "jumped the pit" if pit else "walked under"], ok, [player.global_position, gs.hearts])
 	level.queue_free()
 	await _frames(2)
 

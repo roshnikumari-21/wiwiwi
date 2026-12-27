@@ -46,14 +46,82 @@ class NightLevel(SnowLevel):
         "moonbeam": ("PackedScene", "res://scenes/objects/moonbeam.tscn"),
         "fireflies": ("PackedScene", "res://scenes/objects/firefly_swarm.tscn"),
         "dark": ("PackedScene", "res://scenes/objects/dark_zone.tscn"),
+        "heart": ("PackedScene", "res://scenes/objects/heart_pickup.tscn"),
     }
 
     def __init__(self, number, name, energy):
         super(SnowLevel, self).__init__(number, name, energy)   # ForestLevel's set-up...
         self.world, self.theme = 6, "night"                      # ...in World 6's moonlit night
 
-    def flat(self, length, bats=(), fireflies=(), dark=None, **kw):
+    TOUGH = True        # owners, 27 Dec 2026: enemies really patrol, and empty stretches get one more
+    PATROL_MAX = 250    # px each way a slime may walk (was 60-80)
+
+    def _tough(self, length, kw, busy):
+        """Slimes walk as far as their stretch allows (fairness margins kept: 350 px after where she may
+        land, 250 px before an edge, room between hazards), and a long stretch with nothing on it gets a
+        slime of its own."""
+        others = [sx for sx, _ in kw.get("spikes", ())] + [hx for hx, _ in kw.get("hedgehogs", ())] \
+            + [c[0] for c in kw.get("cones", ())] + list(busy)
+        slimes = list(kw.get("slimes", ()))
+        empty = not slimes and not others and "flag" not in kw and "yarn" not in kw
+        if empty and length >= 1200 and not getattr(self, "_finishing", False):
+            slimes = [(length // 2, 60)]
+        wide = []
+        for i, (sx, patrol) in enumerate(slimes):
+            room = min(sx - 50 - 350, length - sx - 50 - 250)
+            for o in others + [s for j, (s, _) in enumerate(slimes) if j != i]:
+                room = min(room, (abs(o - sx) - 300 - 100) // 2)
+            wide.append((sx, max(patrol, min(self.PATROL_MAX, room))))
+        if slimes:
+            kw["slimes"] = wide
+
+    def finish(self, *a, **kw):
+        self._finishing = True
+        super().finish(*a, **kw)
+
+    def _flyer(self, x, y, reach, time=2.4):
+        """A patrolling flyer (a bat that flaps back and forth; World 7: an ember bat)."""
+        self._obj("bat", x, y, patrol_range=float(reach), patrol_time=float(time), ember=self.world == 7)
+
+    def _obj(self, kind, x, y, **props):
+        super()._obj(kind, x, y, **props)
+        if kind == "yarn" and self.TOUGH and not getattr(self, "_heart_done", False):
+            self._heart_done = True   # one heart per level, in a hard spot: just before the Golden Yarn
+            super()._obj("heart", x - 260, y + 40)
+
+    def gap(self, width):
+        """Every other pit gets a flyer patrolling over it at jump height: time the jump."""
+        x = self.x
+        super().gap(width)
+        if self.TOUGH:
+            self._gaps = getattr(self, "_gaps", 0) + 1
+            if self._gaps % 2 == 1 and not getattr(self, "_finishing", False) and not getattr(self, "_no_flyer", False):
+                self._pit_flyers = getattr(self, "_pit_flyers", []) + [(x, width, self.h)]
+
+    def write(self):
+        # a pit's flyer only where the far side is level ground (a step up would put her landing in its
+        # path): decided now, when the ground after each pit is known
+        for x, width, h in getattr(self, "_pit_flyers", []):
+            after = [b for b in self.blocks if abs(b[0] - (x + width)) < 2 and not b[4]]
+            if after and after[0][1] == h and after[0][2] >= 400:
+                self._flyer(x + width // 2, h - 250, 380, 3.0)   # wide and slow over a pit: its turns are past the jump, a fair window
+        self._pit_flyers = []
+        return super().write()
+
+    def flat(self, length, bats=(), fireflies=(), dark=None, heart=None, _busy=(), **kw):
+        """heart: (x, height) a heart pickup (only in hard spots)."""
         x, h = self.x, self.h
+        if self.TOUGH:
+            self._tough(length, kw, list(_busy) + [bx for bx, _ in bats])
+            # every other stretch with a slime gets a flyer above it (jumping the slime gets harder:
+            # squish it, or time the jump)
+            if kw.get("slimes") and length >= 1300 and not getattr(self, "_finishing", False):
+                self._slimy = getattr(self, "_slimy", 0) + 1
+                if self._slimy % 2 == 0:
+                    sx = kw["slimes"][0][0]
+                    self._flyer(x + sx, h - 220, min(300, max(150, length // 2 - 300)))
+        if heart is not None:
+            self._obj("heart", x + heart[0], h - heart[1])
         for bx, height in bats:
             self._obj("bat", x + bx, h - height, trigger_reach=float(BAT_REACH), swoop_depth=float(BAT_DEPTH))
             self.coins((x + bx, h - height + 120))   # a coin under it: grab it when it's flown past
