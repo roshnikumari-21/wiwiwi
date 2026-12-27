@@ -724,3 +724,44 @@ Owners, after playing Worlds 6–7 (compared with other platformers they play): 
   - **Tests:** play-through `_flyer_pass` (walk under / jump the pit at the right moment); `dev/m12_tough_test.gd` (stomp coin, heart pickup, challenge stays lost); `m9_challenges_test` updated. **All 20 World 6–7 levels pass fairness + the full play-through.**
 - ✅ **The cat throws yarn (27 Dec 2026, owners: "can the cat throw the yarn and hit the enemy?"):** **yarn balls** to pick up (`scenes/objects/yarn_ball_pickup.tscn`; she carries up to 3, `GameState.yarn_balls`, a 4th is a coin), thrown with the new **throw** action (X / K on a keyboard; on phones a **pink yarn button** above the jump button that appears only while she carries one; a "x2" counter after the Golden Yarn slot in the HUD). The ball (`scenes/objects/yarn_ball.tscn`) flies forward in a low arc, bounces along the ground, and **squishes the first enemy it touches** — slimes (all colours), hedgehogs (now a way past them), moles that are up, penguins, bats asleep or flying — with a stomp coin; **fire burns it** (an ember hopper leaping, a fire vent burning: they don't care). Every enemy answers `hit_by_yarn()` / `yarn_target()` (group `yarn_targets`). Art made from what the game has (`tools/art_pipeline/make_yarn_ball.py`: the Golden Yarn recoloured pink, the paw button with a yarn ball). The World 6–7 builder puts a yarn ball before every other stretch with enemies (1–5 per level); first-time hint "A yarn ball! Pick it up, then tap the yarn button…". Test `dev/m13_yarn_throw_test.gd` (9 checks).
 - **Next (owners' list):** step 5 — a twist per level (rising lava, a guardian at level 9, falling platforms, wind…).
+
+### 14.11 A twist in every level from World 6 on (plan, 27 Dec 2026 — ⚠ waiting for the owners' approval)
+Owners: *"every level feels the same — something exciting each level."* So each level from World 6 on gets **one signature twist** of its own (on top of the world's hazards and the tougher rules of §14.10). To stay small and sustainable, the twists are **7 reusable new mechanics**, each used in one or two levels per world and dressed for that world, plus a **guardian** at every level 9. Each one gets a warning / tell, a test, the fairness rules, and the play-through.
+**The 7 new mechanics (all code + existing art, unless noted):**
+1. **Falling platforms** — slabs that wobble when she lands and drop away 0.5 s later, then grow back (World 6: moonstone; World 7: obsidian). Different from crumbling tiles: they fall as one piece, in rows you must run across.
+2. **Wind gusts** — a whoosh, leaves / ash streaking sideways (the warning, 1 s), then a gust pushes her left or right for 2 s; jumps in a gust drift. Fair: the gust direction shows on screen first.
+3. **The chase (rising lava / flood)** — lava (W7) or dark water (W6) starts rising from below a tall climb; she must climb (ledges, steam, mushrooms) faster than it rises. Starts slow, always beatable at a normal pace; a checkpoint just before.
+4. **Crushers** — heavy blocks that slam down when she's under them, wait, then rise slowly (a shadow + a rumble first). Hide under a safe ledge or dash through after the slam. (Ground-block art, a cracked face drawn on: no new picture.)
+5. **Switch gates** — a gate of bars blocks the way; bump a switch crate (or hit it with a yarn ball) to open it for a few seconds — run! (Crate art + a drawn gate.)
+6. **Conveyor ground** — stretches of ground that slide her left or right (ash slides in W7, moving moonlit walkways in W6): jumps and enemies on a moving floor.
+7. **Auto-scroll ride** — the screen moves on its own (a raft carried down a lava river / a moonbeam stream); she must keep up and dodge on the ride; the edge of the screen pushes, never kills.
+**Guardian at every level 9:** a big boss version of the world's slime (2.5× size, its own colour), in an arena at the end: it hops and lands with a shockwave, then rests dizzy — stomp it or hit it with yarn 3 times. Yarn balls are placed in the arena. No new art (the slime, scaled and recoloured); optional: the owners make a special guardian picture.
+**World 6 — twists per level:**
+| Level | Twist |
+|---|---|
+| 6-1 Evening Stars | **Shooting stars**: stars streak across the sky and drop bonus coins you chase (a fun intro, not hard) |
+| 6-2 Bat Bridge | **The bat flock chase** at the end: a swarm of bats sweeps in from behind (run!) — the flyer code, many at once |
+| 6-3 Moonlit Meadow | **Falling platforms** (moonstone) over a wide pond between the mushrooms |
+| 6-4 Firefly Wood | **Conveyor ground** in the dark: moving mossy walkways |
+| 6-5 Lantern Village | **Switch gates** across the village streets |
+| 6-6 Owl Hollow | **The flood chase**: dark water rising while you climb the great owl tree |
+| 6-7 Moonbeam Steps | **Auto-scroll**: a moonbeam stream carries the screen over the river |
+| 6-8 Cloudy Night | **Wind gusts** blowing the clouds (and you) |
+| 6-9 Midnight Run | **Guardian: the Moon Slime** (big, pale blue, glowing) |
+| 6-10 Dawn Home | Calm finale (no twist) |
+**World 7 — twists per level:**
+| Level | Twist |
+|---|---|
+| 7-1 Ember Trail | Gentle **falling platforms** (obsidian) |
+| 7-2 Hopping Embers | **Switch gates** with hoppers in front |
+| 7-3 Steam Vents | **Wind gusts** (hot updrafts sideways) between the steam lifts |
+| 7-4 Lava Lake | **Auto-scroll**: an obsidian raft carried down a lava river |
+| 7-5 Rockfall Ridge | **Crushers** along the ridge |
+| 7-6 Crystal Cave | **Conveyor ground** in the dark cave (and crystal switches lighting it) |
+| 7-7 Ash Slopes | **Crushers + falling platforms** together |
+| 7-8 Fire Falls | **The lava chase**: lava rising up a tall shaft of steam lifts and ledges |
+| 7-9 The Crater | **Guardian: the Magma Slime** (big, glowing orange, its shockwave throws embers) |
+| 7-10 Hot Spring Home | Calm finale (no twist) |
+**Worlds 8–10** reuse the same 7 mechanics in their own dress (+ the guardian), plus whatever their own new hazard is.
+**Art (optional, the owners decide):** nothing is required. Nice to have: (a) a **guardian** picture per world (a big chibi boss slime, 3–4 poses), (b) a **crusher** block with a cute grumpy face, (c) a **gate** (bars) + **switch** picture. Everything works with existing art first.
+**Order (one mechanic at a time, each built, tested, then put in its levels):** falling platforms → wind gusts → crushers → switch gates → conveyor ground → the chase → auto-scroll → guardians → shooting stars / bat flock.
