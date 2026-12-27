@@ -224,6 +224,7 @@ func _first_key(node: Node) -> String:
 		"dark_zone": return "FIRST_DARK"
 		"fire_vent": return "FIRST_VENT"
 		"ember_hopper": return "FIRST_EMBER"
+		"yarn_ball_pickup": return "FIRST_YARN_BALL"
 		"pinecone": return "FIRST_FALL_" + String(node.get("look")).to_upper()   # cone / icicle / coconut
 		"ground_block":
 			var ground: String = node.get("theme")

@@ -98,6 +98,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_handle_jump(delta)
 		_handle_run(delta)
+		_handle_throw(delta)
 	var rising := velocity.y < 0.0
 	move_and_slide()
 	if rising and is_on_ceiling():
@@ -128,6 +129,25 @@ func _apply_gravity(delta: float) -> void:
 		return
 	var g := _rise_gravity * (fall_gravity_scale if velocity.y > 0.0 else 1.0)
 	velocity.y = min(velocity.y + g * delta, max_fall_speed)
+
+## Throw a yarn ball (owners, 27 Dec 2026): the throw button / X, if she carries one; a short pause
+## between throws.
+const THROW_GAP := 0.35
+var _throw_left := 0.0
+
+func _handle_throw(delta: float) -> void:
+	_throw_left = maxf(_throw_left - delta, 0.0)
+	if not Input.is_action_just_pressed("throw") or _throw_left > 0.0 or GameState.yarn_balls <= 0:
+		return
+	_throw_left = THROW_GAP
+	GameState.yarn_balls -= 1
+	Events.yarn_balls_changed.emit(GameState.yarn_balls)
+	var ball: Node2D = preload("res://scenes/objects/yarn_ball.tscn").instantiate()
+	ball.dir = -1.0 if sprite.flip_h else 1.0
+	ball.position = global_position + Vector2(ball.dir * 50.0, -60.0)
+	get_parent().add_child(ball)
+	AudioManager.play_sfx("sfx_jump", 1.4)
+	_do_squash(Vector2(1.1, 0.92))
 
 func _handle_jump(delta: float) -> void:
 	_coyote_left = coyote_time if is_on_floor() else max(_coyote_left - delta, 0.0)

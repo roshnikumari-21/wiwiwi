@@ -47,6 +47,7 @@ class NightLevel(SnowLevel):
         "fireflies": ("PackedScene", "res://scenes/objects/firefly_swarm.tscn"),
         "dark": ("PackedScene", "res://scenes/objects/dark_zone.tscn"),
         "heart": ("PackedScene", "res://scenes/objects/heart_pickup.tscn"),
+        "yarnball": ("PackedScene", "res://scenes/objects/yarn_ball_pickup.tscn"),
     }
 
     def __init__(self, number, name, energy):
@@ -113,6 +114,11 @@ class NightLevel(SnowLevel):
         x, h = self.x, self.h
         if self.TOUGH:
             self._tough(length, kw, list(_busy) + [bx for bx, _ in bats])
+            # a yarn ball to throw before every other stretch with enemies on it (owners, 27 Dec 2026)
+            if (kw.get("slimes") or kw.get("hedgehogs")) and length >= 1000 and not getattr(self, "_finishing", False):
+                self._armed = getattr(self, "_armed", 0) + 1
+                if self._armed % 2 == 1:
+                    self._obj("yarnball", x + 140, h - 70)
             # every other stretch with a slime gets a flyer above it (jumping the slime gets harder:
             # squish it, or time the jump)
             if kw.get("slimes") and length >= 1300 and not getattr(self, "_finishing", False):

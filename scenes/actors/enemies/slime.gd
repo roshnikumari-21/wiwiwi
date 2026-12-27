@@ -26,6 +26,7 @@ func _ready() -> void:
 	sprite.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # squash / shake tweens
 	_home_x = global_position.x
 	_dir = -1.0 if start_left else 1.0
+	add_to_group("yarn_targets")
 
 func _physics_process(delta: float) -> void:
 	if _squashed:
@@ -58,6 +59,17 @@ func _check_cat() -> void:
 			return   # in the air but low: taking off or landing beside it, no harm
 		if absf(cat.global_position.x - global_position.x) < HURT_REACH and cat.can_be_hurt():
 			Events.player_hurt.emit()
+
+## Hit by a thrown yarn ball (owners, 27 Dec 2026): squished like a stomp. True = the ball is used up.
+func hit_by_yarn() -> bool:
+	if _squashed:
+		return false
+	_squash()
+	return true
+
+## Where a thrown ball hits it (its middle; the origin is at its feet).
+func yarn_target() -> Vector2:
+	return global_position + Vector2(0, -40)
 
 func _squash() -> void:
 	_squashed = true

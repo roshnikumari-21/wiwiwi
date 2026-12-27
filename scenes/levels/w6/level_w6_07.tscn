@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/firefly_swarm.tscn" id="19_fireflies"]
 [ext_resource type="PackedScene" path="res://scenes/objects/dark_zone.tscn" id="20_dark"]
 [ext_resource type="PackedScene" path="res://scenes/objects/heart_pickup.tscn" id="21_heart"]
+[ext_resource type="PackedScene" path="res://scenes/objects/yarn_ball_pickup.tscn" id="22_yarnball"]
 
 [node name="LevelW6_07" instance=ExtResource("1_base")]
 level_id = "w6_07"
@@ -150,6 +151,9 @@ theme = "night"
 position = Vector2(43295, -200)
 size = Vector2(128, 1500)
 theme = "night"
+
+[node name="Yarnball1" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(140, 830)
 
 [node name="Fireflies1" parent="Objects" instance=ExtResource("19_fireflies")]
 position = Vector2(1100, 600)
@@ -424,6 +428,9 @@ offset = -3.0
 [node name="Coin30" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(14610, 790)
 
+[node name="Yarnball2" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(15000, 830)
+
 [node name="Hedgehog1" parent="Objects" instance=ExtResource("13_hedgehog")]
 position = Vector2(15710, 900)
 patrol_distance = 120.0
@@ -507,6 +514,9 @@ offset = -1.5
 
 [node name="Coin41" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(20600, 790)
+
+[node name="Yarnball3" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(20990, 830)
 
 [node name="Crate2" parent="Objects" instance=ExtResource("15_crate")]
 position = Vector2(21250, 700)
@@ -772,6 +782,9 @@ look = "ice"
 
 [node name="Coin72" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(36385, 790)
+
+[node name="Yarnball4" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(36795, 830)
 
 [node name="Bat7" parent="Objects" instance=ExtResource("17_bat")]
 position = Vector2(37305, 680)

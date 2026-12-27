@@ -27,6 +27,7 @@ var _sprite: Sprite2D
 var _body := Vector2.ZERO   ## where its body is, relative to the origin
 
 func _ready() -> void:
+	add_to_group("yarn_targets")
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	z_index = 2   # in front of the lava
 	_sprite = Sprite2D.new()
@@ -84,6 +85,13 @@ func _draw() -> void:
 		var at := Vector2(x, -2.0 - phase * 30.0)
 		draw_circle(at, r, Color(1.0, 0.78, 0.3, 0.95))
 		draw_arc(at, r, 0.0, TAU, 14, Color(0.7, 0.2, 0.05), 2.5)
+
+## It's fire: a yarn ball that touches it burns up (true = the ball is gone), and it doesn't care.
+func hit_by_yarn() -> bool:
+	return mode == Mode.LEAP
+
+func yarn_target() -> Vector2:
+	return global_position + _body
 
 ## Touching it hurts (it's fire: no stomping). Her origin is at her feet, she's about 100 px tall.
 func burns(cat: Node2D) -> bool:

@@ -26,12 +26,38 @@ var _over := false
 var _leaving := false   ## the between-levels ad is playing: ignore more taps
 var _level_coins := 0   ## coins picked up in the level just finished (what "2x coins" doubles)
 
+## Throwable yarn balls she carries: a pink ball and "x2" after the Golden Yarn slot, shown when she has any.
+var _balls: HBoxContainer
+var _balls_label: Label
+
+func _make_yarn_balls() -> void:
+	_balls = HBoxContainer.new()
+	_balls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon := TextureRect.new()
+	icon.texture = preload("res://assets/art/objects/yarn_ball.png")
+	icon.custom_minimum_size = Vector2(62, 50)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_balls.add_child(icon)
+	_balls_label = _coin_label.duplicate()
+	_balls_label.custom_minimum_size = Vector2(70, 0)
+	_balls.add_child(_balls_label)
+	$Top.add_child(_balls)
+	_show_yarn_balls(GameState.yarn_balls)
+
+func _show_yarn_balls(count: int) -> void:
+	_balls.visible = count > 0
+	_balls_label.text = "x%d" % count
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # the pause button and popups work while paused
 	_yarn.modulate = YARN_MISSING_TINT
 	Events.hearts_changed.connect(_show_hearts)
 	Events.coin_collected.connect(_show_coins)  # GameState connected first, so it has already counted it
 	Events.yarn_collected.connect(_on_yarn)
+	_make_yarn_balls()
+	Events.yarn_balls_changed.connect(_show_yarn_balls)
 	Events.energy_changed.connect(_show_energy)
 	Events.milk_drunk.connect(_on_milk)
 	Events.level_completed.connect(_on_completed)

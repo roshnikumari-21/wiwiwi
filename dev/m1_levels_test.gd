@@ -606,6 +606,7 @@ func _water_crossing(level, id: String, water, objects: Array, player, gs) -> vo
 	if true:
 		var x0: float = water.global_position.x
 		var x1: float = x0 + water.width
+		objects = objects.filter(func(o): return is_instance_valid(o))   # (pickups she touched are gone)
 		var planks: Array = objects.filter(func(o): return o.scene_file_path.ends_with("moving_platform.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
 		var beams: Array = objects.filter(func(o): return o.scene_file_path.ends_with("moonbeam.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
 		if not beams.is_empty():

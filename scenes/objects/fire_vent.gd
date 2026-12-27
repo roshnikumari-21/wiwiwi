@@ -27,6 +27,7 @@ var _time := 0.0
 var _sprite: Sprite2D
 
 func _ready() -> void:
+	add_to_group("yarn_targets")
 	_sprite = Sprite2D.new()
 	_sprite.name = "Sprite"
 	_sprite.centered = false
@@ -69,6 +70,13 @@ func _apply(now: State, quiet := false) -> void:
 		AudioManager.play_sfx_at("sfx_land", global_position, 0.55)     # a low rumble
 	elif now == State.FIRE:
 		AudioManager.play_sfx_at("sfx_splash", global_position, 0.6)    # a fiery whoosh
+
+## A yarn ball flying into the fire burns up.
+func hit_by_yarn() -> bool:
+	return state == State.FIRE
+
+func yarn_target() -> Vector2:
+	return global_position + Vector2(0, -FIRE_TOP * 0.5)
 
 ## Is the cat in the fire column? (her origin is at her feet, she's about 100 px tall)
 func burns(cat: Node2D) -> bool:

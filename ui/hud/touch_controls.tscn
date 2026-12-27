@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/touch/btn_right_pressed.png" id="5_right_p"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/touch/btn_jump.png" id="6_jump"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/touch/btn_jump_pressed.png" id="7_jump_p"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/touch/btn_throw.png" id="8_throw"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/touch/btn_throw_pressed.png" id="9_throw_p"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_btn"]
 radius = 195.0
@@ -65,3 +67,10 @@ texture_normal = ExtResource("6_jump")
 texture_pressed = ExtResource("7_jump_p")
 shape = SubResource("CircleShape2D_btn")
 action = "jump"
+
+[node name="Throw" type="TouchScreenButton" parent="RightPad"]
+position = Vector2(-215, -175)
+texture_normal = ExtResource("8_throw")
+texture_pressed = ExtResource("9_throw_p")
+shape = SubResource("CircleShape2D_btn")
+action = "throw"

@@ -8,6 +8,7 @@ signal hearts_changed(hearts: int)
 signal player_hurt                     ## a hazard or enemy touched the cat
 signal player_fell_in_water
 signal enemy_stomped
+signal yarn_balls_changed(count: int)    ## throwable yarn balls she carries (0..GameState.MAX_YARN_BALLS)
 signal energy_changed(energy: float)   ## 0..1
 signal milk_drunk
 signal checkpoint_reached(respawn_position: Vector2)

@@ -94,6 +94,10 @@ func _do_hop() -> void:
 	t.tween_property(sprite, "scale", Vector2(0.9, 1.12), 0.08)
 	t.tween_property(sprite, "scale", Vector2.ONE, 0.12)
 
+## Only when it's up out of the ground (a tunnelling mole is out of reach).
+func hit_by_yarn() -> bool:
+	return mode == Mode.UP and super()
+
 func _squash() -> void:
 	if _shake:
 		_shake.kill()

@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/firefly_swarm.tscn" id="19_fireflies"]
 [ext_resource type="PackedScene" path="res://scenes/objects/dark_zone.tscn" id="20_dark"]
 [ext_resource type="PackedScene" path="res://scenes/objects/heart_pickup.tscn" id="21_heart"]
+[ext_resource type="PackedScene" path="res://scenes/objects/yarn_ball_pickup.tscn" id="22_yarnball"]
 
 [node name="LevelW6_04" instance=ExtResource("1_base")]
 level_id = "w6_04"
@@ -182,6 +183,9 @@ position = Vector2(39680, -200)
 size = Vector2(128, 1500)
 theme = "night"
 
+[node name="Yarnball1" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(140, 830)
+
 [node name="Fireflies1" parent="Objects" instance=ExtResource("19_fireflies")]
 position = Vector2(1100, 600)
 
@@ -265,6 +269,9 @@ width = 5300.0
 [node name="Checkpoint1" parent="Objects" instance=ExtResource("5_flag")]
 position = Vector2(4310, 900)
 
+[node name="Yarnball2" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(5700, 830)
+
 [node name="Fireflies3" parent="Objects" instance=ExtResource("19_fireflies")]
 position = Vector2(5760, 650)
 
@@ -314,6 +321,9 @@ patrol_distance = 120.0
 
 [node name="Coin13" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(9100, 570)
+
+[node name="Yarnball3" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(9840, 830)
 
 [node name="Bat2" parent="Objects" instance=ExtResource("17_bat")]
 position = Vector2(10350, 680)
@@ -491,6 +501,9 @@ offset = -0.0
 [node name="Coin38" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(22145, 790)
 
+[node name="Yarnball4" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(22535, 830)
+
 [node name="Fireflies9" parent="Objects" instance=ExtResource("19_fireflies")]
 position = Vector2(22695, 620)
 
@@ -585,6 +598,9 @@ theme = "night"
 
 [node name="Coin45" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(29535, 600)
+
+[node name="Yarnball5" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(29960, 830)
 
 [node name="Fireflies15" parent="Objects" instance=ExtResource("19_fireflies")]
 position = Vector2(30420, 580)

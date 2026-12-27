@@ -3,6 +3,7 @@ extends Node
 
 const CATALOG_PATH := "res://data/levels/level_catalog.tres"
 const MAX_HEARTS := 3
+const MAX_YARN_BALLS := 3   ## throwable yarn balls she can carry (owners, 27 Dec 2026)
 const COINS_FOR_SECOND_STAR := 0.8   ## share of the level's coins needed for ★★
 
 var catalog: LevelCatalog = preload(CATALOG_PATH)
@@ -18,7 +19,8 @@ var _first_clear := false
 var hearts: int = MAX_HEARTS
 var coins: int = 0
 var coin_total: int = 0
-var was_hurt := false   ## lost a heart this attempt (healing with a heart pickup doesn't undo it)
+var was_hurt := false
+var yarn_balls := 0   ## throwable yarn balls she carries this attempt   ## lost a heart this attempt (healing with a heart pickup doesn't undo it)
 var has_yarn: bool = false
 var revive_used := false
 ## Star challenges (owners, 23 Dec 2026): extra goals in every level. "coins" = every coin (boxes too),
@@ -70,6 +72,8 @@ func begin_attempt(level_id: String, coins_in_level: int) -> void:
 	has_yarn = false
 	revive_used = false
 	was_hurt = false
+	yarn_balls = 0
+	Events.yarn_balls_changed.emit(0)
 	play_time = 0.0
 	new_challenges = []
 	Events.hearts_changed.emit(hearts)

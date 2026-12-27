@@ -46,6 +46,7 @@ var _sprite: Sprite2D
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON   # smooth on 90/120 Hz screens
 	_home = position
+	add_to_group("yarn_targets")
 	_sprite = Sprite2D.new()
 	_sprite.name = "Sprite"
 	_sprite.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -128,6 +129,16 @@ func _check_cat(cat: Player) -> void:
 		_bonk()
 	elif cat.can_be_hurt():
 		Events.player_hurt.emit()
+
+## Hit by a thrown yarn ball: bonked, like a stomp (asleep up on its perch it's out of reach).
+func hit_by_yarn() -> bool:
+	if mode == Mode.BONKED:
+		return false
+	_bonk()
+	return true
+
+func yarn_target() -> Vector2:
+	return global_position
 
 func _bonk() -> void:
 	mode = Mode.BONKED

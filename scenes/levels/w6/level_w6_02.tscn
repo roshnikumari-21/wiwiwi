@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/firefly_swarm.tscn" id="19_fireflies"]
 [ext_resource type="PackedScene" path="res://scenes/objects/dark_zone.tscn" id="20_dark"]
 [ext_resource type="PackedScene" path="res://scenes/objects/heart_pickup.tscn" id="21_heart"]
+[ext_resource type="PackedScene" path="res://scenes/objects/yarn_ball_pickup.tscn" id="22_yarnball"]
 
 [node name="LevelW6_02" instance=ExtResource("1_base")]
 level_id = "w6_02"
@@ -173,6 +174,9 @@ theme = "night"
 position = Vector2(35810, -200)
 size = Vector2(128, 1500)
 theme = "night"
+
+[node name="Yarnball1" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(140, 830)
 
 [node name="Fireflies1" parent="Objects" instance=ExtResource("19_fireflies")]
 position = Vector2(1100, 600)
@@ -339,6 +343,9 @@ position = Vector2(10780, 700)
 
 [node name="Coin29" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(10870, 740)
+
+[node name="Yarnball2" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(11040, 830)
 
 [node name="Hedgehog1" parent="Objects" instance=ExtResource("13_hedgehog")]
 position = Vector2(11900, 900)
@@ -557,6 +564,9 @@ theme = "night"
 
 [node name="Coin56" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(27065, 600)
+
+[node name="Yarnball3" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(27490, 830)
 
 [node name="Fireflies2" parent="Objects" instance=ExtResource("19_fireflies")]
 position = Vector2(27950, 580)

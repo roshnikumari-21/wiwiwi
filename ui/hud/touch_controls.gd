@@ -12,6 +12,13 @@ func _ready() -> void:
 	modulate.a = opacity
 	SaveManager.settings_changed.connect(_on_setting)
 	_apply_size()
+	_on_yarn_balls(GameState.yarn_balls)   # the yarn-ball button shows only while she carries yarn balls
+	Events.yarn_balls_changed.connect(_on_yarn_balls)   # (a method: disconnected when this is freed)
+
+func _on_yarn_balls(count: int) -> void:
+	var throw := get_node_or_null("RightPad/Throw")
+	if throw:
+		throw.visible = count > 0
 
 func _on_setting(key: String, _value) -> void:
 	if key == "controls_size":
