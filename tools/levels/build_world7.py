@@ -391,7 +391,49 @@ def level_8():
     return L
 
 
-LEVELS = [level_1, level_2, level_3, level_4, level_5, level_6, level_7, level_8]
+def level_9():
+    L = VolcanoLevel(9, "The Crater", 0.7)   # the hardest and longest: up the cone and through the smoky crater
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.lava_pit(240)
+    L.flat(1300, cones=[(450, 2.2, 0), (950, 2.2, 1.1)])
+    L.crumble_steps(3, 1000, vents=[(600, 0)])            # crumbling stairs up the cone
+    L.ruins_down(4, 170, 400)
+    L.flat(1400, flag=150, hedgehogs=[(850, 120)])
+    L.planks(5)
+    L.flat(700, coins=(350,))                             # firm ground after the rafts, before the steam
+    L.steam_up(520, 1000, cones=[(500, 2.4, 0)])
+    L.down(260, 500)
+    L.down(260, 1000, slimes=[(500, 70)])
+    L.vent_row(5, wave=0.5)
+    L.crumble_bridge(4)
+    L.flat(1500, flag=150, milk=900)
+    L.flat(1400, dark=9800, crystals=(500, 1100))         # into the smoky crater: a long dark stretch
+    L.vent_row(4, crystals=(150, 1400))
+    L.lava_pit(240, offset=0.8)
+    L.flat(1300, cones=[(400, 2.2, 0.3), (900, 2.2, 1.4)], crystals=(150, 650, 1150))
+    L.bobbers(4)
+    L.flat(1300, crystals=(300, 1000), hedgehogs=[(700, 100)])
+    L.crumble_bridge(3)
+    L.flat(1400, crystals=(200, 900), coins=(550, 1200))
+    L.flat(1500, flag=150, milk=900)                      # out of the smoke
+    L.steam_up(450, 900)                                  # the crater's rim: steam stairs, the yarn at the very top
+    L.steam_up(450, 900)
+    L.steam_up(450, 1300, vents=[(600, 0)], yarn=(1100, 160))
+    L.down(270, 450)
+    L.down(270, 450)
+    L.down(270, 450)
+    L.down(270, 450)
+    L.down(270, 900)
+    L.planks(4)
+    L.flat(1400, flag=150, vents=[(900, 0)])
+    L.vent_row(4)
+    L.flat(1000, coins=(300, 600))
+    L.lava_pit(220, offset=1.5)
+    L.finish(1100)
+    return L
+
+
+LEVELS = [level_1, level_2, level_3, level_4, level_5, level_6, level_7, level_8, level_9]
 
 if __name__ == "__main__":
     if "demo" in sys.argv[1:]:
