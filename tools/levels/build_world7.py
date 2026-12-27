@@ -433,7 +433,31 @@ def level_9():
     return L
 
 
-LEVELS = [level_1, level_2, level_3, level_4, level_5, level_6, level_7, level_8, level_9]
+def level_10():
+    L = VolcanoLevel(10, "Hot Spring Home", 0.8)   # calm finale: each idea once, gently, then home to the hot spring
+    L.flat(1300, crates=[(600, 200, 3, False)], coins=(330,))
+    L.flat(1300, vents=[(700, 0)])                        # one fire vent
+    L.lava_pit(240)                                       # one ember hopper
+    L.flat(1300, slimes=[(700, 80)], flag=150)
+    L.planks(2)                                           # obsidian rafts
+    L.flat(1200, milk=300, crates=[(700, 200, 1, False), (804, 200, 2, False), (908, 200, 1, False)])
+    L.steam_up(420, 900, coins=(300, 600))                # one steam lift
+    L.down(210, 500)
+    L.down(210, 900, cones=[(600, 0, 0)])                 # one rock, dropping once
+    L.flat(1200, flag=150, dark=2600, crystals=(400, 1000))   # a short crystal tunnel
+    L.flat(1400, crystals=(300, 1000), coins=(650,))
+    L.crumble_steps(2, 1000, yarn=(500, 220))             # the last secret: the yarn on a crumbling stair
+    L.ruins_down(3, 170, 500)
+    L.flat(1000, milk=400)
+    L.vent_row(3)
+    L.bobbers(2)
+    L.flat(800)
+    L.gap(220)
+    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # a calm walk home to the hot spring
+    return L
+
+
+LEVELS = [level_1, level_2, level_3, level_4, level_5, level_6, level_7, level_8, level_9, level_10]
 
 if __name__ == "__main__":
     if "demo" in sys.argv[1:]:
