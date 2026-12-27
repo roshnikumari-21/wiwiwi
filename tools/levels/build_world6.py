@@ -48,6 +48,7 @@ class NightLevel(SnowLevel):
         "dark": ("PackedScene", "res://scenes/objects/dark_zone.tscn"),
         "heart": ("PackedScene", "res://scenes/objects/heart_pickup.tscn"),
         "yarnball": ("PackedScene", "res://scenes/objects/yarn_ball_pickup.tscn"),
+        "falling": ("PackedScene", "res://scenes/objects/falling_platform.tscn"),
     }
 
     def __init__(self, number, name, energy):
@@ -190,6 +191,18 @@ class NightLevel(SnowLevel):
         low["bats"] = [(bx, BAT_HANG) for bx in bats]
         self.flat(length, **low)
 
+    def falling_row(self, n, gap=130):
+        """A twist: a pond crossed on n FALLING PLATFORMS (the world's ledge art) level with the shore,
+        a short hop apart: each wobbles when she lands and drops 0.5 s later — keep hopping."""
+        assert self.h == 900
+        width = gap + n * BEAM_W + (n - 1) * gap + gap
+        self._obj("water", self.x, self.h + 100, width=float(width))
+        for i in range(n):
+            cx = self.x + gap + BEAM_W // 2 + i * (BEAM_W + gap)
+            self._obj("falling", cx, self.h, width=float(BEAM_W), theme=self.theme)
+            self.coins((cx, self.h - 110))
+        self.x += width
+
     def crumble_bridge(self, n):
         SnowLevel.thin_ice(self, n)
 
@@ -278,6 +291,8 @@ def level_3():
     L.flat(1300, mushroom=350, hedgehogs=[(900, 120)])
     L.bat_bridge(4200, bats=[700, 2100, 3500], coins=8, low={"coins": (1400, 2800, 3950)})
     L.flat(1300, flag=150, milk=900)
+    L.falling_row(4)                                     # TWIST: falling moonstone platforms, keep hopping
+    L.flat(600, coins=(300,))
     L.bobbers(3)
     L.flat(1200, coins=(300, 600, 900), mushroom=900)
     L.mushroom_up(380, 1000, coins=(300, 600))           # one last high hill before home
@@ -285,7 +300,7 @@ def level_3():
     L.down(190, 1000, slimes=[(500, 70)])
     L.crumble_bridge(3)
     L.flat(1300, spikes=[(650, False)])
-    L.moonbeams(3, wave=0.4)
+    L.falling_row(5)                                     # a longer row of falling platforms
     L.flat(1000, coins=(300, 600))
     L.gap(220)
     L.finish(1100)

@@ -612,6 +612,10 @@ func _water_crossing(level, id: String, water, objects: Array, player, gs) -> vo
 		if not beams.is_empty():
 			await _moonbeam_crossing(id, beams, player, gs)
 			return
+		var falls: Array = objects.filter(func(o): return o.scene_file_path.ends_with("falling_platform.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
+		if not falls.is_empty():
+			await _falling_crossing(id, falls, player, gs)
+			return
 		if planks.is_empty():
 			return
 		planks.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
@@ -735,6 +739,24 @@ func _moonbeam_crossing(id: String, beams: Array, player, gs) -> void:
 	ok = ok and player.is_on_floor() and player.global_position.x > last.global_position.x + last.width * 0.5 + 60.0 \
 		and absf(player.global_position.y - last.global_position.y) < 6.0 and gs.hearts == 3
 	_check("%s: %d moonbeams across the pond at x %d (waited %d times), no heart lost" % [id, beams.size(), int(first.global_position.x), waits], ok, [player.global_position, gs.hearts])
+
+## Worlds 6+: a row of falling platforms: like a player, hop onto each one in turn without waiting
+## (each drops 0.5 s after she lands), then onto the far shore. No heart lost.
+func _falling_crossing(id: String, falls: Array, player, gs) -> void:
+	gs.hearts = 3
+	falls.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
+	var first = falls[0]
+	await _place(player, Vector2(first.global_position.x - first.width * 0.5 - 180.0, first.global_position.y - 40.0))
+	await _frames(20)
+	var ok := true
+	for f in falls:
+		await _hop_onto(player, f.global_position.x)
+		ok = ok and player.is_on_floor() and absf(player.global_position.y - f.global_position.y) < 6.0
+	await _hop(player)
+	var last = falls[-1]
+	ok = ok and player.is_on_floor() and player.global_position.x > last.global_position.x + last.width * 0.5 + 60.0 \
+		and absf(player.global_position.y - last.global_position.y) < 6.0 and gs.hearts == 3
+	_check("%s: %d falling platforms across the pond at x %d, no heart lost" % [id, falls.size(), int(first.global_position.x)], ok, [player.global_position, gs.hearts])
 
 ## A full jump to the right, steering like a player: let go of the arrow once she's above x.
 func _hop_onto(player, x: float) -> void:

@@ -1,0 +1,49 @@
+extends SceneTree
+## The per-level twists (owners, 27 Dec 2026), one section per mechanic as they're built.
+## Falling platforms: still until she lands, then wobble (the warning, still solid), drop away with her,
+## and grow back after a while.
+## Run: godot --headless --path . --script res://dev/m14_twists_test.gd
+
+var _fails := 0
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var save = root.get_node("SaveManager")
+	save.settings_path = "user://twists_test.cfg"
+	save.load_settings()
+	save.set_setting("hints_done", true)
+	change_scene_to_file("res://scenes/levels/w1/level_w1_01.tscn")
+	for i in 10:
+		await process_frame
+	var level = current_scene
+	var cat = level.player
+	var F = load("res://scenes/objects/falling_platform.gd")
+	var fp = load("res://scenes/objects/falling_platform.tscn").instantiate()
+	fp.position = Vector2(700, 600)
+	level.get_node("Objects").add_child(fp)
+	await _frames(30)
+	_check("waits while nobody's on it", fp.state == F.State.IDLE, fp.state)
+	cat.global_position = Vector2(700, 590)
+	cat.velocity = Vector2.ZERO
+	await _frames(20)
+	_check("she lands: it wobbles", fp.state == F.State.WOBBLE and cat.is_on_floor(), [fp.state, cat.is_on_floor()])
+	await create_timer(0.6).timeout
+	_check("then it drops", fp.state == F.State.FALL or fp.state == F.State.GONE, fp.state)
+	await create_timer(0.5).timeout
+	_check("…and she falls with it", cat.global_position.y > 620.0, cat.global_position.y)
+	await create_timer(3.0).timeout
+	_check("it grows back", fp.state == F.State.IDLE and fp._block.visible, fp.state)
+	DirAccess.remove_absolute("user://twists_test.cfg")
+	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
+	quit(_fails)
+
+func _frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+func _check(name: String, ok: bool, got) -> void:
+	if not ok:
+		_fails += 1
+	print("%s  %s  (%s)" % ["PASS" if ok else "FAIL", name, str(got) if not ok else ""])

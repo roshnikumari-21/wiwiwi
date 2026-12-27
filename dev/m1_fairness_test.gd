@@ -169,8 +169,8 @@ func _path(level: Node) -> Array[String]:
 			planks.append(o)
 		elif o.scene_file_path.ends_with("mushroom.tscn"):
 			mushrooms.append(o)
-		elif o.scene_file_path.ends_with("moonbeam.tscn"):
-			beams.append(o)
+		elif o.scene_file_path.ends_with("moonbeam.tscn") or o.scene_file_path.ends_with("falling_platform.tscn"):
+			beams.append(o)   # (falling platforms: a row level with the shore, like moonbeams)
 		elif o.scene_file_path.ends_with("steam_vent.tscn"):
 			steams.append(o)
 	beams.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)

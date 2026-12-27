@@ -111,6 +111,8 @@ def level_1():
     L.flat(1400, vents=[(800, 0)])                        # one fire vent alone: watch the smoke, then the fire
     L.flat(1300, slimes=[(700, 80)])
     L.planks(2)                                           # obsidian rafts over the lava
+    L.flat(600, coins=(300,))
+    L.falling_row(3)                                      # TWIST: falling obsidian platforms, gently
     L.flat(1400, flag=150, crates=[(800, 200, 3, False)])
     L.vent_row(2, gap=500, wave=1.0)                      # two vents, one after the other
     L.gap(240)
@@ -346,6 +348,8 @@ def level_7():
     L.vent_row(3)
     L.crumble_steps(3, 1100, yarn=(600, 220))             # the yarn on top of the crumbling stair
     L.ruins_down(4, 170, 400)
+    L.falling_row(4)                                      # TWIST: falling platforms (crushers come later)
+    L.flat(500, coins=(250,))
     L.bobbers(3)
     L.flat(500, coins=(250,))
     L.lava_pit(240, offset=1.0)
