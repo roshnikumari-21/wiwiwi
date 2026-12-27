@@ -2,6 +2,7 @@ extends SceneTree
 ## The per-level twists (owners, 27 Dec 2026), one section per mechanic as they're built.
 ## Falling platforms: still until she lands, then wobble (the warning, still solid), drop away with her,
 ## and grow back after a while. Wind gusts: calm, a warning (streaks, no push), a gust that pushes her, calm.
+## Conveyor ground: it carries her; walking against it is slow going.
 ## Switch gates: closed stops her; land on the switch (or hit it with yarn) → open; time's up → shut.
 ## Crushers: hang calm, angry when she's under, slam, hurt only if she's under it while it falls.
 ## Run: godot --headless --path . --script res://dev/m14_twists_test.gd
@@ -140,6 +141,35 @@ func _run() -> void:
 	Input.action_release("throw")
 	await create_timer(0.6).timeout
 	_check("a yarn ball hits the switch: the gate opens", gate.is_open, gate.is_open)
+	# --- conveyor ground ------------------------------------------------------------------------
+	change_scene_to_file("res://scenes/levels/w1/level_w1_01.tscn")
+	for i in 10:
+		await process_frame
+	level = current_scene
+	cat = level.player
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("spikes.tscn"):
+			o.free()
+	var belt = load("res://scenes/objects/conveyor.tscn").instantiate()
+	belt.position = Vector2(200, 900)
+	belt.width = 1000.0
+	belt.speed = 230.0
+	level.get_node("Objects").add_child(belt)
+	cat.global_position = Vector2(400, 895)
+	cat.velocity = Vector2.ZERO
+	await _frames(80)
+	var bx: float = cat.global_position.x
+	await create_timer(1.0).timeout
+	_check("standing on the belt carries her along", cat.global_position.x - bx > 150.0, cat.global_position.x - bx)
+	belt.speed = -230.0
+	cat.global_position = Vector2(1000, 895)
+	await _frames(5)
+	bx = cat.global_position.x
+	Input.action_press("move_right")
+	await create_timer(1.0).timeout
+	Input.action_release("move_right")
+	var against: float = cat.global_position.x - bx
+	_check("walking against it: slow going, but going", against > 60.0 and against < cat.run_speed * 0.75, against)
 	DirAccess.remove_absolute("user://twists_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)

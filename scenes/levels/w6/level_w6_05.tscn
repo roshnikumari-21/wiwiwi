@@ -26,7 +26,8 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/wind_zone.tscn" id="24_wind"]
 [ext_resource type="PackedScene" path="res://scenes/objects/crusher.tscn" id="25_crusher"]
 [ext_resource type="PackedScene" path="res://scenes/objects/gate.tscn" id="26_gate"]
-[ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="27_switch"]
+[ext_resource type="PackedScene" path="res://scenes/objects/conveyor.tscn" id="27_conveyor"]
+[ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="28_switch"]
 
 [node name="LevelW6_05" instance=ExtResource("1_base")]
 level_id = "w6_05"
@@ -454,7 +455,7 @@ position = Vector2(12120, 840)
 [node name="Coin24" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(13320, 840)
 
-[node name="Switch1" parent="Objects" instance=ExtResource("27_switch")]
+[node name="Switch1" parent="Objects" instance=ExtResource("28_switch")]
 position = Vector2(13870, 900)
 link = 1
 
@@ -605,7 +606,7 @@ position = Vector2(23160, 900)
 [node name="Checkpoint3" parent="Objects" instance=ExtResource("5_flag")]
 position = Vector2(22410, 900)
 
-[node name="Switch2" parent="Objects" instance=ExtResource("27_switch")]
+[node name="Switch2" parent="Objects" instance=ExtResource("28_switch")]
 position = Vector2(23810, 900)
 link = 2
 

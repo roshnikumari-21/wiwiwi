@@ -300,6 +300,7 @@ def level_6():
     L.lava_pit(240)
     L.flat(1400, flag=150, dark=6200, crystals=(600, 1200,))   # into the cave: it gets dark, crystals glow
     L.flat(1300, vents=[(700, 0)], crystals=(250, 1100,), coins=(350, 1050))
+    L.conveyor(2000, -230, crystals=(300, 1700), slimes=[(1000, 80)])   # TWIST: moving ground in the crystal cave
     L.planks(3)
     L.flat(1300, slimes=[(700, 70)], crystals=(200, 1100,))
     L.lava_pit(240, offset=1.0)
@@ -312,6 +313,7 @@ def level_6():
     L.flat(1400, flag=150, dark=8200, crystals=(700,))  # the deep cave: the longest dark, the yarn inside
     L.flat(1500, cones=[(500, 2.4, 0), (1000, 2.4, 1.2)], crystals=(250, 750, 1250,))
     L.vent_row(3, crystals=(150, 1500,))
+    L.conveyor(1800, 260, crystals=(200, 1600), cones=[(1100, 2.4, 0)])   # carried along under a falling rock
     L.bobbers(3)
     L.flat(1300, crystals=(300, 1100,), yarn=(500, 160), hedgehogs=[(850, 80)], coins=(250, 1150))
     L.lava_pit(240, offset=2.0)

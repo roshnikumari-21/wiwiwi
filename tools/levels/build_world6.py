@@ -52,6 +52,7 @@ class NightLevel(SnowLevel):
         "wind": ("PackedScene", "res://scenes/objects/wind_zone.tscn"),
         "crusher": ("PackedScene", "res://scenes/objects/crusher.tscn"),
         "gate": ("PackedScene", "res://scenes/objects/gate.tscn"),
+        "conveyor": ("PackedScene", "res://scenes/objects/conveyor.tscn"),
         "switch": ("PackedScene", "res://scenes/objects/gate_switch.tscn"),
     }
 
@@ -203,6 +204,14 @@ class NightLevel(SnowLevel):
         low["bats"] = [(bx, BAT_HANG) for bx in bats]
         self.flat(length, **low)
 
+    def conveyor(self, length, speed=230, **kw):
+        """A twist: a stretch of CONVEYOR GROUND (a moving wooden belt set into the ground) carrying her
+        `speed` px/s (+ = on, - = against her); the stretch's enemies (kw) ride along on the ground."""
+        # it ends 350 px before the stretch does: firm ground for a proper run-up before whatever comes next
+        # (the play-through found a pit right after a backward belt: jumping off it fell short)
+        self._obj("conveyor", self.x + 80, self.h, width=float(length - 430), speed=float(speed))
+        self.flat(length, **kw)
+
     def gate_run(self, length, slack=1.8, **kw):
         """A twist: a SWITCH near the start of a stretch and a GATE at its end: land on the switch (or hit
         it with yarn) and race to the gate before it shuts (open for the run at full speed + `slack` s);
@@ -337,6 +346,7 @@ def level_4():
     L.flat(1400, slimes=[(700, 80)])
     L.flat(1400, flag=150, dark=5300, fireflies=[(900, 300)])   # into the wood: it gets dark (a lantern to start)
     L.flat(1300, slimes=[(600, 80)], fireflies=[(200, 250), (1000, 300)])
+    L.conveyor(2000, -230, slimes=[(1000, 80)], fireflies=[(500, 280), (1500, 280)])   # TWIST: moving walkways in the dark (against her)
     L.gap(240)
     L.flat(1300, spikes=[(700, False)], fireflies=[(300, 280), (1100, 280)])
     L.flat(1300, hedgehogs=[(700, 120)], fireflies=[(400, 300)])
@@ -350,6 +360,7 @@ def level_4():
     L.flat(1400, flag=150, dark=7700, fireflies=[(900, 300)])   # the deep wood: the longest dark stretch, the yarn inside
     L.moonbeams(3)
     L.flat(1300, slimes=[(700, 70)], fireflies=[(300, 280), (1000, 280)])
+    L.conveyor(1800, 260, fireflies=[(900, 300)], spikes=[(1300, False)])   # a fast one carrying her on — spikes at its end
     L.crumble_bridge(2)
     L.flat(1300, yarn=(800, 160), fireflies=[(400, 300), (1100, 260)])
     L.flat(1300, hedgehogs=[(700, 120)], fireflies=[(200, 300), (1100, 300)])

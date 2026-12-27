@@ -201,6 +201,11 @@ func _crossings(data) -> void:
 	gprobe.free()
 	for g_name in gates:
 		await _gate_pass(id, data.scene_path, g_name)
+	var bprobe = load(data.scene_path).instantiate()
+	var belts: Array = bprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("conveyor.tscn")).map(func(o): return String(o.name))
+	bprobe.free()
+	for b_name in belts:
+		await _belt_run(id, data.scene_path, b_name)
 	for p_name in penguins:
 		await _penguin_pass(id, data.scene_path, p_name)
 	for m_name in moles:
@@ -435,6 +440,35 @@ func sw_x(level, gate) -> float:
 		if o.scene_file_path.ends_with("gate_switch.tscn") and o.link == gate.link:
 			return o.global_position.x
 	return gate.global_position.x
+
+## Conveyor ground (a twist): walk along the belt to its end (slow against it, fast with it) — she gets
+## there, the belt doesn't stop her for good (its enemies / hazards have their own checks).
+func _belt_run(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var belt = level.get_node("Objects/" + name)
+	var x0: float = belt.global_position.x
+	var x1: float = x0 + belt.width
+	for o in level.get_node("Objects").get_children():
+		if (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("bat.tscn") \
+				or o.scene_file_path.ends_with("spikes.tscn") or o.scene_file_path.ends_with("pinecone.tscn")) and o.global_position.x > x0 - 300.0 and o.global_position.x < x1 + 300.0:
+			o.queue_free()
+	await _frames(80)
+	gs.hearts = 3
+	await _place(player, Vector2(x0 + 40.0, belt.global_position.y - 5.0))
+	Input.action_press("move_right")
+	var frames := 0
+	for i in 900:
+		await physics_frame
+		frames += 1
+		if player.global_position.x > x1 - 30.0:
+			break
+	Input.action_release("move_right")
+	var ok: bool = player.global_position.x > x1 - 30.0 and gs.hearts == 3
+	_check("%s: along the %s conveyor at x %d (%.1f s), no heart lost" % [id, "backward" if belt.speed < 0.0 else "forward", int(x0), frames / 60.0], ok, [player.global_position, gs.hearts])
+	level.queue_free()
+	await _frames(2)
 
 ## World 7: an ember hopper in a lava pit: like a player, wait at the edge for it to splash back in,
 ## then jump the pit. No heart lost.
