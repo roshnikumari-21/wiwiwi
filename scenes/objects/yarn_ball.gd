@@ -36,15 +36,19 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		velocity.y = -_bounce
 		_bounce *= 0.6
-	if is_on_wall() or _life <= 0.0:
-		_poof()
-		return
-	for t in get_tree().get_nodes_in_group("yarn_targets"):
+	for i in get_slide_collision_count():   # bumped into something solid that reacts (a switch box)
+		var hit := get_slide_collision(i).get_collider()
+		if hit and hit.has_method("hit_by_yarn") and hit.hit_by_yarn():
+			_poof()
+			return
+	for t in get_tree().get_nodes_in_group("yarn_targets"):   # (before the wall check: a switch box is solid)
 		if not is_instance_valid(t) or t.is_queued_for_deletion():
 			continue
 		if global_position.distance_to(t.yarn_target()) < HIT and t.hit_by_yarn():
 			_poof()
 			return
+	if is_on_wall() or _life <= 0.0:
+		_poof()
 
 func _poof() -> void:
 	Fx.spawn(self, &"stars", global_position, 0.5)

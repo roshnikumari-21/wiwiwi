@@ -196,6 +196,11 @@ func _crossings(data) -> void:
 	cprobe.free()
 	for c_name in crushers:
 		await _crusher_pass(id, data.scene_path, c_name)
+	var gprobe = load(data.scene_path).instantiate()
+	var gates: Array = gprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("gate.tscn")).map(func(o): return String(o.name))
+	gprobe.free()
+	for g_name in gates:
+		await _gate_pass(id, data.scene_path, g_name)
 	for p_name in penguins:
 		await _penguin_pass(id, data.scene_path, p_name)
 	for m_name in moles:
@@ -394,6 +399,42 @@ func _crusher_pass(id: String, path: String, name: String) -> void:
 	_check("%s: past the crusher at x %d (waited for the slam: %s), no heart lost" % [id, int(x0), waited], ok, [player.global_position, gs.hearts])
 	level.queue_free()
 	await _frames(2)
+
+## A switch gate (a twist): like a player, land on its switch, then run straight to the gate and through
+## before it shuts (the stretch's enemies have their own checks and are taken away here).
+func _gate_pass(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var gate = level.get_node("Objects/" + name)
+	var sw: Node2D
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("gate_switch.tscn") and o.link == gate.link:
+			sw = o
+		elif (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("bat.tscn") \
+				or o.scene_file_path.ends_with("fire_vent.tscn")) and o.global_position.x > sw_x(level, gate) - 300.0 and o.global_position.x < gate.global_position.x + 300.0:
+			o.queue_free()
+	await _frames(80)
+	gs.hearts = 3
+	await _place(player, sw.global_position + Vector2(0, -sw.TOP - 30.0))
+	await _frames(20)
+	var opened: bool = gate.is_open
+	Input.action_press("move_right")
+	for i in 900:
+		await physics_frame
+		if player.global_position.x > gate.global_position.x + 150.0:
+			break
+	Input.action_release("move_right")
+	var ok: bool = opened and player.global_position.x > gate.global_position.x + 150.0 and gs.hearts == 3
+	_check("%s: switch pressed, through the gate at x %d before it shut, no heart lost" % [id, int(gate.global_position.x)], ok, [opened, player.global_position, gs.hearts])
+	level.queue_free()
+	await _frames(2)
+
+func sw_x(level, gate) -> float:
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("gate_switch.tscn") and o.link == gate.link:
+			return o.global_position.x
+	return gate.global_position.x
 
 ## World 7: an ember hopper in a lava pit: like a player, wait at the edge for it to splash back in,
 ## then jump the pit. No heart lost.

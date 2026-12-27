@@ -2,6 +2,7 @@ extends SceneTree
 ## The per-level twists (owners, 27 Dec 2026), one section per mechanic as they're built.
 ## Falling platforms: still until she lands, then wobble (the warning, still solid), drop away with her,
 ## and grow back after a while. Wind gusts: calm, a warning (streaks, no push), a gust that pushes her, calm.
+## Switch gates: closed stops her; land on the switch (or hit it with yarn) → open; time's up → shut.
 ## Crushers: hang calm, angry when she's under, slam, hurt only if she's under it while it falls.
 ## Run: godot --headless --path . --script res://dev/m14_twists_test.gd
 
@@ -99,6 +100,46 @@ func _run() -> void:
 	cat.global_position = Vector2(900, 895)
 	await create_timer(1.3).timeout
 	_check("back up: under it while it falls = hurt", hurts[0] >= 1, hurts[0])
+	# --- switch gates -------------------------------------------------------------------------
+	change_scene_to_file("res://scenes/levels/w1/level_w1_01.tscn")
+	for i in 10:
+		await process_frame
+	level = current_scene
+	cat = level.player
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("spikes.tscn"):
+			o.free()
+	var sw = load("res://scenes/objects/gate_switch.tscn").instantiate()
+	sw.position = Vector2(500, 900)
+	sw.link = 7
+	level.get_node("Objects").add_child(sw)
+	var gate = load("res://scenes/objects/gate.tscn").instantiate()
+	gate.position = Vector2(1200, 900)
+	gate.link = 7
+	gate.open_time = 3.0
+	level.get_node("Objects").add_child(gate)
+	cat.global_position = Vector2(1000, 895)
+	await _frames(80)
+	Input.action_press("move_right")
+	await create_timer(1.0).timeout
+	Input.action_release("move_right")
+	_check("closed: the gate stops her", cat.global_position.x < 1160.0 and not gate.is_open, cat.global_position.x)
+	cat.global_position = Vector2(500, 900 - 96 - 30)
+	cat.velocity = Vector2.ZERO
+	await _frames(25)
+	_check("she lands on the switch: it goes green, the gate opens", sw.is_on and gate.is_open, [sw.is_on, gate.is_open])
+	await create_timer(3.5).timeout
+	_check("time's up: the gate shuts, the switch pops back", not gate.is_open and not sw.is_on, [gate.is_open, sw.is_on, gate._left, cat.global_position])
+	# a yarn ball presses it too
+	cat.global_position = Vector2(250, 895)
+	cat.velocity = Vector2.ZERO
+	root.get_node("GameState").yarn_balls = 1
+	await _frames(10)
+	Input.action_press("throw")
+	await _frames(2)
+	Input.action_release("throw")
+	await create_timer(0.6).timeout
+	_check("a yarn ball hits the switch: the gate opens", gate.is_open, gate.is_open)
 	DirAccess.remove_absolute("user://twists_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)

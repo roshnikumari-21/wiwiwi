@@ -38,7 +38,7 @@ class VolcanoLevel(NightLevel):
             props.setdefault("look", "rock")
         super()._obj(kind, x, y, **props)
 
-    def flat(self, length, vents=(), crystals=(), **kw):
+    def flat(self, length, vents=(), crystals=(), _busy=(), **kw):
         """vents: (x, offset s) fire vents on this stretch (rest 2 s, smoke 1 s, fire 1.5 s);
         crystals: x of glowing crystal clusters (light in the Crystal Cave's dark)."""
         x, h = self.x, self.h
@@ -47,7 +47,7 @@ class VolcanoLevel(NightLevel):
         for vx, off in vents:
             self._obj("vent", x + vx, h, offset=float(-off))
             self.coins((x + vx, h - 330))   # a coin above the fire: for a brave jump over it
-        super().flat(length, _busy=[vx for vx, _ in vents], **kw)
+        super().flat(length, _busy=list(_busy) + [vx for vx, _ in vents], **kw)
 
     def vent_row(self, n, gap=380, wave=0.6, lead=500, tail=500, **kw):
         """n fire vents `gap` px apart on one stretch, each going off `wave` s after the one before
@@ -143,6 +143,7 @@ def level_2():
     L.flat(1400, slimes=[(700, 80)])
     L.lava_pit(240, offset=1.0)
     L.flat(1400, flag=150, vents=[(900, 0)])
+    L.gate_run(2200, slimes=[(1100, 80)])                     # TWIST: switch gates
     L.planks(2)
     L.flat(1300, crates=[(600, 200, 3, False)])
     L.lava_pit(240)                                       # three pits in a row, their hoppers out of step
@@ -155,6 +156,7 @@ def level_2():
     L.lava_pit(240, offset=0.6)
     L.flat(1400, flag=150, coins=(600, 900))
     L.hill(2, 150, 1000, vents=[(500, 0)])
+    L.gate_run(2600, vents=[(1300, 0)])                       # race the gate past a fire vent
     L.bobbers(3)
     L.flat(1300, slimes=[(600, 70)], mushroom=1050)
     L.sky_route(3000, low={"vents": [(1000, 0)], "slimes": [(2200, 70)]}, coins=7)

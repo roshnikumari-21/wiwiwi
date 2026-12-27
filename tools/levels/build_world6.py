@@ -51,6 +51,8 @@ class NightLevel(SnowLevel):
         "falling": ("PackedScene", "res://scenes/objects/falling_platform.tscn"),
         "wind": ("PackedScene", "res://scenes/objects/wind_zone.tscn"),
         "crusher": ("PackedScene", "res://scenes/objects/crusher.tscn"),
+        "gate": ("PackedScene", "res://scenes/objects/gate.tscn"),
+        "switch": ("PackedScene", "res://scenes/objects/gate_switch.tscn"),
     }
 
     def __init__(self, number, name, energy):
@@ -200,6 +202,17 @@ class NightLevel(SnowLevel):
         low = dict(low or {})
         low["bats"] = [(bx, BAT_HANG) for bx in bats]
         self.flat(length, **low)
+
+    def gate_run(self, length, slack=1.8, **kw):
+        """A twist: a SWITCH near the start of a stretch and a GATE at its end: land on the switch (or hit
+        it with yarn) and race to the gate before it shuts (open for the run at full speed + `slack` s);
+        the stretch's own enemies (kw) are in the way."""
+        x, h = self.x, self.h
+        self._links = getattr(self, "_links", 0) + 1
+        self._obj("switch", x + 250, h, link=self._links)
+        self._obj("gate", x + length - 250, h, link=self._links, open_time=round((length - 500) / 380.0 + slack, 1))
+        self.coins((x + 250, h - 180))
+        self.flat(length, _busy=[250, length - 250], **kw)
 
     def falling_row(self, n, gap=130):
         """A twist: a pond crossed on n FALLING PLATFORMS (the world's ledge art) level with the shore,
@@ -362,11 +375,13 @@ def level_5():
     L.flat(1400, flag=150, crates=[(700, 200, 2, False), (804, 200, 0, True)])
     L.hill(2, 150, 1000, crates=[(500, 200, 3, False)])       # a crate up on the rooftop
     L.bat_bridge(3000, bats=[800, 2200], low={"coins": (300, 1500, 2700)})
+    L.gate_run(2200, slimes=[(1100, 80)])                     # TWIST: switch gates across the village streets
     L.gap(240)
     L.flat(1500, milk=300, crates=[(900, 200, 2, False), (1004, 200, 2, False), (1108, 200, 2, False)])
     L.flat(1300, flag=150, hedgehogs=[(850, 120)])
     L.sky_route(3400, low={"hedgehogs": [(1200, 120)], "slimes": [(2500, 70)]}, coins=8, yarn=True)   # the long roof walk: the yarn up there
     L.flat(1300, flag=150, milk=900)
+    L.gate_run(2600, hedgehogs=[(900, 100)], slimes=[(1800, 80)])   # a longer race, two in the way
     L.planks(3)
     L.flat(1300, crates=[(400, 200, 3, False), (900, 200, 1, False)], fireflies=[(650, 320)])
     L.moonbeams(4, wave=0.5)
