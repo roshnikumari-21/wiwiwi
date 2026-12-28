@@ -209,7 +209,39 @@ def level_2():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2}
+def level_3():
+    L = SpaceLevel(3, "Ring Road", 0.7)   # golden boost rings fly her over pits far too wide to jump
+    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.gap(380)
+    L.flat(1400, slimes=[(800, 80)])
+    L.ring_gap(1500)                                      # TWIST: the first boost ring — jump in, fly over
+    L.flat(1600, coins=(700, 1000))
+    L.up(340, 1300, hedgehogs=[(800, 120)])
+    L.down(340, 1400, flag=150)
+    L.ring_gap(2000, path=((700, 420),))                  # two rings: up, then over
+    L.flat(1500, milk=300, spikes=[(1000, False)])
+    L.falling_row(3, gap=200)
+    L.flat(1600, slimes=[(1000, 70)])
+    L.gap(500)
+    L.flat(1400, flag=150, crates=[(800, 260, 3, False)])
+    L.ring_gap(2400, path=((500, 420), (1300, 300)))      # a chain of three
+    L.flat(1700, slimes=[(1000, 80)])
+    L.planks(3)
+    L.flat(1300, flag=150, milk=900)
+    L.sky_route(3000, low={"hedgehogs": [(1300, 120)]}, coins=7, yarn=True)   # the yarn up high
+    L.flat(1300, coins=(400, 800))
+    L.ring_gap(2800, path=((500, 460), (1200, 260), (1900, 440)))   # four rings: up, down, up, over
+    L.flat(1600, spikes=[(900, False)])
+    L.falling_row(4, gap=200)
+    L.flat(1400, flag=150, coins=(600, 900))
+    L.ring_gap(3000, path=((600, 380), (1400, 380), (2200, 380)))   # the ring road: four in a straight line
+    L.shooting_star(1500)
+    L.gap(300)
+    L.finish(1100)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:
