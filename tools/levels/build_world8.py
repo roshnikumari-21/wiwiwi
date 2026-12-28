@@ -273,7 +273,38 @@ def level_4():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4}
+def level_5():
+    L = SpaceLevel(5, "Saucer Swarm", 0.7)   # the saucer aliens' home: star blobs from above, airlock gates to race
+    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.gap(380)
+    L.flat(2000, saucers=[(1100, 350, 0)], coins=(500, 1100, 1700))                # TWIST: the first saucer alien — watch for its glow
+    L.flat(1400, coins=(500, 900))
+    L.gate_run(2400)                                      # the first airlock gate: land on the switch, run
+    L.flat(1400, flag=150)
+    L.flat(2400, saucers=[(800, 300, 0), (1700, 300, 1.6)], coins=(400, 800, 1250, 1700, 2100))   # two saucers, out of step
+    L.ring_gap(1600)
+    L.flat(1500, milk=300, slimes=[(900, 80)])
+    L.up(340, 1300, hedgehogs=[(800, 120)])
+    L.down(340, 1400, flag=150)
+    L.gate_run(2800, saucers=[(1400, 350, 0.8)])          # race the gate with a saucer overhead
+    L.falling_row(3, gap=200)
+    L.flat(1700, holes=[1000])
+    L.planks(3)
+    L.flat(1400, flag=150, crates=[(800, 260, 3, False)])
+    L.sky_route(3000, low={"saucers": [(1500, 400, 0)]}, coins=7, yarn=True)   # the yarn up high, a saucer below
+    L.flat(1300, flag=150, milk=900)
+    L.flat(3000, saucers=[(700, 300, 0), (1500, 300, 1.1), (2300, 300, 2.2)], coins=(400, 700, 1100, 1500, 1900, 2300, 2600))   # the swarm: three in a row
+    L.gap(500)
+    L.flat(1500, slimes=[(900, 80)], coins=(500, 1200))
+    L.gate_run(3000, slack=1.6, saucers=[(1000, 300, 0), (2000, 300, 1.6)])   # the last airlock, two saucers
+    L.ring_gap(2000, path=((700, 420),))
+    L.shooting_star(1500)
+    L.gap(300)
+    L.finish(1100)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

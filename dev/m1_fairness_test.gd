@@ -75,7 +75,8 @@ func _audit(level: Node) -> Array[String]:
 			after = SLIME_AFTER_LANDING
 			before = SLIME_BEFORE_EDGE
 		elif obj.scene_file_path.ends_with("saucer.tscn"):   # World 8: its star blobs can fall anywhere along its path
-			span = Vector2(obj.global_position.x - obj.patrol_range - 60.0, obj.global_position.x + obj.patrol_range + 60.0)
+			var home: float = obj._home.x if obj.is_inside_tree() else obj.position.x   # (it may have flown on a bit)
+			span = Vector2(home - obj.patrol_range - 60.0, home + obj.patrol_range + 60.0)
 			after = SLIME_AFTER_LANDING
 			before = SLIME_BEFORE_EDGE
 			if obj.above < 260.0:   # walking under it must be safe (only its blobs, which are warned, hurt)
@@ -159,6 +160,8 @@ func _audit(level: Node) -> Array[String]:
 				continue
 			if (String(a[2]).begins_with("Vent") or String(a[2]).begins_with("Crusher")) and (String(b[2]).begins_with("Vent") or String(b[2]).begins_with("Crusher")):
 				break   # a row of fire vents goes off one after another: it's timed, not jumped
+			if String(a[2]).begins_with("Saucer") or String(b[2]).begins_with("Saucer") or String(a[2]).begins_with("Hole") or String(b[2]).begins_with("Hole"):
+				continue   # World 8: saucers and black holes are overhead — walked under, never jumped over
 
 			var room: float = b[0].x - a[0].y
 			if room < BETWEEN_HAZARDS:

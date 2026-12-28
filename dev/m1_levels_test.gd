@@ -443,11 +443,13 @@ func _saucer_pass(id: String, path: String, name: String) -> void:
 	var x0: float = sc._home.x
 	var reach: float = sc.patrol_range
 	for o in level.get_node("Objects").get_children():
-		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn"))) and absf(o.global_position.x - x0) < reach + 700.0:
-			o.queue_free()
+		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) \
+				or o.scene_file_path.ends_with("gate.tscn")) and absf(o.global_position.x - x0) < reach + 700.0:
+			o.queue_free()   # (enemies and gates in its stretch have their own checks)
 	await _frames(80)
 	gs.hearts = 3
-	await _place(player, Vector2(x0 - reach - 450.0, sc.global_position.y + sc.above - 5.0))
+	# start just before its path (its path is always over ground, with room: the fairness test)
+	await _place(player, Vector2(x0 - reach - 150.0, sc._ground_y - 5.0))
 	var waited := 0
 	for i in 1500:
 		await physics_frame
@@ -463,10 +465,10 @@ func _saucer_pass(id: String, path: String, name: String) -> void:
 			waited += 1
 		else:
 			Input.action_press("move_right")
-		if px > x0 + reach + 450.0:
+		if px > x0 + reach + 150.0:
 			break
 	Input.action_release("move_right")
-	var ok: bool = player.global_position.x > x0 + reach + 450.0 and gs.hearts == 3
+	var ok: bool = player.global_position.x > x0 + reach + 150.0 and gs.hearts == 3
 	_check("%s: walked under the saucer at x %d (waited %d frames), no heart lost" % [id, int(x0), waited], ok, [player.global_position, gs.hearts])
 	level.queue_free()
 	await _frames(2)
