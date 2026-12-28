@@ -35,7 +35,8 @@ func _physics_process(delta: float) -> void:
 		var cat := get_tree().get_first_node_in_group("player") as Player
 		if cat and not cat.frozen and (cat.global_position + Vector2(0, -45)).distance_to(global_position) < CATCH:
 			_launch(cat)
-	queue_redraw()
+	if OnScreen.near(self):   # (only while it can be seen)
+		queue_redraw()
 
 func _launch(cat: Player) -> void:
 	_cool = COOLDOWN

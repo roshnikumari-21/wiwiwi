@@ -4,7 +4,7 @@ extends Slime
 ## stomped: landing on it hurts. Jump over it instead (its touch zone is small and low, so a normal
 ## jump clears it), or go around. When it hurts the cat it puffs up for a moment with a "!".
 
-const HURT_SIZE := Vector2(84.0, 64.0)   ## touch zone (the art is ~124 x 104, spines included)
+@export var hurt_size := Vector2(84.0, 64.0)   ## touch zone (the art is ~124 x 104, spines included)
 const ALERT := preload("res://assets/art/enemies/hedgehog/hog_alert.png")
 
 var _cross_left := 0.0
@@ -24,7 +24,7 @@ func _check_cat() -> void:
 		if not body is Player or body.frozen or not body.can_be_hurt():
 			continue
 		var at: Vector2 = body.global_position - global_position
-		if absf(at.x) < HURT_SIZE.x * 0.5 + 30.0 and at.y > -HURT_SIZE.y - 10.0:
+		if absf(at.x) < hurt_size.x * 0.5 + 30.0 and at.y > -hurt_size.y - 10.0:
 			Events.player_hurt.emit()
 			_puff_up()
 			return

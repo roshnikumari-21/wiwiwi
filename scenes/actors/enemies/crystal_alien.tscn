@@ -37,24 +37,25 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hogbody"]
-size = Vector2(90, 60)
+size = Vector2(120, 80)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hoghit"]
-size = Vector2(84, 64)
+size = Vector2(112, 86)
 
 [node name="CrystalAlien" instance=ExtResource("1_slime")]
 script = ExtResource("2_script")
 speed = 70.0
+hurt_size = Vector2(112, 86)
 
 [node name="Sprite" parent="." index="0"]
-scale = Vector2(1, 1)
+scale = Vector2(1.35, 1.35)
 sprite_frames = SubResource("SpriteFrames_crys")
 offset = Vector2(5, -60)
 
 [node name="Body" parent="." index="1"]
-position = Vector2(0, -30)
+position = Vector2(0, -40)
 shape = SubResource("RectangleShape2D_hogbody")
 
 [node name="Shape" parent="Hitbox" index="0"]
-position = Vector2(0, -32)
+position = Vector2(0, -43)
 shape = SubResource("RectangleShape2D_hoghit")

@@ -55,7 +55,8 @@ func _physics_process(delta: float) -> void:
 			cat.blow(signf(to.x) * pull * minf(absf(to.x) / 80.0, 1.0))
 			if not cat.is_on_floor():
 				cat.velocity.y += signf(to.y) * UP_PULL * k * delta
-	queue_redraw()
+	if OnScreen.near(self):   # (only while it can be seen)
+		queue_redraw()
 
 func pull_reach() -> float:
 	return reach

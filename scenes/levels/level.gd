@@ -35,6 +35,9 @@ const NIGHT_GLOW := Color(1.45, 1.4, 1.55)   ## on top of NIGHT_OBJECTS: brighte
 
 ## World 8 space: LOW GRAVITY (1 = normal; ~0.62 = a full jump ~480 px, floaty). Set by the builder.
 @export_range(0.3, 1.0) var gravity: float = 1.0
+## How long her energy lasts, × (World 8: 1.35 — its levels are long and floaty; owners, 28 Dec 2026:
+## "she got tired too early").
+@export_range(0.5, 2.0) var stamina: float = 1.0
 
 @onready var player: Player = $Player
 @onready var camera: Camera2D = $Player/Camera
@@ -116,6 +119,7 @@ func _ready() -> void:
 	_respawn_point = spawn.global_position
 	if gravity < 1.0:
 		player.set_low_gravity(gravity)
+	player.energy_seconds *= stamina
 	player.energy = start_energy
 	Events.energy_changed.emit(player.energy)
 	_respawn()

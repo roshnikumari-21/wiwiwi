@@ -9,6 +9,7 @@ start energy 0.7 from 8-3. ONE AT A TIME, like every world. Then tools/make_leve
 fairness + play-through tests.
 Run:  python tools/levels/build_world8.py   (python tools/levels/build_world8.py demo: a look-test level)
 """
+import random
 import sys
 
 from build_world6 import NightLevel
@@ -32,6 +33,8 @@ class SpaceLevel(NightLevel):
         super().__init__(number, name, energy)
         self.world, self.theme = 8, "space"
         self.level_props["gravity"] = gravity
+        self.level_props["stamina"] = 1.35   # owners, 28 Dec 2026: she got tired too early in space
+        self._rng = random.Random(8000 + number)   # each level's own (repeatable) variety of ground shapes
         self._no_flyer = True   # no bats over pits here (the saucer aliens will be World 8's flyers)
 
     # LOW GRAVITY: a full jump ~480 px high and ~640 px long (normal: 300 / ~390), so pits and steps
@@ -54,7 +57,82 @@ class SpaceLevel(NightLevel):
         self.h -= rise
         self.flat(length, **kw)
 
+    VARY = 0.7   # share of plain stretches that get a shape of their own
+
     def flat(self, length, holes=(), saucers=(), lamps=(), _busy=(), **kw):
+        plain = set(kw) <= {"coins"} and not (holes or saucers or lamps or _busy) and length >= 1300 \
+            and not getattr(self, "_finishing", False) and not getattr(self, "_drifting", False) \
+            and not getattr(self, "_varying", False) and not getattr(self, "_calm_next", False)
+        self._calm_next = False
+        if plain and self._rng.random() < self.VARY:
+            return self._varied(length, kw.get("coins", ()))
+        return self._flat(length, holes, saucers, lamps, _busy, **kw)
+
+    def _varied(self, length, coins):
+        """Owners, 28 Dec 2026: "every level feels like repeated terrain" — a plain stretch gets a shape:
+        a bump to hop up and over, a dip, little floating rocks to bounce across, or a two-step rise. Picked
+        by the level's own random (the same each build); the coins follow the ground."""
+        from build_world1 import BASE
+        self._varying = True
+        r = self._rng
+        x0 = self.x
+        kinds = ["bump", "ledges", "steps"] + (["dip"] if self.h <= BASE - 200 else [])
+        kind = r.choice(kinds)
+        pieces = []   # (length, rise before it)
+        if kind == "bump":
+            a, c = r.randrange(350, 520, 10), r.randrange(380, 520, 10)
+            rise = r.choice([140, 200, 260, 320])
+            pieces = [(a, 0), (length - a - c, rise), (c, -rise)]
+        elif kind == "dip":
+            a, c = r.randrange(350, 520, 10), r.randrange(380, 520, 10)
+            drop = r.choice([140, 200])
+            pieces = [(a, 0), (length - a - c, -drop), (c, drop)]
+        elif kind == "steps":
+            a, b = r.randrange(350, 450, 10), r.randrange(350, 450, 10)
+            r1, r2 = r.choice([140, 180]), r.choice([140, 180])
+            pieces = [(a, 0), (b, r1), (length - a - b - 400, r2), (400, -(r1 + r2))]
+        else:   # floating moon-rocks over the stretch, coins on them
+            pieces = [(length, 0)]
+        starts = []
+        for n, (ln, rise) in enumerate(pieces):
+            if rise > 0:
+                self.h -= rise
+            elif rise < 0:
+                self.h = min(self.h - rise, BASE)
+            starts.append((self.x, self.x + ln, self.h))
+            self._flat(ln, (), (), (), ())
+        if kind == "ledges":
+            n = r.choice([1, 2])
+            for i in range(n):
+                lw = r.randrange(260, 380, 20)
+                lx = x0 + 300 + i * (length - 600) // max(n, 1) + r.randrange(0, 200, 20)
+                up = r.choice([240, 300, 360])
+                self._block(lx, starts[0][2] - up, lw, 40, True)
+                self.coins((lx + lw // 2 - 60, starts[0][2] - up - 70), (lx + lw // 2 + 60, starts[0][2] - up - 70))
+        for cx in coins:   # the stretch's own coins, on whichever piece of ground they're over
+            gx = x0 + cx
+            gh = next((g for a, b, g in starts if a <= gx < b), starts[-1][2])
+            self.coins((gx, gh - 60))
+        self._varying = False
+
+    def _plain_only(name):
+        """Pieces that lay out their own things over a stretch (a sky route's stairs, a hill's steps, a
+        walkway's belt): their ground keeps its shape."""
+        def wrapped(self, *a, **kw):
+            was = getattr(self, "_varying", False)
+            self._varying = True
+            try:
+                return getattr(NightLevel, name)(self, *a, **kw)
+            finally:
+                self._varying = was
+        return wrapped
+
+    sky_route = _plain_only("sky_route")
+    hill = _plain_only("hill")
+    conveyor = _plain_only("conveyor")
+    guardian_arena = _plain_only("guardian_arena")
+
+    def _flat(self, length, holes=(), saucers=(), lamps=(), _busy=(), **kw):
         """holes: x of BLACK HOLES floating HOLE_UP px over this stretch (walk under: safe; jump near: pulled
         in) — each with a little arc of coins beside it, to tempt. saucers: (x, reach, offset s) SAUCER
         ALIENS hovering SAUCER_UP px over it, reach px either side (they drop star blobs: step aside;
@@ -96,6 +174,7 @@ class SpaceLevel(NightLevel):
             self.coins(((rx + tx) // 2, (ry + ty) // 2 + 45))
         self._obj("water", x, h + 100, width=float(width))
         self.x += width
+        self._calm_next = True   # (the ground she lands on after the rings stays level, for a safe landing)
 
     def _obj(self, kind, x, y, **props):
         if kind == "hedgehog":   # owners, 28 Dec 2026: no hedgehogs in space — the CRYSTAL ALIEN instead

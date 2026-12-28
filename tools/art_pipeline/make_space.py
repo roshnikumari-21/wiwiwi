@@ -16,7 +16,7 @@ from make_ground import fade, scaled, solid_top
 from make_night_ground import rgba
 from make_sand import groups_by_x, union
 from make_town import even_rows, save
-from pipeline import ART, RAW, cut, find_sprites, to_image
+from pipeline import ART, RAW, cut, find_sprites, remove_background, to_image
 
 TILES = ART / "tiles" / "space"
 FAR = ART / "backgrounds" / "space" / "bg_far.png"
@@ -64,16 +64,18 @@ def far():
 
 
 SIDE_SCALE = 0.25
-SIDE_ROWS = (0.17, 0.86)   # the strips without their crust cap on top and their base at the bottom
+SIDE_ROWS = (0.04, 0.96)   # (the strips' rounded very top and bottom left out)
 SIDE_WRAP = 70
 SIDE_INNER_FADE = 26
 
 
 def cliff_sides(numbers):
     """The sides of the ground over a pit (owners, 28 Dec 2026: "the edges are sharp"): the owners'
-    "Pastel Moon-Rock Cliff Edge Sprites" — a left and a right rounded moon-rock cliff strip. Their middle
-    part, made to repeat downwards (top and bottom cross-faded), its inner side fading into the fill."""
-    sheet = rgba("Pastel Moon-Rock Cliff Edge Sprites.png")
+    "Lilac Moon-Rock Border Strips" — a left and a right rounded moon-rock border, wavy on the outside,
+    straight on the inside (its white background keyed out). Made to repeat downwards (top and bottom
+    cross-faded), the inner side fading into the fill."""
+    raw = np.asarray(Image.open(RAW / "Lilac Moon-Rock Border Strips.png").convert("RGBA")).astype(np.float32)
+    sheet = remove_background(raw, neutral_min=215, neutral_sat=16, shadow=False)
     boxes = sorted(find_sprites(sheet, min_area=20000), key=lambda b: b[0])
     for box, name in zip([boxes[0], boxes[-1]], ["side_left", "side_right"]):
         piece = cut(sheet, box).astype(np.float32)

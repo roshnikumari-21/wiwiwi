@@ -41,6 +41,7 @@ level_id = "w8_08"
 start_energy = 0.7
 theme = "space"
 gravity = 0.62
+stamina = 1.35
 
 [node name="LeftWall" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(-128, -200)
