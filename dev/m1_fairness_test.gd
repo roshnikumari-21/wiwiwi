@@ -178,7 +178,13 @@ func _path(level: Node) -> Array[String]:
 	var tiles := []   # World 2 crumbling roof tiles
 	var beams := []   # World 6 moonbeams
 	var steams := []  # World 7 steam vents
+	var rings := []   # World 8 boost rings
+	var low: bool = level.gravity < 1.0   # World 8 low gravity: a full jump ~484 up / ~700 across
+	var max_gap := 560.0 if low else 300.0
+	var max_rise := 400.0 if low else 220.0
 	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("boost_ring.tscn"):
+			rings.append(o)
 		if o.scene_file_path.ends_with("crumble_tile.tscn"):
 			tiles.append(o)
 		elif o.scene_file_path.ends_with("moving_platform.tscn"):
@@ -196,7 +202,7 @@ func _path(level: Node) -> Array[String]:
 		var edge: float = a.global_position.x + a.size.x
 		var gap: float = b.global_position.x - edge
 		var rise: float = a.global_position.y - b.global_position.y   # > 0: the next ground is higher
-		if gap <= 300.0 and rise <= 220.0:
+		if gap <= max_gap and rise <= max_rise:
 			continue
 		var helped := false
 		for p in planks:
@@ -230,6 +236,27 @@ func _path(level: Node) -> Array[String]:
 		for st in steams:
 			var sx: float = st.global_position.x
 			if sx > edge - 450.0 and sx < edge and absf(st.global_position.y - a.global_position.y) < 2.0 and gap <= 120.0 and rise <= st.height - 80.0:
+				helped = true
+		# Boost rings (World 8): the first one a jump above the edge, each aiming at the next, the last
+		# sending her over the far ground with plenty of it left to land and stop on.
+		for r0 in rings:
+			var rx: float = r0.global_position.x
+			var up: float = a.global_position.y - r0.global_position.y
+			if rx < edge - 250.0 or rx > edge + 50.0 or up < 150.0 or up > 330.0:
+				continue
+			var r = r0
+			var p: Vector2 = r0.global_position + r0.target
+			for k in 8:
+				var nxt = null
+				for o in rings:
+					if o != r and o.global_position.distance_to(p) < 60.0:
+						nxt = o
+				if nxt == null:
+					break
+				r = nxt
+				p = r.global_position + r.target
+			if p.x >= b.global_position.x + 50.0 and p.x <= b.global_position.x + b.size.x - 700.0 \
+					and p.y < b.global_position.y - 40.0 and p.y > b.global_position.y - 520.0:
 				helped = true
 		# Ledge hops (World 4): narrow ledges across a wide river.
 		for ledge in level.get_node("Terrain").get_children():

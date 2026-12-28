@@ -23,6 +23,7 @@ class SpaceLevel(NightLevel):
         "slime": ("PackedScene", "res://scenes/actors/enemies/space_slime.tscn"),
         "hole": ("PackedScene", "res://scenes/objects/black_hole.tscn"),
         "saucer": ("PackedScene", "res://scenes/actors/enemies/saucer.tscn"),
+        "ring": ("PackedScene", "res://scenes/objects/boost_ring.tscn"),
     }
 
     def __init__(self, number, name, energy, gravity=GRAVITY):
@@ -71,6 +72,25 @@ class SpaceLevel(NightLevel):
         """n black holes `gap` px apart over one long stretch: walk the line under them."""
         self.flat(lead + (n - 1) * gap + tail, holes=[lead + i * gap for i in range(n)], **kw)
 
+    RING_UP = 230   # the first ring of a chain: a jump from the edge reaches it (walking under it doesn't)
+
+    def ring_gap(self, width, path=((600, 380),), land=250, land_up=200):
+        """A pit too wide to jump (a stardust pool below), crossed on a chain of BOOST RINGS: jump into the
+        first one at the edge; each sends her to the next (path: (x from the edge, height) of the rings
+        after the first); the last sends her over the far shore (`land` px past it, `land_up` up), where
+        she drops down. Coins along the way."""
+        from build_world1 import BASE
+        assert self.h == BASE
+        x, h = self.x, self.h
+        rings = [(x - 80, h - self.RING_UP)] + [(x + dx, h - up) for dx, up in path]
+        end = (x + width + land, h - land_up)
+        for i, (rx, ry) in enumerate(rings):
+            tx, ty = rings[i + 1] if i + 1 < len(rings) else end
+            self._obj("ring", rx, ry, target=(tx - rx, ty - ry))
+            self.coins(((rx + tx) // 2, (ry + ty) // 2 + 45))
+        self._obj("water", x, h + 100, width=float(width))
+        self.x += width
+
     def moonbeams(self, *a, **kw):
         raise NotImplementedError("moonbeams stay in World 6")
 
@@ -94,6 +114,10 @@ def demo():
     L.hole_row(3)
     L.flat(2000, saucers=[(1000, 400, 0)])                # a saucer alien: watch for its glow
     L.flat(1800, saucers=[(900, 300, 1.5)])
+    L.flat(800)
+    L.ring_gap(1600)                                      # a pit too wide to jump: the boost rings
+    L.flat(1400)
+    L.ring_gap(2400, path=((500, 420), (1300, 300)))      # a chain of three
     L.flat(1200, mushroom=600)
     L.finish(900)
     return L

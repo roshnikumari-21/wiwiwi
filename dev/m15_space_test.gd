@@ -5,6 +5,7 @@ extends SceneTree
 ## Black holes: running under one at full speed is safe; standing under it is safe; standing at the edge
 ## of its reach she's pulled towards it; jumping close to it pulls her in and hurts.
 ## Saucer aliens: a glow first; the blob hurts under it, not a step aside; a stomp or yarn bonks it.
+## Boost rings: walking under the first does nothing; a jump into it flies her along the chain to the far shore.
 ## Run: godot --headless --path . --script res://dev/m15_space_test.gd
 
 var _fails := 0
@@ -90,6 +91,47 @@ func _run() -> void:
 	if saucers.size() > 1:
 		var sc2 = saucers[1]
 		_check("a yarn ball bonks it too", sc2.hit_by_yarn() and sc2.mode == U.Mode.BONKED, sc2.mode)
+	# boost rings: walking under the first one does nothing; jumping into it launches her along the chain
+	# and she lands on the far shore (no fall); the chain of three too
+	var chains := []
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("boost_ring.tscn"):
+			var is_next := false
+			for q in level.get_node("Objects").get_children():
+				if q.scene_file_path.ends_with("boost_ring.tscn") and (q.global_position + q.target).distance_to(o.global_position) < 60.0:
+					is_next = true
+			if not is_next:
+				chains.append(o)
+	_check("the demo has two ring chains", chains.size() == 2, chains.size())
+	for ci in chains.size():
+		var r0 = chains[ci]
+		var ground_y: float = r0.global_position.y + 230.0
+		await _place(cat, Vector2(r0.global_position.x - 300, ground_y - 5))
+		var h3: int = hurts[0]
+		var falls := [0]
+		var fell := func(): falls[0] += 1
+		Input.action_press("move_right")
+		await create_timer(0.3).timeout
+		Input.action_release("move_right")
+		var pos0: Vector2 = cat.global_position
+		if ci == 0:
+			await create_timer(0.6).timeout
+			_check("walking up to it under it: nothing happens", not cat.is_boosting() and cat.is_on_floor(), [cat.is_boosting(), cat.global_position - r0.global_position])
+		await _place(cat, Vector2(r0.global_position.x - 120, ground_y - 5))
+		var hearts0: int = root.get_node("GameState").hearts
+		Input.action_press("jump")
+		Input.action_press("move_right")
+		var boosted := false
+		for i in 400:
+			await physics_frame
+			boosted = boosted or cat.is_boosting()
+			if i > 40 and cat.is_on_floor():
+				break
+		Input.action_release("jump")
+		Input.action_release("move_right")
+		var landed_far: bool = cat.is_on_floor() and cat.global_position.x > r0.global_position.x + 1200.0 and absf(cat.global_position.y - ground_y) < 10.0
+		_check("chain %d: a jump into the first ring flies her across, she lands on the far shore" % (ci + 1),
+			boosted and landed_far and root.get_node("GameState").hearts == hearts0, [boosted, cat.global_position - r0.global_position, root.get_node("GameState").hearts])
 	DirAccess.remove_absolute("user://space_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)

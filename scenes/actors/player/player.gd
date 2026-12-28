@@ -92,6 +92,20 @@ func set_low_gravity(scale: float) -> void:
 	_rise_gravity = 2.0 * jump_height / (time_to_apex * time_to_apex) * scale
 	max_fall_speed = 1500.0 * sqrt(scale)
 
+## World 8 boost ring: fly at `vel` px/s in a straight line for `time` s (no gravity, no steering), then
+## carry on gently and fall as usual. A ring calls this.
+const BOOST_CARRY := 0.32
+var _boost_left := 0.0
+var _boost_vel := Vector2.ZERO
+func boost(vel: Vector2, time: float) -> void:
+	_boost_vel = vel
+	_boost_left = time
+	_in_jump = false
+	velocity = vel
+
+func is_boosting() -> bool:
+	return _boost_left > 0.0
+
 ## How high a full jump goes now (px).
 func jump_peak() -> float:
 	return _jump_speed * _jump_speed / (2.0 * _rise_gravity)
@@ -104,6 +118,15 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_safe_left = max(_safe_left - delta, 0.0)
+	if _boost_left > 0.0 and not frozen:   # a boost ring: she flies straight, no gravity, no steering
+		_boost_left -= delta
+		velocity = _boost_vel
+		if _boost_left <= 0.0:
+			velocity = _boost_vel * BOOST_CARRY   # then a gentle carry on, and normal falling
+		move_and_slide()
+		_after_move()
+		_update_animation()
+		return
 	_apply_gravity(delta)
 	if frozen:
 		_auto_walk(delta)
@@ -370,6 +393,7 @@ func respawn_at(point: Vector2) -> void:
 	reset_physics_interpolation()   # a jump to the flag, not a slide across the level
 	velocity = Vector2.ZERO
 	_in_jump = false
+	_boost_left = 0.0
 	_fall_peak_speed = 0.0
 	frozen = false
 	sunk = 0.0

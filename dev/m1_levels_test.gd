@@ -206,6 +206,12 @@ func _crossings(data) -> void:
 	uprobe.free()
 	for u_name in saucers:
 		await _saucer_pass(id, data.scene_path, u_name)
+	var ringprobe = load(data.scene_path).instantiate()
+	var robjs: Array = ringprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("boost_ring.tscn"))
+	var firsts: Array = robjs.filter(func(o): return not robjs.any(func(q): return (q.position + q.target).distance_to(o.position) < 60.0)).map(func(o): return String(o.name))
+	ringprobe.free()
+	for r_name in firsts:
+		await _ring_pass(id, data.scene_path, r_name)
 	var gprobe = load(data.scene_path).instantiate()
 	var gates: Array = gprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("gate.tscn")).map(func(o): return String(o.name))
 	gprobe.free()
@@ -398,6 +404,34 @@ func _wind_run(id: String, path: String, name: String) -> void:
 
 ## A crusher (a twist): like a player, walk up to it; when it gets angry, stop and wait for the slam,
 ## then run on past while it sits and winds back up. No heart lost.
+## World 8: a chain of boost rings: like a player, run to the edge and jump into the first ring; she
+## must fly the whole chain and land on the far shore, no heart lost.
+func _ring_pass(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var r0 = level.get_node("Objects/" + name)
+	var ground_y: float = r0.global_position.y + 230.0
+	await _frames(80)
+	gs.hearts = 3
+	await _place(player, Vector2(r0.global_position.x - 120.0, ground_y - 5.0))
+	Input.action_press("jump")
+	Input.action_press("move_right")
+	var boosted := false
+	for i in 500:
+		await physics_frame
+		boosted = boosted or player.is_boosting()
+		if i == 25:
+			Input.action_release("jump")
+		if i > 40 and player.is_on_floor():
+			break
+	Input.action_release("jump")
+	Input.action_release("move_right")
+	var ok: bool = boosted and player.is_on_floor() and player.global_position.x > r0.global_position.x + 1000.0 and gs.hearts == 3
+	_check("%s: flew the boost-ring chain at x %d to the far shore, no heart lost" % [id, int(r0.global_position.x)], ok, [boosted, player.global_position, gs.hearts])
+	level.queue_free()
+	await _frames(2)
+
 ## World 8: a saucer alien: like a player, walk on under it, waiting while it glows just ahead of her
 ## or a blob is falling in front of her; a glow right over her or behind her: keep running.
 func _saucer_pass(id: String, path: String, name: String) -> void:
