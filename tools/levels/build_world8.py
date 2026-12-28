@@ -241,7 +241,39 @@ def level_3():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3}
+def level_4():
+    L = SpaceLevel(4, "Black Hole Belt", 0.7)   # the asteroid belt: black holes pull at her — walk under, don't jump
+    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.gap(380)
+    L.flat(1800, holes=[1000])                            # TWIST: the first black hole — walk under it
+    L.flat(1400, slimes=[(800, 80)])
+    L.ring_gap(1600)
+    L.flat(1600, coins=(500, 900))
+    L.hole_row(2)                                         # two in a row
+    L.up(340, 1300, hedgehogs=[(800, 120)])
+    L.down(340, 1400, flag=150)
+    L.falling_row(3, gap=200)
+    L.flat(1500, milk=300)
+    L.hole_row(3, gap=850)                                # three
+    L.gap(480)
+    L.flat(1400, flag=150, crates=[(800, 260, 3, False)])
+    L.planks(3)
+    L.flat(1800, holes=[1000])
+    L.ring_gap(2000, path=((700, 420),))
+    L.flat(1300, flag=150, milk=900)
+    L.sky_route(3000, low={"slimes": [(1300, 80)]}, coins=7, yarn=True)   # the yarn up high
+    L.flat(1300, coins=(400, 800))
+    L.hole_row(4, gap=800)                                # the belt: four black holes over a long walk
+    L.falling_row(4, gap=200)
+    L.flat(1400, flag=150, hedgehogs=[(800, 120)])
+    L.ring_gap(2400, path=((500, 420), (1300, 300)))
+    L.shooting_star(1500)
+    L.gap(300)
+    L.finish(1100)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:
