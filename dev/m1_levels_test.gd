@@ -735,7 +735,7 @@ func _guardian_fight(id: String, path: String, name: String) -> void:
 	if OS.has_environment("DBG"):
 		root.get_node("Events").player_hurt.connect(func(): print("DBG HURT state=%d rel=%d y=%d vy=%d body=%s waves=%s at=%s" % [g.state, player.global_position.x - g.global_position.x, player.global_position.y - g.global_position.y, player.velocity.y, str(g._body), str(g._waves), str(g._wave_at)]))
 	var jump_left := 0
-	for i in 4000:
+	for i in 7000:
 		await physics_frame
 		if g.state == G.State.BEATEN:
 			break

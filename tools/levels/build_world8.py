@@ -547,23 +547,44 @@ def level_9():
 
 
 def level_10():
-    L = SpaceLevel(10, "Observatory Home", 0.8)   # calm finale: each World 8 idea once, gently, then home to the observatory
-    L.flat(1300, crates=[(600, 260, 3, False)], coins=(330,))
-    L.gap(360)                                            # a floaty jump
-    L.flat(1600, holes=[850])                             # one black hole
-    L.ring_gap(1500)                                      # one boost ring
-    L.flat(1400, flag=150, coins=(700,), _busy=[1400])
-    L.flat(1700, saucers=[(950, 250, 0)], coins=(500, 950, 1400))   # one saucer
-    L.falling_row(3, gap=200)                             # a little row of falling chunks
-    L.flat(1500, milk=300, hedgehogs=[(900, 100)])        # a crystal alien
-    L.planks(2)
-    L.flat(1300, flag=150, dark=2600, lamps=(400, 1000))  # a short station corridor
-    L.flat(1400, lamps=(300, 1000), crushers=[700])
-    L.sky_route(2600, coins=6, yarn=True)                 # the last secret: the yarn up high
-    L.flat(1200, flag=150, milk=600)
-    L.shooting_star(1500)                                 # a last shooting star
+    # owners, 28 Dec 2026: the finale is the world's FINAL EXAM — the hardest and longest, everything at full
+    # strength, two guardians (the final one tougher), and still the walk home and the hug at the very end
+    L = SpaceLevel(10, "Observatory Home", 0.65)
+    L.flat(1600, crates=[(800, 260, 3, False)], coins=(330, 450))
+    L.gap(480)
+    L.flat(1700, saucers=[(950, 300, 0)], coins=(500, 950, 1400))
+    L.hole_row(3, gap=850)
+    L.ring_gap(2400, path=((500, 420), (1300, 300)))
+    L.flat(1400, flag=150, milk=900, _busy=[1400])
+    L.falling_row(5, gap=200)
+    L.flat(1800, slimes=[(1350, 80)], hedgehogs=[(750, 100)])
+    L.up(380, 1300, hedgehogs=[(800, 120)])
+    L.down(380, 1400, flag=150)
+    L.flat(2600, wind=(2600, -280), holes=[900, 1800], coins=(500, 2200))   # a headwind under two black holes
+    L.gap(520)
+    L.flat(1500, coins=(600, 1000))
+    L.gate_run(2800, saucers=[(1400, 300, 0.8)])          # race an airlock under a saucer
+    L.flat(1400, flag=150, milk=900)
+    L.guardian_arena()                                    # the first guardian, halfway
+    L.conveyor(2200, -230, slimes=[(1100, 80)])
+    L.flat(1800, crushers=[700, 1200], coins=(950,))
+    L.sky_route(3000, low={"holes": [1500]}, coins=7, yarn=True)   # the last Golden Yarn, a black hole below
+    L.flat(1300, flag=150, milk=600)
+    L.scroll_begin()                                      # a last fast drift
+    L.flat(1000, coins=(300, 700))
+    L.falling_row(4, gap=200)
+    L.flat(1300, holes=[700])
+    L.gap(480)
+    L.flat(1100, slimes=[(700, 60)])
+    L.falling_row(3, gap=200)
+    L.flat(1400, coins=(400, 900))
+    L.scroll_end(speed=330.0)
+    L.ring_gap(2800, path=((500, 460), (1200, 260), (1900, 440)))
+    L.flat(1400, coins=(800,), _busy=[1400])
+    L.flat(2400, wind=(2400, 250), saucers=[(1200, 250, 0)], coins=(600, 1800))
+    L.guardian_arena(hits=5, pace=0.85, heart=True)       # the final guardian: tougher
     L.gap(300)
-    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # a calm walk home to the observatory
+    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # then the walk home to the observatory
     return L
 
 

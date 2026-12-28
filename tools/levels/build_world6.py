@@ -215,15 +215,19 @@ class NightLevel(SnowLevel):
         self._obj("star", self.x + 150, self.h)
         self.flat(length, _busy=[150, 700, 1100], **kw)
 
-    def guardian_arena(self, arena=2200):
+    def guardian_arena(self, arena=2200, hits=3, pace=1.0, heart=False):
         """The level 9 GUARDIAN: a flag and three yarn balls, then an arena (walls close behind her) with
-        the world's big slime in its middle; beat it (3 hits while it's dizzy) and the way on opens."""
+        the world's big slime in its middle; beat it (3 hits while it's dizzy) and the way on opens.
+        A level 10's final guardian: hits=5, pace 0.85 (a bit quicker), a heart before the arena."""
         self.flat(900, flag=150, coins=(400,))
         for i in range(3):
             self._obj("yarnball", self.x - 600 + i * 150, self.h - 70)
+        if heart:
+            self._obj("heart", self.x - 250, self.h - 120)
         x, h = self.x, self.h
         length = arena + 400
-        self._obj("guardian", x + length // 2, h, arena=float(arena), look={7: "magma", 8: "star"}.get(self.world, "moon"))
+        self._obj("guardian", x + length // 2, h, arena=float(arena), hits_needed=hits, pace=float(pace),
+                  look={7: "magma", 8: "star"}.get(self.world, "moon"))
         self.flat(length, _busy=[length // 2])
 
     def scroll_begin(self):

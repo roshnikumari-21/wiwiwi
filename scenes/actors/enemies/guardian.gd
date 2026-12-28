@@ -14,6 +14,7 @@ enum State { WAIT, STAND, CROUCH, JUMP, LAND, DIZZY, HURT, BEATEN }
 @export_enum("moon", "magma", "star") var look: String = "magma"   ## star: World 8's Star Slime
 @export var arena: float = 2200.0       ## px wide (centred on the origin)
 @export var hits_needed: int = 3
+@export var pace: float = 1.0           ## < 1: quicker from the start (a level 10's final guardian: 0.85)
 
 const ART := "res://assets/art/enemies/guardian/%s_%s.png"
 const BOTTOM := {"moon": 280.0, "magma": 262.0, "star": 273.0}   ## the body's bottom row in its pictures (make_guardian.py)
@@ -82,7 +83,7 @@ func dizzy_left() -> float:
 	return maxf(DIZZY_TIME - _t, 0.0) if state == State.DIZZY else 0.0
 
 func _speedup() -> float:
-	return 1.0 - 0.15 * hits   # each hit: a little quicker
+	return maxf(0.55, 1.0 - 0.15 * hits) * pace   # each hit: a little quicker (never too quick to read)
 
 func _physics_process(delta: float) -> void:
 	var cat := get_tree().get_first_node_in_group("player") as Player
