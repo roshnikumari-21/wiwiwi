@@ -73,6 +73,12 @@ func _audit(level: Node) -> Array[String]:
 			span = Vector2(obj.global_position.x - 110.0, obj.global_position.x + 110.0)
 			after = SLIME_AFTER_LANDING
 			before = SLIME_BEFORE_EDGE
+		elif obj.scene_file_path.ends_with("black_hole.tscn"):   # World 8: where its pull is strongest
+			span = Vector2(obj.global_position.x - 180.0, obj.global_position.x + 180.0)
+			after = SLIME_AFTER_LANDING
+			before = SLIME_BEFORE_EDGE
+			if obj.above < 220.0:   # walking under it must be safe (only a jump near it is the risk)
+				problems.append("%s at x %d floats only %d px up (min 220: walking under must be safe)" % [obj.name, int(obj.global_position.x), int(obj.above)])
 		elif obj.scene_file_path.ends_with("fire_vent.tscn"):   # World 7: its fire column
 			span = Vector2(obj.global_position.x - 70.0, obj.global_position.x + 70.0)
 			after = SLIME_AFTER_LANDING
@@ -97,7 +103,7 @@ func _audit(level: Node) -> Array[String]:
 			for b in level.get_node("Terrain").get_children():
 				if b is GroundBlock and b.one_way and b.global_position.y < obj.global_position.y and b.global_position.y > obj.global_position.y - obj.height and b.global_position.x - 100.0 < obj.global_position.x and obj.global_position.x < b.global_position.x + b.size.x + 100.0:
 					problems.append("%s at x %d hangs over the ledge %s" % [obj.name, int(obj.global_position.x), b.name])
-		hazards.append([span, obj.global_position.y, obj.name])
+		hazards.append([span, obj.global_position.y + (obj.above if obj.scene_file_path.ends_with("black_hole.tscn") else 0.0), obj.name])
 		for g in gaps:
 			if span.x < g[1] + after and span.y > g[1]:
 				problems.append("%s at x %d is %d px after the landing at %d (needs %d)" % [obj.name, int(obj.global_position.x), int(span.x - g[1]), int(g[1]), int(after)])

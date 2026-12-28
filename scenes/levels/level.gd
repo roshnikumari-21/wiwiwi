@@ -230,6 +230,7 @@ func _first_key(node: Node) -> String:
 		"dark_zone": return "FIRST_DARK"
 		"fire_vent": return "FIRST_VENT"
 		"ember_hopper": return "FIRST_EMBER"
+		"black_hole": return "FIRST_BLACK_HOLE"
 		"yarn_ball_pickup": return "FIRST_YARN_BALL"
 		"pinecone": return "FIRST_FALL_" + String(node.get("look")).to_upper()   # cone / icicle / coconut
 		"ground_block":
@@ -257,9 +258,9 @@ func _check_firsts() -> void:
 		return
 	var x := player.global_position.x
 	for i in _firsts.size():
-		var node: Node2D = _firsts[i][0]
-		if not is_instance_valid(node):
+		if not is_instance_valid(_firsts[i][0]):   # (already gone: a crate broken, a pickup taken)
 			continue
+		var node: Node2D = _firsts[i][0]
 		var dx := node.global_position.x - x
 		if dx > -200.0 and dx < FIRST_AHEAD:
 			var key: String = _firsts[i][1]
@@ -293,7 +294,7 @@ const CAT_LIGHT := 340.0     ## px of light around the cat
 const SMALL_GLOW := 120.0    ## px of glow around each hazard / enemy / coin
 const MAX_LIGHTS := 32
 const PLATFORM_GLOW := 190.0   ## px of glow around a moonbeam, plank or crumbling tile (where she lands)
-const GLOWS := ["fire_vent", "ember_hopper", "spikes", "pinecone", "hedgehog", "mushroom", "moonbeam", "moving_platform", "crumble_tile", "bump_crate", "milk_bowl"]
+const GLOWS := ["fire_vent", "ember_hopper", "black_hole", "spikes", "pinecone", "hedgehog", "mushroom", "moonbeam", "moving_platform", "crumble_tile", "bump_crate", "milk_bowl"]
 const PLATFORMS := ["moonbeam", "moving_platform", "crumble_tile"]
 var _dark_zones: Array = []
 var _glow_nodes: Array = []   ## [node, glow radius]: what keeps a glow in the dark, in priority order

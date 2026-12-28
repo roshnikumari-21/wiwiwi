@@ -196,6 +196,11 @@ func _crossings(data) -> void:
 	cprobe.free()
 	for c_name in crushers:
 		await _crusher_pass(id, data.scene_path, c_name)
+	var hprobe = load(data.scene_path).instantiate()
+	var holes: Array = hprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("black_hole.tscn")).map(func(o): return String(o.name))
+	hprobe.free()
+	for h_name in holes:
+		await _hole_pass(id, data.scene_path, h_name)
 	var gprobe = load(data.scene_path).instantiate()
 	var gates: Array = gprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("gate.tscn")).map(func(o): return String(o.name))
 	gprobe.free()
@@ -388,6 +393,30 @@ func _wind_run(id: String, path: String, name: String) -> void:
 
 ## A crusher (a twist): like a player, walk up to it; when it gets angry, stop and wait for the slam,
 ## then run on past while it sits and winds back up. No heart lost.
+## World 8: a black hole: like a player, walk the line under it at full speed (no jump near it).
+func _hole_pass(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var bh = level.get_node("Objects/" + name)
+	var x0: float = bh.global_position.x
+	for o in level.get_node("Objects").get_children():   # the stretch's other enemies have their own checks
+		if (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn")) and absf(o.global_position.x - x0) < 700.0:
+			o.queue_free()
+	await _frames(80)
+	gs.hearts = 3
+	await _place(player, Vector2(x0 - 450.0, bh.global_position.y + bh.above - 5.0))
+	Input.action_press("move_right")
+	for i in 300:
+		await physics_frame
+		if player.global_position.x > x0 + 450.0:
+			break
+	Input.action_release("move_right")
+	var ok: bool = player.global_position.x > x0 + 450.0 and gs.hearts == 3
+	_check("%s: walked under the black hole at x %d, no heart lost" % [id, int(x0)], ok, [player.global_position, gs.hearts])
+	level.queue_free()
+	await _frames(2)
+
 func _crusher_pass(id: String, path: String, name: String) -> void:
 	var level = await _load(path)
 	var gs = root.get_node("GameState")

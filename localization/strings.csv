@@ -192,6 +192,7 @@ FIRST_BAT,"A sleeping bat! When its eyes glow, it swoops down. Jump on it, or wa
 FIRST_MOONBEAM,"Moonbeams are solid only in moonlight! When one flickers, jump off quickly."
 FIRST_DARK,"It's getting dark! Lanterns and fireflies light the way. Watch for things that glow."
 FIRST_VENT,"A fire vent! When it puffs smoke, fire comes next. Wait for it, then run past (or jump over the fire)."
+FIRST_BLACK_HOLE,"A black hole! Near it, it pulls you in, and its middle hurts. Run past it at full speed, and don't jump close to it."
 FIRST_EMBER,"An ember hopper lives in the lava! When the lava bubbles, it leaps out. It's fire, so don't jump on it: wait for the splash, then jump."
 FIRST_FALL_ROCK,"A rock up on the ledge! When it wobbles and its shadow grows, it's about to fall. Step out of the shadow."
 FIRST_YARN_BALL,"A yarn ball! Pick it up, then tap the yarn button (X on a keyboard) to throw it and squish an enemy."

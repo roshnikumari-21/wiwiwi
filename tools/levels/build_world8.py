@@ -21,6 +21,7 @@ class SpaceLevel(NightLevel):
     RES = {
         **{k: v for k, v in NightLevel.RES.items() if k != "moonbeam"},
         "slime": ("PackedScene", "res://scenes/actors/enemies/space_slime.tscn"),
+        "hole": ("PackedScene", "res://scenes/objects/black_hole.tscn"),
     }
 
     def __init__(self, number, name, energy, gravity=GRAVITY):
@@ -48,6 +49,21 @@ class SpaceLevel(NightLevel):
         self.h -= rise
         self.flat(length, **kw)
 
+    def flat(self, length, holes=(), _busy=(), **kw):
+        """holes: x of BLACK HOLES floating HOLE_UP px over this stretch (walk under: safe; jump near: pulled
+        in) — each with a little arc of coins beside it, to tempt."""
+        x, h = self.x, self.h
+        for hx in holes:
+            self._obj("hole", x + hx, h - self.HOLE_UP, above=float(self.HOLE_UP))
+            self.coins((x + hx - 330, h - 140), (x + hx + 330, h - 140))
+        super().flat(length, _busy=list(_busy) + list(holes), **kw)
+
+    HOLE_UP = 280
+
+    def hole_row(self, n, gap=900, lead=600, tail=600, **kw):
+        """n black holes `gap` px apart over one long stretch: walk the line under them."""
+        self.flat(lead + (n - 1) * gap + tail, holes=[lead + i * gap for i in range(n)], **kw)
+
     def moonbeams(self, *a, **kw):
         raise NotImplementedError("moonbeams stay in World 6")
 
@@ -67,6 +83,8 @@ def demo():
     L.planks(2)
     L.hill(2, 150, 1000, coins=(300, 600))
     L.gap(520)
+    L.flat(1600, holes=[800])                             # a black hole: walk under it
+    L.hole_row(3)
     L.flat(1200, mushroom=600)
     L.finish(900)
     return L
