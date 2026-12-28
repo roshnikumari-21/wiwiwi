@@ -19,7 +19,7 @@ GRAVITY = 0.62
 class SpaceLevel(NightLevel):
     CRATE_LOOK = "crate"
     RES = {
-        **{k: v for k, v in NightLevel.RES.items() if k != "moonbeam"},
+        **{k: v for k, v in NightLevel.RES.items() if k not in ("moonbeam", "hedgehog", "bat")},   # no hedgehogs or bats in space
         "slime": ("PackedScene", "res://scenes/actors/enemies/space_slime.tscn"),
         "hole": ("PackedScene", "res://scenes/objects/black_hole.tscn"),
         "saucer": ("PackedScene", "res://scenes/actors/enemies/saucer.tscn"),
@@ -91,6 +91,11 @@ class SpaceLevel(NightLevel):
             self.coins(((rx + tx) // 2, (ry + ty) // 2 + 45))
         self._obj("water", x, h + 100, width=float(width))
         self.x += width
+
+    def _obj(self, kind, x, y, **props):
+        if kind == "hedgehog":   # owners, 28 Dec 2026: no hedgehogs in space — a space slime walks there instead
+            kind = "slime"
+        super()._obj(kind, x, y, **props)
 
     def _flyer(self, x, y, reach, time=2.4):
         """World 8's flyers are SAUCER ALIENS, from 8-5 on (where they're met); none before."""
