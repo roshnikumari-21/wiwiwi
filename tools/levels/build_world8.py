@@ -466,7 +466,29 @@ def level_9():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8, 9: level_9}
+def level_10():
+    L = SpaceLevel(10, "Observatory Home", 0.8)   # calm finale: each World 8 idea once, gently, then home to the observatory
+    L.flat(1300, crates=[(600, 260, 3, False)], coins=(330,))
+    L.gap(360)                                            # a floaty jump
+    L.flat(1600, holes=[850])                             # one black hole
+    L.ring_gap(1500)                                      # one boost ring
+    L.flat(1400, flag=150, coins=(700,), _busy=[1400])
+    L.flat(1700, saucers=[(950, 250, 0)], coins=(500, 950, 1400))   # one saucer
+    L.falling_row(3, gap=200)                             # a little row of falling chunks
+    L.flat(1500, milk=300, hedgehogs=[(900, 100)])        # a crystal alien
+    L.planks(2)
+    L.flat(1300, flag=150, dark=2600, lamps=(400, 1000))  # a short station corridor
+    L.flat(1400, lamps=(300, 1000), crushers=[700])
+    L.sky_route(2600, coins=6, yarn=True)                 # the last secret: the yarn up high
+    L.flat(1200, flag=150, milk=600)
+    L.shooting_star(1500)                                 # a last shooting star
+    L.gap(300)
+    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # a calm walk home to the observatory
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8, 9: level_9,
+          10: level_10}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:
