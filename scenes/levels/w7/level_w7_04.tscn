@@ -29,11 +29,13 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/rising_liquid.tscn" id="27_chase"]
 [ext_resource type="PackedScene" path="res://scenes/objects/auto_scroll.tscn" id="28_scroll"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/guardian.tscn" id="29_guardian"]
-[ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="30_switch"]
-[ext_resource type="PackedScene" path="res://scenes/objects/fire_vent.tscn" id="31_vent"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/ember_hopper.tscn" id="32_ember"]
-[ext_resource type="PackedScene" path="res://scenes/objects/steam_vent.tscn" id="33_steam"]
-[ext_resource type="PackedScene" path="res://scenes/objects/crystal_light.tscn" id="34_crystal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/shooting_star.tscn" id="30_star"]
+[ext_resource type="PackedScene" path="res://scenes/objects/bat_flock.tscn" id="31_flock"]
+[ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="32_switch"]
+[ext_resource type="PackedScene" path="res://scenes/objects/fire_vent.tscn" id="33_vent"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/ember_hopper.tscn" id="34_ember"]
+[ext_resource type="PackedScene" path="res://scenes/objects/steam_vent.tscn" id="35_steam"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crystal_light.tscn" id="36_crystal"]
 
 [node name="LevelW7_04" instance=ExtResource("1_base")]
 level_id = "w7_04"
@@ -261,7 +263,7 @@ position = Vector2(3705, 700)
 [node name="Coin10" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(3795, 740)
 
-[node name="Ember1" parent="Objects" instance=ExtResource("32_ember")]
+[node name="Ember1" parent="Objects" instance=ExtResource("34_ember")]
 position = Vector2(3705, 1000)
 offset = -0.0
 
@@ -319,7 +321,7 @@ theme = "volcano"
 [node name="Coin15" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(6570, 780)
 
-[node name="Vent1" parent="Objects" instance=ExtResource("31_vent")]
+[node name="Vent1" parent="Objects" instance=ExtResource("33_vent")]
 position = Vector2(7890, 900)
 offset = 0.0
 
@@ -387,7 +389,7 @@ position = Vector2(10795, 700)
 [node name="Coin24" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(10885, 740)
 
-[node name="Ember2" parent="Objects" instance=ExtResource("32_ember")]
+[node name="Ember2" parent="Objects" instance=ExtResource("34_ember")]
 position = Vector2(10795, 1000)
 offset = -1.2
 
@@ -430,7 +432,7 @@ position = Vector2(13480, 640)
 [node name="Coin29" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(13880, 640)
 
-[node name="Vent2" parent="Objects" instance=ExtResource("31_vent")]
+[node name="Vent2" parent="Objects" instance=ExtResource("33_vent")]
 position = Vector2(14880, 900)
 offset = 0.0
 
@@ -499,7 +501,7 @@ position = Vector2(17675, 900)
 [node name="Coin36" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(19025, 840)
 
-[node name="Steam1" parent="Objects" instance=ExtResource("33_steam")]
+[node name="Steam1" parent="Objects" instance=ExtResource("35_steam")]
 position = Vector2(19175, 900)
 height = 540.0
 
@@ -565,7 +567,7 @@ position = Vector2(23660, 700)
 [node name="Coin46" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(23750, 740)
 
-[node name="Ember3" parent="Objects" instance=ExtResource("32_ember")]
+[node name="Ember3" parent="Objects" instance=ExtResource("34_ember")]
 position = Vector2(23660, 1000)
 offset = -0.8
 
@@ -756,21 +758,21 @@ width = 9180.0
 speed = 300.0
 look = "lava"
 
-[node name="Vent3" parent="Objects" instance=ExtResource("31_vent")]
+[node name="Vent3" parent="Objects" instance=ExtResource("33_vent")]
 position = Vector2(37125, 900)
 offset = -0.0
 
 [node name="Coin72" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(37125, 570)
 
-[node name="Vent4" parent="Objects" instance=ExtResource("31_vent")]
+[node name="Vent4" parent="Objects" instance=ExtResource("33_vent")]
 position = Vector2(37505, 900)
 offset = -0.6
 
 [node name="Coin73" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(37505, 570)
 
-[node name="Vent5" parent="Objects" instance=ExtResource("31_vent")]
+[node name="Vent5" parent="Objects" instance=ExtResource("33_vent")]
 position = Vector2(37885, 900)
 offset = -1.2
 
@@ -905,7 +907,7 @@ position = Vector2(47170, 700)
 [node name="Coin91" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(47255, 740)
 
-[node name="Ember4" parent="Objects" instance=ExtResource("32_ember")]
+[node name="Ember4" parent="Objects" instance=ExtResource("34_ember")]
 position = Vector2(47170, 1000)
 offset = -1.5
 

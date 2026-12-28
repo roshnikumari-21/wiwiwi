@@ -36,6 +36,7 @@ class SpaceLevel(NightLevel):
     # can be much bigger (still with room for a tired cat)
     MAX_GAP = 560
     MAX_STEP = 400
+    LAND_ROOM = 500   # her floaty jumps land further on (fairness: 1.6 x the room after a landing)
 
     def gap(self, width):
         """A pit of floaty space (a stardust pool below) to jump: up to MAX_GAP."""
@@ -91,6 +92,12 @@ class SpaceLevel(NightLevel):
         self._obj("water", x, h + 100, width=float(width))
         self.x += width
 
+    def _flyer(self, x, y, reach, time=2.4):
+        """World 8's flyers are SAUCER ALIENS, from 8-5 on (where they're met); none before."""
+        if self.number >= 5:
+            self._obj("saucer", x, y - (self.SAUCER_UP - 220), patrol_range=float(reach), patrol_time=float(time) * 1.25,
+                      offset=float((x // 97) % 3), above=float(self.SAUCER_UP))
+
     def moonbeams(self, *a, **kw):
         raise NotImplementedError("moonbeams stay in World 6")
 
@@ -123,7 +130,46 @@ def demo():
     return L
 
 
-LEVELS = {}
+def level_1():
+    L = SpaceLevel(1, "Moon Landing", 0.8)   # the rocket lands on the moon: meet LOW GRAVITY, gently
+    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.gap(300)                                            # a first pit: she floats right over it
+    L.flat(1400, coins=(400, 700))
+    L.up(300, 1300)                                       # a step up that's too high on Earth: easy here
+    L.down(300, 1300, slimes=[(700, 80)])
+    L.gap(420)                                            # wider
+    L.shooting_star(1500)                                 # TWIST: a shooting star — chase its bonus coins
+    L.flat(1400, flag=150, crates=[(800, 260, 3, False)])
+    L.planks(2)                                           # asteroid rafts over a stardust pool
+    L.flat(1500, milk=300, spikes=[(1000, False)])
+    L.up(360, 1200)
+    L.up(360, 1300, coins=(400, 800))                     # up and up: floaty steps
+    L.down(360, 1000)
+    L.down(360, 1400, hedgehogs=[(800, 120)])
+    L.gap(500)                                            # a wide pit: a full floaty jump
+    L.flat(1400, flag=150, coins=(600, 900))
+    L.shooting_star(1500)
+    L.bobbers(3)
+    L.flat(1700, slimes=[(1000, 70)])
+    L.sky_route(3000, low={"slimes": [(1300, 80)]}, coins=7, yarn=True)   # the yarn up high
+    L.flat(1300, flag=150, milk=900)
+    L.hill(2, 200, 1100, coins=(300, 700))
+    L.gap(460)
+    L.flat(1900, spikes=[(900, False), (1450, True)])
+    L.crumble_bridge(3)
+    L.flat(1400, slimes=[(700, 80)])
+    L.gap(520)
+    L.flat(1300, flag=150, crates=[(600, 260, 2, False)])
+    L.planks(3)
+    L.shooting_star(1500)
+    L.up(380, 1200)
+    L.down(380, 1000, coins=(300, 600))
+    L.gap(300)
+    L.finish(1100)
+    return L
+
+
+LEVELS = {1: level_1}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

@@ -80,6 +80,8 @@ const LEVELS := [
 	["w7_08", 7, 8, "res://scenes/levels/w7/level_w7_08.tscn"],
 	["w7_09", 7, 9, "res://scenes/levels/w7/level_w7_09.tscn"],
 	["w7_10", 7, 10, "res://scenes/levels/w7/level_w7_10.tscn"],
+	# World 8 "Starry Space" (tools/levels/build_world8.py) — added one level at a time
+	["w8_01", 8, 1, "res://scenes/levels/w8/level_w8_01.tscn"],
 ]
 
 func _initialize() -> void:

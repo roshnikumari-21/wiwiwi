@@ -8,6 +8,7 @@ const SPIKES_AFTER_LANDING := 450.0   # a full-speed jump travels ~395 px
 const SPIKES_BEFORE_EDGE := 300.0
 const SLIME_AFTER_LANDING := 300.0
 const SLIME_BEFORE_EDGE := 200.0
+const LOW_GRAVITY_LANDING := 1.6        # World 8: the after-landing room grows with the floatier, longer jumps
 const BETWEEN_HAZARDS := 300.0         # safe ground between two hazards on the same surface (added 31 Oct 2026)
 
 var _fails := 0
@@ -109,6 +110,8 @@ func _audit(level: Node) -> Array[String]:
 			for b in level.get_node("Terrain").get_children():
 				if b is GroundBlock and b.one_way and b.global_position.y < obj.global_position.y and b.global_position.y > obj.global_position.y - obj.height and b.global_position.x - 100.0 < obj.global_position.x and obj.global_position.x < b.global_position.x + b.size.x + 100.0:
 					problems.append("%s at x %d hangs over the ledge %s" % [obj.name, int(obj.global_position.x), b.name])
+		if level.gravity < 1.0:   # World 8 low gravity: jumps carry ~700 px (not ~395), so landings need more room
+			after *= LOW_GRAVITY_LANDING
 		hazards.append([span, obj.global_position.y + (obj.above if obj.scene_file_path.ends_with("black_hole.tscn") or obj.scene_file_path.ends_with("saucer.tscn") else 0.0), obj.name])
 		for g in gaps:
 			if span.x < g[1] + after and span.y > g[1]:

@@ -67,6 +67,7 @@ class NightLevel(SnowLevel):
 
     TOUGH = True        # owners, 27 Dec 2026: enemies really patrol, and empty stretches get one more
     PATROL_MAX = 250    # px each way a slime may walk (was 60-80)
+    LAND_ROOM = 350     # px a slime's path keeps clear after where she may land (World 8's floaty jumps: more)
 
     def _tough(self, length, kw, busy):
         """Slimes walk as far as their stretch allows (fairness margins kept: 350 px after where she may
@@ -80,7 +81,7 @@ class NightLevel(SnowLevel):
             slimes = [(length // 2, 60)]
         wide = []
         for i, (sx, patrol) in enumerate(slimes):
-            room = min(sx - 50 - 350, length - sx - 50 - 250)
+            room = min(sx - 50 - self.LAND_ROOM, length - sx - 50 - 250)
             for o in others + [s for j, (s, _) in enumerate(slimes) if j != i]:
                 room = min(room, (abs(o - sx) - 300 - 100) // 2)
             wide.append((sx, max(patrol, min(self.PATROL_MAX, room))))
