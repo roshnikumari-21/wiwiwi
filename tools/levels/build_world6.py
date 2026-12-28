@@ -56,6 +56,7 @@ class NightLevel(SnowLevel):
         "chase": ("PackedScene", "res://scenes/objects/rising_liquid.tscn"),
         "scroll": ("PackedScene", "res://scenes/objects/auto_scroll.tscn"),
         "guardian": ("PackedScene", "res://scenes/actors/enemies/guardian.tscn"),
+        "star": ("PackedScene", "res://scenes/objects/shooting_star.tscn"),
         "switch": ("PackedScene", "res://scenes/objects/gate_switch.tscn"),
     }
 
@@ -207,6 +208,11 @@ class NightLevel(SnowLevel):
         low["bats"] = [(bx, BAT_HANG) for bx in bats]
         self.flat(length, **low)
 
+    def shooting_star(self, length=1500, **kw):
+        """A SHOOTING STAR: it streaks down ahead of her and showers bonus coins on this flat (no danger)."""
+        self._obj("star", self.x + 150, self.h)
+        self.flat(length, _busy=[150, 700, 1100], **kw)
+
     def guardian_arena(self, arena=2200):
         """The level 9 GUARDIAN: a flag and three yarn balls, then an arena (walls close behind her) with
         the world's big slime in its middle; beat it (3 hits while it's dizzy) and the way on opens."""
@@ -282,12 +288,14 @@ def level_1():
     L.moonbeams(2, always_on=True)                       # the first moonbeams: they never fade
     L.flat(1400, slimes=[(700, 80)])
     L.moonbeams(3, on=6.0, warn=1.5, off=1.0)            # now they come and go, all together: wait, then go
+    L.shooting_star(1500)                                # TWIST: a shooting star — chase its bonus coins
     L.flat(1600, spikes=[(700, False)], fireflies=[(1200, 300)])
     L.flat(1400, flag=150, crates=[(800, 200, 3, False)])
     L.gap(240)
     L.hill(2, 150, 1000, slimes=[(500, 70)])
     L.moonbeams(3)                                       # the usual rhythm
     L.flat(1500, milk=300, crates=[(900, 200, 0, True)])
+    L.shooting_star(1500)
     L.planks(2)
     L.flat(1400, flag=150, hedgehogs=[(850, 120)])
     L.flat(1300, mushroom=650, fireflies=[(650, 520)])
@@ -298,7 +306,7 @@ def level_1():
     L.bobbers(3)
     L.flat(1400, slimes=[(450, 60), (1060, 60)])
     L.crumble_bridge(2)                                  # crumbling moonstone
-    L.flat(900, coins=(300, 600))
+    L.shooting_star(1500)
     L.moonbeams(3, wave=0.4)
     L.flat(1300, coins=(400, 650, 900))
     L.gap(220)

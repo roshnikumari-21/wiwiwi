@@ -7,6 +7,7 @@ extends SceneTree
 ## Conveyor ground: it carries her; walking against it is slow going.
 ## Switch gates: closed stops her; land on the switch (or hit it with yarn) → open; time's up → shut.
 ## Crushers: hang calm, angry when she's under, slam, hurt only if she's under it while it falls.
+## Shooting stars: when she comes, a star streaks, pops and drops bonus coins (count both sides) that fade later.
 ## Guardians: the arena closes; while dizzy a stomp or a yarn ball is a hit; 3 hits beat it; otherwise it hurts.
 ## Run: godot --headless --path . --script res://dev/m14_twists_test.gd
 
@@ -269,6 +270,31 @@ func _run() -> void:
 	cat.global_position = Vector2(2600 - 100, 895)
 	await _frames(5)
 	_check("not dizzy: walking into it hurts", ghurts[0] >= 1, ghurts[0])
+	# shooting stars (6-1): she comes along → it streaks and pops → bonus coins land ahead; grabbing one
+	# counts on both sides; the rest blink away after a while
+	gd2.queue_free()
+	var S = load("res://scenes/objects/shooting_star.gd")
+	var st = load("res://scenes/objects/shooting_star.tscn").instantiate()
+	st.position = Vector2(4000, 900)
+	st.stay = 2.0
+	cat.global_position = Vector2(3200, 895)
+	cat.velocity = Vector2.ZERO
+	level.get_node("Objects").add_child(st)
+	await _frames(10)
+	_check("before she comes: no star", st.state == S.State.WAIT, st.state)
+	cat.global_position = Vector2(3900, 895)
+	await _frames(10)
+	_check("she comes along: the star streaks", st.state == S.State.STREAK, st.state)
+	await create_timer(2.0).timeout
+	_check("it pops: bonus coins on the ground ahead", st.state == S.State.SHOWER and st.coins_left() == 5, [st.state, st.coins_left()])
+	var gs2 = root.get_node("GameState")
+	var before := [gs2.coins, gs2.coin_total]
+	cat.global_position = st._coins[0].global_position + Vector2(0, 40)
+	await _frames(6)
+	_check("grabbing one: +1 coin and +1 to the total", gs2.coins == before[0] + 1 and gs2.coin_total == before[1] + 1, [before, gs2.coins, gs2.coin_total])
+	cat.global_position = Vector2(3200, 895)
+	await create_timer(3.5).timeout
+	_check("the rest blink away", st.coins_left() == 0 and st.state == S.State.DONE, [st.coins_left(), st.state])
 	DirAccess.remove_absolute("user://twists_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)
