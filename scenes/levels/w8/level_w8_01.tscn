@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/black_hole.tscn" id="31_hole"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/saucer.tscn" id="32_saucer"]
 [ext_resource type="PackedScene" path="res://scenes/objects/boost_ring.tscn" id="33_ring"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/crystal_alien.tscn" id="34_crystal"]
 
 [node name="LevelW8_01" instance=ExtResource("1_base")]
 level_id = "w8_01"
@@ -371,7 +372,7 @@ position = Vector2(13825, 120)
 [node name="Yarnball4" parent="Objects" instance=ExtResource("19_yarnball")]
 position = Vector2(15465, 830)
 
-[node name="Slime7" parent="Objects" instance=ExtResource("9_slime")]
+[node name="Crystal1" parent="Objects" instance=ExtResource("34_crystal")]
 position = Vector2(16125, 900)
 patrol_distance = 120.0
 
@@ -436,7 +437,7 @@ theme = "space"
 [node name="Coin30" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(21105, 600)
 
-[node name="Slime8" parent="Objects" instance=ExtResource("9_slime")]
+[node name="Slime7" parent="Objects" instance=ExtResource("9_slime")]
 position = Vector2(22390, 900)
 patrol_distance = 250.0
 
@@ -485,7 +486,7 @@ position = Vector2(25360, 100)
 [node name="Yarnball5" parent="Objects" instance=ExtResource("19_yarnball")]
 position = Vector2(23230, 830)
 
-[node name="Slime9" parent="Objects" instance=ExtResource("9_slime")]
+[node name="Slime8" parent="Objects" instance=ExtResource("9_slime")]
 position = Vector2(24390, 900)
 patrol_distance = 250.0
 
@@ -561,7 +562,7 @@ look = "ice"
 [node name="Coin50" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(33320, 790)
 
-[node name="Slime10" parent="Objects" instance=ExtResource("9_slime")]
+[node name="Slime9" parent="Objects" instance=ExtResource("9_slime")]
 position = Vector2(34290, 900)
 patrol_distance = 150.0
 
@@ -629,7 +630,7 @@ position = Vector2(38445, 900)
 [node name="Yarnball6" parent="Objects" instance=ExtResource("19_yarnball")]
 position = Vector2(39935, 450)
 
-[node name="Slime11" parent="Objects" instance=ExtResource("9_slime")]
+[node name="Slime10" parent="Objects" instance=ExtResource("9_slime")]
 position = Vector2(40395, 520)
 patrol_distance = 60.0
 

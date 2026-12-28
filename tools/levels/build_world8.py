@@ -24,6 +24,7 @@ class SpaceLevel(NightLevel):
         "hole": ("PackedScene", "res://scenes/objects/black_hole.tscn"),
         "saucer": ("PackedScene", "res://scenes/actors/enemies/saucer.tscn"),
         "ring": ("PackedScene", "res://scenes/objects/boost_ring.tscn"),
+        "crystal": ("PackedScene", "res://scenes/actors/enemies/crystal_alien.tscn"),
     }
 
     def __init__(self, number, name, energy, gravity=GRAVITY):
@@ -93,8 +94,8 @@ class SpaceLevel(NightLevel):
         self.x += width
 
     def _obj(self, kind, x, y, **props):
-        if kind == "hedgehog":   # owners, 28 Dec 2026: no hedgehogs in space — a space slime walks there instead
-            kind = "slime"
+        if kind == "hedgehog":   # owners, 28 Dec 2026: no hedgehogs in space — the CRYSTAL ALIEN instead
+            kind = "crystal"      # (the hedgehog's code: its crystal spikes can't be stomped, jump over it)
         super()._obj(kind, x, y, **props)
 
     def _flyer(self, x, y, reach, time=2.4):

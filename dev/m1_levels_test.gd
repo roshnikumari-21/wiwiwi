@@ -381,7 +381,7 @@ func _wind_run(id: String, path: String, name: String) -> void:
 	var x0: float = zone.global_position.x
 	var x1: float = x0 + zone.width
 	for o in level.get_node("Objects").get_children():
-		if (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("bat.tscn")) \
+		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) or o.scene_file_path.ends_with("bat.tscn")) \
 				and o.global_position.x > x0 - 300.0 and o.global_position.x < x1 + 300.0:
 			o.queue_free()
 	await _frames(80)
@@ -443,7 +443,7 @@ func _saucer_pass(id: String, path: String, name: String) -> void:
 	var x0: float = sc._home.x
 	var reach: float = sc.patrol_range
 	for o in level.get_node("Objects").get_children():
-		if (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn")) and absf(o.global_position.x - x0) < reach + 700.0:
+		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn"))) and absf(o.global_position.x - x0) < reach + 700.0:
 			o.queue_free()
 	await _frames(80)
 	gs.hearts = 3
@@ -479,7 +479,7 @@ func _hole_pass(id: String, path: String, name: String) -> void:
 	var bh = level.get_node("Objects/" + name)
 	var x0: float = bh.global_position.x
 	for o in level.get_node("Objects").get_children():   # the stretch's other enemies have their own checks
-		if (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn")) and absf(o.global_position.x - x0) < 700.0:
+		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn"))) and absf(o.global_position.x - x0) < 700.0:
 			o.queue_free()
 	await _frames(80)
 	gs.hearts = 3
@@ -503,7 +503,7 @@ func _crusher_pass(id: String, path: String, name: String) -> void:
 	var C = load("res://scenes/objects/crusher.gd")
 	var x0: float = cr.global_position.x
 	for o in level.get_node("Objects").get_children():   # the stretch's other enemies have their own checks
-		if (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("bat.tscn")) \
+		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) or o.scene_file_path.ends_with("bat.tscn")) \
 				and absf(o.global_position.x - x0) < 700.0:
 			o.queue_free()
 	await _frames(80)
@@ -538,7 +538,7 @@ func _gate_pass(id: String, path: String, name: String) -> void:
 	for o in level.get_node("Objects").get_children():
 		if o.scene_file_path.ends_with("gate_switch.tscn") and o.link == gate.link:
 			sw = o
-		elif (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("bat.tscn") \
+		elif (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) or o.scene_file_path.ends_with("bat.tscn") \
 				or o.scene_file_path.ends_with("fire_vent.tscn")) and o.global_position.x > sw_x(level, gate) - 300.0 and o.global_position.x < gate.global_position.x + 300.0:
 			o.queue_free()
 	await _frames(80)
@@ -573,7 +573,7 @@ func _belt_run(id: String, path: String, name: String) -> void:
 	var x0: float = belt.global_position.x
 	var x1: float = x0 + belt.width
 	for o in level.get_node("Objects").get_children():
-		if (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("bat.tscn") \
+		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) or o.scene_file_path.ends_with("bat.tscn") \
 				or o.scene_file_path.ends_with("spikes.tscn") or o.scene_file_path.ends_with("pinecone.tscn")) and o.global_position.x > x0 - 300.0 and o.global_position.x < x1 + 300.0:
 			o.queue_free()
 	await _frames(80)
@@ -602,7 +602,7 @@ func _chase_run(id: String, path: String, name: String) -> void:
 	var x0: float = liq.global_position.x
 	var x1: float = x0 + liq.width
 	for o in level.get_node("Objects").get_children():   # its enemies / rocks have their own checks
-		if (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("bat.tscn") \
+		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) or o.scene_file_path.ends_with("bat.tscn") \
 				or o.scene_file_path.ends_with("pinecone.tscn") or o.scene_file_path.ends_with("fire_vent.tscn")) and o.global_position.x > x0 and o.global_position.x < x1:
 			o.queue_free()
 	await _frames(80)
@@ -847,7 +847,7 @@ func _flyer_pass(id: String, path: String, name: String) -> void:
 	for o in level.get_node("Objects").get_children():
 		if o.scene_file_path.ends_with("water.tscn") and home.x > o.global_position.x and home.x < o.global_position.x + o.width:
 			pit = o
-		elif o != bat and (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn")) \
+		elif o != bat and (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn"))) \
 				and absf(o.global_position.x - home.x) < 900.0:
 			o.queue_free()
 	await _frames(80)

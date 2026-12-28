@@ -223,6 +223,7 @@ func _first_key(node: Node) -> String:
 		"hopper_slime": return "FIRST_HOPPER"
 		"bump_crate": return "FIRST_CRATE"
 		"hedgehog": return "FIRST_HEDGEHOG"
+		"crystal_alien": return "FIRST_CRYSTAL"
 		"penguin": return "FIRST_PENGUIN"
 		"mole": return "FIRST_MOLE"
 		"bat": return "FIRST_BAT"
@@ -296,7 +297,7 @@ const CAT_LIGHT := 340.0     ## px of light around the cat
 const SMALL_GLOW := 120.0    ## px of glow around each hazard / enemy / coin
 const MAX_LIGHTS := 32
 const PLATFORM_GLOW := 190.0   ## px of glow around a moonbeam, plank or crumbling tile (where she lands)
-const GLOWS := ["fire_vent", "ember_hopper", "black_hole", "saucer", "boost_ring", "spikes", "pinecone", "hedgehog", "mushroom", "moonbeam", "moving_platform", "crumble_tile", "bump_crate", "milk_bowl"]
+const GLOWS := ["fire_vent", "ember_hopper", "black_hole", "saucer", "boost_ring", "spikes", "pinecone", "hedgehog", "crystal_alien", "mushroom", "moonbeam", "moving_platform", "crumble_tile", "bump_crate", "milk_bowl"]
 const PLATFORMS := ["moonbeam", "moving_platform", "crumble_tile"]
 var _dark_zones: Array = []
 var _glow_nodes: Array = []   ## [node, glow radius]: what keeps a glow in the dark, in priority order
