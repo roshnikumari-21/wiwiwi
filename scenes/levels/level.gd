@@ -331,6 +331,8 @@ func _setup_darkness() -> void:
 	mat.shader = preload("res://scenes/levels/backgrounds/darkness.gdshader")
 	if theme == "volcano":   # inside the mountain: a warm, smoky dark, not night blue
 		mat.set_shader_parameter("night", Vector3(0.09, 0.03, 0.05))
+	elif theme == "space":   # inside the space station: a deep violet dark
+		mat.set_shader_parameter("night", Vector3(0.06, 0.03, 0.12))
 	_dark_rect.material = mat
 	_dark_rect.visible = false
 	layer.add_child(_dark_rect)

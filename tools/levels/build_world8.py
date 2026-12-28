@@ -25,6 +25,7 @@ class SpaceLevel(NightLevel):
         "saucer": ("PackedScene", "res://scenes/actors/enemies/saucer.tscn"),
         "ring": ("PackedScene", "res://scenes/objects/boost_ring.tscn"),
         "crystal": ("PackedScene", "res://scenes/actors/enemies/crystal_alien.tscn"),
+        "lamp": ("PackedScene", "res://scenes/objects/crystal_light.tscn"),
     }
 
     def __init__(self, number, name, energy, gravity=GRAVITY):
@@ -53,12 +54,14 @@ class SpaceLevel(NightLevel):
         self.h -= rise
         self.flat(length, **kw)
 
-    def flat(self, length, holes=(), saucers=(), _busy=(), **kw):
+    def flat(self, length, holes=(), saucers=(), lamps=(), _busy=(), **kw):
         """holes: x of BLACK HOLES floating HOLE_UP px over this stretch (walk under: safe; jump near: pulled
         in) — each with a little arc of coins beside it, to tempt. saucers: (x, reach, offset s) SAUCER
         ALIENS hovering SAUCER_UP px over it, reach px either side (they drop star blobs: step aside;
         bonk them from above)."""
         x, h = self.x, self.h
+        for lx in lamps:   # glowing crystal lamps (light in the space station's dark)
+            self._obj("lamp", x + lx, h, look="space")
         for sx, reach, off in saucers:
             self._obj("saucer", x + sx, h - self.SAUCER_UP, patrol_range=float(reach), offset=float(off),
                       above=float(self.SAUCER_UP))
@@ -304,7 +307,41 @@ def level_5():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5}
+def level_6():
+    L = SpaceLevel(6, "Space Station", 0.7)   # inside the cosy space station: dark corridors, moving walkways, pistons
+    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.gap(380)
+    L.flat(1400, flag=150, dark=7400, lamps=(600, 1200))  # into the station: the first dark corridor
+    L.conveyor(2200, 230, lamps=(300, 1900), slimes=[(1100, 80)])   # TWIST: a moving walkway, with her
+    L.flat(1800, crushers=[900], lamps=(400, 1400), coins=(300, 1500))       # TWIST: a piston slamming down
+    L.flat(1300, holes=[650], lamps=(200, 1100))
+    L.ring_gap(1600)                                      # (the rings glow in the dark)
+    L.flat(1300, milk=600, lamps=(300, 1000))             # out of the dark
+    L.up(340, 1300, hedgehogs=[(800, 120)])
+    L.down(340, 1400, flag=150)
+    L.falling_row(3, gap=200)
+    L.flat(1700, saucers=[(950, 300, 0)], coins=(500, 950, 1400))
+    L.flat(1400, flag=150, dark=8600, lamps=(600, 1200))  # the long corridor: the yarn inside
+    L.conveyor(2200, -230, lamps=(300, 1900), slimes=[(1100, 80)])  # a walkway against her
+    L.flat(2000, crushers=[700, 1300], lamps=(300, 1000, 1700), coins=(1000, 1800))     # two pistons
+    L.sky_route(3000, low={"holes": [1500]}, coins=7, yarn=True)   # the yarn up high, a black hole below
+    L.flat(1300, lamps=(300, 1000), coins=(650,))
+    L.flat(1300, milk=900)
+    L.gap(500)
+    L.flat(1400, flag=150, crates=[(800, 260, 3, False)])
+    L.planks(3)
+    L.flat(1400, flag=150, dark=6400, lamps=(600, 1200))  # the last corridor
+    L.conveyor(2000, 260, lamps=(300, 1700), saucers=[(1000, 300, 0)])   # a fast walkway, a saucer overhead
+    L.flat(1800, crushers=[600, 1200], lamps=(300, 900, 1500), coins=(900, 1600))
+    L.flat(1300, coins=(400, 900), lamps=(250, 1050))
+    L.ring_gap(2000, path=((700, 420),))
+    L.shooting_star(1500)
+    L.gap(300)
+    L.finish(1100)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

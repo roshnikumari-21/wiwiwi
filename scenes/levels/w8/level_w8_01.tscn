@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/saucer.tscn" id="32_saucer"]
 [ext_resource type="PackedScene" path="res://scenes/objects/boost_ring.tscn" id="33_ring"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/crystal_alien.tscn" id="34_crystal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crystal_light.tscn" id="35_lamp"]
 
 [node name="LevelW8_01" instance=ExtResource("1_base")]
 level_id = "w8_01"
