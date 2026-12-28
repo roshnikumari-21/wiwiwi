@@ -31,7 +31,8 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/auto_scroll.tscn" id="29_scroll"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/guardian.tscn" id="30_guardian"]
 [ext_resource type="PackedScene" path="res://scenes/objects/shooting_star.tscn" id="31_star"]
-[ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="32_switch"]
+[ext_resource type="PackedScene" path="res://scenes/objects/bat_flock.tscn" id="32_flock"]
+[ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="33_switch"]
 
 [node name="LevelW6_01" instance=ExtResource("1_base")]
 level_id = "w6_01"

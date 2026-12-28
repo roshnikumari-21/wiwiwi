@@ -33,7 +33,7 @@ func _physics_process(delta: float) -> void:
 			if cat and cat.global_position.x > global_position.x - 150.0 and absf(cat.global_position.y - global_position.y) < 500.0:
 				state = State.STREAK
 				_t = 0.0
-				AudioManager.play_sfx("sfx_yarn", 0.5)
+				AudioManager.play_sfx("sfx_star", 1.2)
 		State.STREAK:
 			var k := minf(_t / STREAK_TIME, 1.0)
 			_star = START.lerp(POP, k * k * (3.0 - 2.0 * k))

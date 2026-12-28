@@ -57,6 +57,7 @@ class NightLevel(SnowLevel):
         "scroll": ("PackedScene", "res://scenes/objects/auto_scroll.tscn"),
         "guardian": ("PackedScene", "res://scenes/actors/enemies/guardian.tscn"),
         "star": ("PackedScene", "res://scenes/objects/shooting_star.tscn"),
+        "flock": ("PackedScene", "res://scenes/objects/bat_flock.tscn"),
         "switch": ("PackedScene", "res://scenes/objects/gate_switch.tscn"),
     }
 
@@ -233,6 +234,17 @@ class NightLevel(SnowLevel):
         x0, h0 = self._scroll
         self._obj("scroll", x0, h0, width=float(self.x - x0), speed=float(speed), look="lava" if self.world == 7 else "moon")
 
+    def flock_begin(self):
+        """A twist, THE BAT FLOCK CHASE: from here to flock_end() a swarm of bats sweeps in from behind —
+        keep running (like the auto-scroll: only pieces you can keep moving through; a flag just before)."""
+        self._flock = (self.x, self.h)
+        self._no_flyer = True   # no bats over its pits: the swarm is enough
+
+    def flock_end(self, speed=380.0):
+        x0, h0 = self._flock
+        self._no_flyer = False
+        self._obj("flock", x0, h0, width=float(self.x - x0), speed=float(speed))
+
     def chase_begin(self):
         """A twist, THE CHASE: everything built until chase_end() is a climb with lava / flood water rising
         behind her (it starts when she gets here; put a flag just before)."""
@@ -334,11 +346,17 @@ def level_2():
     L.flat(1300, flag=150, milk=900)
     L.bobbers(3)
     L.flat(1200, coins=(300, 600, 900), fireflies=[(600, 320)])
-    L.crumble_bridge(3)
-    L.flat(1300, slimes=[(650, 70)])
     L.moonbeams(3, wave=0.4)
-    L.flat(1000, coins=(300, 600))
+    L.flat(1000, flag=150, coins=(500, 750))
+    L.flock_begin()                                      # TWIST: the bat flock chase — run!
+    L.flat(900, coins=(300, 600))
+    L.crumble_bridge(3)
+    L.flat(1300, slimes=[(650, 70)], coins=(300, 1000))
     L.gap(220)
+    L.flat(1100, coins=(400, 700))
+    L.gap(200)
+    L.flat(800)
+    L.flock_end()
     L.finish(1100)
     return L
 

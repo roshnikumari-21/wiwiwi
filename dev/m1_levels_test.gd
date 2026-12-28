@@ -212,7 +212,7 @@ func _crossings(data) -> void:
 	for r_name in chases:
 		await _chase_run(id, data.scene_path, r_name)
 	var aprobe = load(data.scene_path).instantiate()
-	var scrolls: Array = aprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("auto_scroll.tscn")).map(func(o): return String(o.name))
+	var scrolls: Array = aprobe.get_node("Objects").get_children().filter(func(o): return (o.scene_file_path.ends_with("auto_scroll.tscn") or o.scene_file_path.ends_with("bat_flock.tscn"))).map(func(o): return String(o.name))
 	aprobe.free()
 	for a_name in scrolls:
 		await _scroll_run(id, data.scene_path, a_name)
@@ -607,7 +607,7 @@ func _scroll_run(id: String, path: String, name: String) -> void:
 	Input.action_release("move_right")
 	Input.action_release("jump")
 	var ok: bool = pushed and player.global_position.x > x1 + 100.0 and gs.hearts == 3
-	_check("%s: rode the auto-scroll at x %d to its end, no heart lost" % [id, int(x0)], ok, [pushed, player.global_position, gs.hearts])
+	_check("%s: %s at x %d: ran it to its end, no heart lost" % [id, "outran the bat flock" if sc is BatFlock else "rode the auto-scroll", int(x0)], ok, [pushed, player.global_position, gs.hearts])
 	level.queue_free()
 	await _frames(2)
 

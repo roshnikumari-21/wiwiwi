@@ -7,6 +7,7 @@ extends SceneTree
 ## Conveyor ground: it carries her; walking against it is slow going.
 ## Switch gates: closed stops her; land on the switch (or hit it with yarn) → open; time's up → shut.
 ## Crushers: hang calm, angry when she's under, slam, hurt only if she's under it while it falls.
+## The bat flock: a warning, then a swarm from behind; it reaches a cat who stands still.
 ## Shooting stars: when she comes, a star streaks, pops and drops bonus coins (count both sides) that fade later.
 ## Guardians: the arena closes; while dizzy a stomp or a yarn ball is a hit; 3 hits beat it; otherwise it hurts.
 ## Run: godot --headless --path . --script res://dev/m14_twists_test.gd
@@ -295,6 +296,25 @@ func _run() -> void:
 	cat.global_position = Vector2(3200, 895)
 	await create_timer(3.5).timeout
 	_check("the rest blink away", st.coins_left() == 0 and st.state == S.State.DONE, [st.coins_left(), st.state])
+	# the bat flock (6-2): she starts the stretch → the warning (no bats yet) → the swarm sweeps in; standing
+	# still, it reaches her (hurt); running, she stays ahead
+	await create_timer(2.0).timeout   # (let the guardian's hurt finish: she goes back to the start)
+	var B = load("res://scenes/objects/bat_flock.gd")
+	var fl = load("res://scenes/objects/bat_flock.tscn").instantiate()
+	fl.position = Vector2(5000, 900)
+	fl.width = 3000.0
+	cat.global_position = Vector2(4700, 895)
+	level.get_node("Objects").add_child(fl)
+	await _frames(10)
+	_check("before the stretch: the bats wait", fl.state == B.State.WAIT, fl.state)
+	cat.global_position = Vector2(5200, 895)
+	await _frames(10)
+	var h0: int = ghurts[0]
+	_check("she starts it: the warning, no swarm yet", fl.state == B.State.WARN and not fl.active, fl.state)
+	await create_timer(1.6).timeout
+	_check("then the swarm sweeps in, behind her", fl.state == B.State.CHASE and fl.edge < cat.global_position.x, [fl.state, fl.edge])
+	await create_timer(2.5).timeout
+	_check("standing still: it reaches her", ghurts[0] > h0, ghurts[0])
 	DirAccess.remove_absolute("user://twists_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)

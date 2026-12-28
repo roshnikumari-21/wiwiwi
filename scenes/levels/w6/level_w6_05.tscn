@@ -31,7 +31,8 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/auto_scroll.tscn" id="29_scroll"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/guardian.tscn" id="30_guardian"]
 [ext_resource type="PackedScene" path="res://scenes/objects/shooting_star.tscn" id="31_star"]
-[ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="32_switch"]
+[ext_resource type="PackedScene" path="res://scenes/objects/bat_flock.tscn" id="32_flock"]
+[ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="33_switch"]
 
 [node name="LevelW6_05" instance=ExtResource("1_base")]
 level_id = "w6_05"
@@ -459,7 +460,7 @@ position = Vector2(12120, 840)
 [node name="Coin24" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(13320, 840)
 
-[node name="Switch1" parent="Objects" instance=ExtResource("32_switch")]
+[node name="Switch1" parent="Objects" instance=ExtResource("33_switch")]
 position = Vector2(13870, 900)
 link = 1
 
@@ -610,7 +611,7 @@ position = Vector2(23160, 900)
 [node name="Checkpoint3" parent="Objects" instance=ExtResource("5_flag")]
 position = Vector2(22410, 900)
 
-[node name="Switch2" parent="Objects" instance=ExtResource("32_switch")]
+[node name="Switch2" parent="Objects" instance=ExtResource("33_switch")]
 position = Vector2(23810, 900)
 link = 2
 
