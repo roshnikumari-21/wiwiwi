@@ -252,7 +252,7 @@ look = "space"
 
 [node name="Saucer1" parent="Objects" instance=ExtResource("32_saucer")]
 position = Vector2(4480, 600)
-patrol_range = 200.0
+patrol_range = 150.0
 patrol_time = 3.0
 offset = 1.0
 above = 300.0
@@ -430,7 +430,7 @@ position = Vector2(19100, 830)
 
 [node name="Saucer3" parent="Objects" instance=ExtResource("32_saucer")]
 position = Vector2(20060, 600)
-patrol_range = 200.0
+patrol_range = 150.0
 patrol_time = 3.0
 offset = 2.0
 above = 300.0
@@ -546,7 +546,7 @@ position = Vector2(27600, 830)
 
 [node name="Saucer4" parent="Objects" instance=ExtResource("32_saucer")]
 position = Vector2(28110, 600)
-patrol_range = 200.0
+patrol_range = 150.0
 patrol_time = 3.0
 offset = 1.0
 above = 300.0

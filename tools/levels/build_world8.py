@@ -103,10 +103,18 @@ class SpaceLevel(NightLevel):
 
     def _flyer(self, x, y, reach, time=2.4):
         """World 8's flyers are SAUCER ALIENS, from 8-5 on (where they're met); none before."""
-        if self.number >= 5:
-            reach = min(reach, 200)   # (its path keeps clear of landings: her floaty jumps land further on)
+        if self.number >= 5 and not getattr(self, "_drifting", False):   # (none in a drift: keep moving there)
+            reach = min(reach, 150)   # (its path keeps clear of landings: her floaty jumps land further on)
             self._obj("saucer", x, y - (self.SAUCER_UP - 220), patrol_range=float(reach), patrol_time=float(time) * 1.25,
                       offset=float((x // 97) % 3), above=float(self.SAUCER_UP))
+
+    def scroll_begin(self):
+        self._drifting = True
+        super().scroll_begin()
+
+    def scroll_end(self, *a, **kw):
+        self._drifting = False
+        super().scroll_end(*a, **kw)
 
     def moonbeams(self, *a, **kw):
         raise NotImplementedError("moonbeams stay in World 6")
@@ -421,7 +429,44 @@ def level_8():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8}
+def level_9():
+    L = SpaceLevel(9, "The Big Comet", 0.65)   # the hardest and longest: onto the big comet, its Star Slime waiting at the end
+    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.gap(420)
+    L.flat(1700, saucers=[(950, 300, 0)], coins=(500, 950, 1400))
+    L.ring_gap(2400, path=((500, 420), (1300, 300)))
+    L.flat(1400, flag=150, milk=900, _busy=[1400])
+    L.hole_row(3, gap=850)
+    L.falling_row(5, gap=200)
+    L.flat(1700, slimes=[(1000, 80)])
+    L.up(380, 1300, hedgehogs=[(800, 120)])
+    L.down(380, 1400, flag=150)
+    L.flat(2400, wind=(2400, -260), holes=[1200], coins=(500, 1900))   # a headwind under a black hole
+    L.gap(500)
+    L.flat(1500, coins=(600, 1000))
+    L.flat(1400, flag=150, dark=6400, lamps=(600, 1200))  # through the comet's dark heart
+    L.conveyor(2200, 230, lamps=(300, 1900), slimes=[(1100, 80)])
+    L.flat(1800, crushers=[700, 1200], lamps=(300, 1000, 1600), coins=(950,))
+    L.flat(1300, holes=[650], lamps=(200, 1100))
+    L.flat(1300, milk=600, lamps=(300, 1000))
+    L.sky_route(3000, low={"saucers": [(1500, 400, 0)]}, coins=7, yarn=True)   # the yarn up high, a saucer below
+    L.flat(1300, flag=150, coins=(600, 900))
+    L.scroll_begin()                                      # the comet's tail: a fast drift
+    L.flat(1000, coins=(300, 700))
+    L.falling_row(4, gap=200)
+    L.flat(1300, holes=[700])
+    L.gap(480)
+    L.flat(1400, coins=(400, 900))
+    L.scroll_end(speed=330.0)
+    L.ring_gap(2800, path=((500, 460), (1200, 260), (1900, 440)))
+    L.flat(1400, coins=(800,), _busy=[1400])
+    L.guardian_arena()                                    # TWIST: the guardian — the Star Slime
+    L.gap(300)
+    L.finish(1100)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8, 9: level_9}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

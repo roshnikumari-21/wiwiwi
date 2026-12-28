@@ -15,7 +15,8 @@ from pipeline import ART, RAW, find_sprites
 
 BODY_WIDTH = 260
 POSES = ["stand", "crouch", "air", "land", "dizzy"]
-SHEETS = {"moon": "Pastel Moon Slime Animation Sequence.png", "magma": "Chibi Lava Slime Boss Sprite Sheet.png"}
+SHEETS = {"moon": "Pastel Moon Slime Animation Sequence.png", "magma": "Chibi Lava Slime Boss Sprite Sheet.png",
+          "star": "Galactic Slime Boss Sprite Sheet.png"}   # World 8's Star Slime (28 Dec 2026)
 
 
 def main():

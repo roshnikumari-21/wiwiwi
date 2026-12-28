@@ -234,7 +234,7 @@ position = Vector2(1915, 620)
 
 [node name="Saucer1" parent="Objects" instance=ExtResource("32_saucer")]
 position = Vector2(2780, 600)
-patrol_range = 200.0
+patrol_range = 150.0
 patrol_time = 3.0
 offset = 1.0
 above = 300.0
@@ -514,7 +514,7 @@ position = Vector2(24815, 830)
 
 [node name="Saucer3" parent="Objects" instance=ExtResource("32_saucer")]
 position = Vector2(25975, 600)
-patrol_range = 200.0
+patrol_range = 150.0
 patrol_time = 3.0
 offset = 0.0
 above = 300.0

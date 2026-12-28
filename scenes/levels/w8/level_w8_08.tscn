@@ -220,7 +220,7 @@ look = "stardust"
 
 [node name="Saucer1" parent="Objects" instance=ExtResource("32_saucer")]
 position = Vector2(3180, 600)
-patrol_range = 200.0
+patrol_range = 150.0
 patrol_time = 3.0
 offset = 2.0
 above = 300.0

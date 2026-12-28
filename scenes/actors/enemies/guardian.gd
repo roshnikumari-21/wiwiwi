@@ -7,17 +7,17 @@ extends Node2D
 ##   the moment to hit it — land on it, or throw a yarn ball) -> STAND ...
 ## Touching it any other time (except while it's dizzy) hurts; landing on it when it isn't dizzy just bounces her off. Three hits and
 ## it's beaten: it pops in a burst of coins and the way on opens. Each hit makes it a little quicker.
-## Origin = on the arena floor, in its middle. `look`: "moon" (World 6) or "magma" (World 7).
+## Origin = on the arena floor, in its middle. `look`: "moon" (World 6), "magma" (World 7) or "star" (World 8).
 
 enum State { WAIT, STAND, CROUCH, JUMP, LAND, DIZZY, HURT, BEATEN }
 
-@export_enum("moon", "magma") var look: String = "magma"
+@export_enum("moon", "magma", "star") var look: String = "magma"   ## star: World 8's Star Slime
 @export var arena: float = 2200.0       ## px wide (centred on the origin)
 @export var hits_needed: int = 3
 
 const ART := "res://assets/art/enemies/guardian/%s_%s.png"
-const BOTTOM := {"moon": 280.0, "magma": 262.0}   ## the body's bottom row in its pictures (make_guardian.py)
-const CENTRE := {"moon": 200.0, "magma": 197.0}
+const BOTTOM := {"moon": 280.0, "magma": 262.0, "star": 273.0}   ## the body's bottom row in its pictures (make_guardian.py)
+const CENTRE := {"moon": 200.0, "magma": 197.0, "star": 175.0}
 const HALF := 120.0       ## px: half its body's width
 const HEIGHT := 200.0     ## px: its body's height
 const SPOT := 520.0       ## px from the middle: where it lands, left and right in turn
@@ -225,7 +225,7 @@ func yarn_target() -> Vector2:
 
 ## The shockwave: dust (moon) or embers (magma) rolling along the ground both ways.
 func _draw() -> void:
-	var c := Color(0.85, 0.88, 1.0, 0.9) if look == "moon" else Color(1.0, 0.55, 0.15, 0.95)
+	var c: Color = {"moon": Color(0.85, 0.88, 1.0, 0.9), "star": Color(1.0, 0.9, 0.5, 0.95)}.get(look, Color(1.0, 0.55, 0.15, 0.95))
 	if _closed:   # the arena's walls: shimmering curtains, so she sees why she can't leave
 		for x in [-arena * 0.5, arena * 0.5]:
 			for k in 3:
