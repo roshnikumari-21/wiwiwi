@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/bat_flock.tscn" id="31_flock"]
 [ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="32_switch"]
 [ext_resource type="PackedScene" path="res://scenes/objects/black_hole.tscn" id="33_hole"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/saucer.tscn" id="34_saucer"]
 
 [node name="LevelW8_00" instance=ExtResource("1_base")]
 level_id = "w8_00"
@@ -102,16 +103,26 @@ theme = "space"
 
 [node name="Ground12" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(13405, 900)
-size = Vector2(1200, 400)
+size = Vector2(2000, 400)
 theme = "space"
 
 [node name="Ground13" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(14605, 900)
+position = Vector2(15405, 900)
+size = Vector2(1800, 400)
+theme = "space"
+
+[node name="Ground14" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(17205, 900)
+size = Vector2(1200, 400)
+theme = "space"
+
+[node name="Ground15" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(18405, 900)
 size = Vector2(1900, 400)
 theme = "space"
 
 [node name="RightWall" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(16505, -200)
+position = Vector2(20305, -200)
 size = Vector2(128, 1500)
 theme = "space"
 
@@ -254,33 +265,45 @@ position = Vector2(12475, 760)
 [node name="Coin23" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(13135, 760)
 
+[node name="Saucer1" parent="Objects" instance=ExtResource("34_saucer")]
+position = Vector2(14405, 600)
+patrol_range = 400.0
+offset = 0.0
+above = 300.0
+
+[node name="Saucer2" parent="Objects" instance=ExtResource("34_saucer")]
+position = Vector2(16305, 600)
+patrol_range = 300.0
+offset = 1.5
+above = 300.0
+
 [node name="Yarnball2" parent="Objects" instance=ExtResource("21_yarnball")]
-position = Vector2(13545, 830)
+position = Vector2(17345, 830)
 
 [node name="Slime3" parent="Objects" instance=ExtResource("9_slime")]
-position = Vector2(14005, 900)
+position = Vector2(17805, 900)
 patrol_distance = 200.0
 
 [node name="Coin24" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(14005, 670)
+position = Vector2(17805, 670)
 
 [node name="Mushroom1" parent="Objects" instance=ExtResource("12_mushroom")]
-position = Vector2(14005, 900)
+position = Vector2(17805, 900)
 
 [node name="Coin25" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(14005, 620)
+position = Vector2(17805, 620)
 
 [node name="Coin26" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(14005, 480)
+position = Vector2(17805, 480)
 
 [node name="Coin27" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(14755, 840)
+position = Vector2(18555, 840)
 
 [node name="Coin28" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(14905, 840)
+position = Vector2(18705, 840)
 
 [node name="Coin29" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(15055, 840)
+position = Vector2(18855, 840)
 
 [node name="GoalGirl" parent="Objects" instance=ExtResource("6_girl")]
-position = Vector2(15305, 900)
+position = Vector2(19105, 900)

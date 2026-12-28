@@ -22,6 +22,7 @@ class SpaceLevel(NightLevel):
         **{k: v for k, v in NightLevel.RES.items() if k != "moonbeam"},
         "slime": ("PackedScene", "res://scenes/actors/enemies/space_slime.tscn"),
         "hole": ("PackedScene", "res://scenes/objects/black_hole.tscn"),
+        "saucer": ("PackedScene", "res://scenes/actors/enemies/saucer.tscn"),
     }
 
     def __init__(self, number, name, energy, gravity=GRAVITY):
@@ -49,16 +50,22 @@ class SpaceLevel(NightLevel):
         self.h -= rise
         self.flat(length, **kw)
 
-    def flat(self, length, holes=(), _busy=(), **kw):
+    def flat(self, length, holes=(), saucers=(), _busy=(), **kw):
         """holes: x of BLACK HOLES floating HOLE_UP px over this stretch (walk under: safe; jump near: pulled
-        in) — each with a little arc of coins beside it, to tempt."""
+        in) — each with a little arc of coins beside it, to tempt. saucers: (x, reach, offset s) SAUCER
+        ALIENS hovering SAUCER_UP px over it, reach px either side (they drop star blobs: step aside;
+        bonk them from above)."""
         x, h = self.x, self.h
+        for sx, reach, off in saucers:
+            self._obj("saucer", x + sx, h - self.SAUCER_UP, patrol_range=float(reach), offset=float(off),
+                      above=float(self.SAUCER_UP))
         for hx in holes:
             self._obj("hole", x + hx, h - self.HOLE_UP, above=float(self.HOLE_UP))
             self.coins((x + hx - 330, h - 140), (x + hx + 330, h - 140))
-        super().flat(length, _busy=list(_busy) + list(holes), **kw)
+        super().flat(length, _busy=list(_busy) + list(holes) + [s[0] for s in saucers], **kw)
 
     HOLE_UP = 280
+    SAUCER_UP = 300
 
     def hole_row(self, n, gap=900, lead=600, tail=600, **kw):
         """n black holes `gap` px apart over one long stretch: walk the line under them."""
@@ -85,6 +92,8 @@ def demo():
     L.gap(520)
     L.flat(1600, holes=[800])                             # a black hole: walk under it
     L.hole_row(3)
+    L.flat(2000, saucers=[(1000, 400, 0)])                # a saucer alien: watch for its glow
+    L.flat(1800, saucers=[(900, 300, 1.5)])
     L.flat(1200, mushroom=600)
     L.finish(900)
     return L

@@ -201,6 +201,11 @@ func _crossings(data) -> void:
 	hprobe.free()
 	for h_name in holes:
 		await _hole_pass(id, data.scene_path, h_name)
+	var uprobe = load(data.scene_path).instantiate()
+	var saucers: Array = uprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("saucer.tscn")).map(func(o): return String(o.name))
+	uprobe.free()
+	for u_name in saucers:
+		await _saucer_pass(id, data.scene_path, u_name)
 	var gprobe = load(data.scene_path).instantiate()
 	var gates: Array = gprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("gate.tscn")).map(func(o): return String(o.name))
 	gprobe.free()
@@ -393,6 +398,45 @@ func _wind_run(id: String, path: String, name: String) -> void:
 
 ## A crusher (a twist): like a player, walk up to it; when it gets angry, stop and wait for the slam,
 ## then run on past while it sits and winds back up. No heart lost.
+## World 8: a saucer alien: like a player, walk on under it, waiting while it glows just ahead of her
+## or a blob is falling in front of her; a glow right over her or behind her: keep running.
+func _saucer_pass(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var sc = level.get_node("Objects/" + name)
+	var U = load("res://scenes/actors/enemies/saucer.gd")
+	var x0: float = sc._home.x
+	var reach: float = sc.patrol_range
+	for o in level.get_node("Objects").get_children():
+		if (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("hedgehog.tscn")) and absf(o.global_position.x - x0) < reach + 700.0:
+			o.queue_free()
+	await _frames(80)
+	gs.hearts = 3
+	await _place(player, Vector2(x0 - reach - 450.0, sc.global_position.y + sc.above - 5.0))
+	var waited := 0
+	for i in 1500:
+		await physics_frame
+		var px: float = player.global_position.x
+		var stop := false
+		if sc.mode == U.Mode.GLOW and sc.global_position.x - px > 0.0 and sc.global_position.x - px < 260.0:
+			stop = true   # it's about to drop just ahead: wait
+		for b in sc._blobs:
+			if is_instance_valid(b) and b.global_position.x - px > -60.0 and b.global_position.x - px < 220.0:
+				stop = true   # a blob falling in front of her: let it land
+		if stop:
+			Input.action_release("move_right")
+			waited += 1
+		else:
+			Input.action_press("move_right")
+		if px > x0 + reach + 450.0:
+			break
+	Input.action_release("move_right")
+	var ok: bool = player.global_position.x > x0 + reach + 450.0 and gs.hearts == 3
+	_check("%s: walked under the saucer at x %d (waited %d frames), no heart lost" % [id, int(x0), waited], ok, [player.global_position, gs.hearts])
+	level.queue_free()
+	await _frames(2)
+
 ## World 8: a black hole: like a player, walk the line under it at full speed (no jump near it).
 func _hole_pass(id: String, path: String, name: String) -> void:
 	var level = await _load(path)
