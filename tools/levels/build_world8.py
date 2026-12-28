@@ -104,6 +104,7 @@ class SpaceLevel(NightLevel):
     def _flyer(self, x, y, reach, time=2.4):
         """World 8's flyers are SAUCER ALIENS, from 8-5 on (where they're met); none before."""
         if self.number >= 5:
+            reach = min(reach, 200)   # (its path keeps clear of landings: her floaty jumps land further on)
             self._obj("saucer", x, y - (self.SAUCER_UP - 220), patrol_range=float(reach), patrol_time=float(time) * 1.25,
                       offset=float((x // 97) % 3), above=float(self.SAUCER_UP))
 
@@ -341,7 +342,54 @@ def level_6():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6}
+def level_7():
+    L = SpaceLevel(7, "Asteroid Drift", 0.7)   # drifting through the asteroid field: the screen moves on its own
+    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.gap(380)
+    L.flat(1400, slimes=[(800, 80)])
+    L.flat(1300, flag=150, milk=900)
+    L.scroll_begin()                                      # TWIST: the drift — keep moving
+    L.flat(1000, coins=(300, 700))
+    L.gap(400)
+    L.flat(900, coins=(450,))
+    L.falling_row(3, gap=200)
+    L.flat(1300, holes=[700])                             # a black hole on the way: stay on the ground
+    L.gap(450)
+    L.flat(900, coins=(300, 600))
+    L.crumble_bridge(3)
+    L.flat(1400, coins=(400, 900))
+    L.scroll_end()
+    L.ring_gap(2000, path=((700, 420),))
+    L.flat(1400, coins=(800,), _busy=[1400])               # (a calm landing after the rings: no extra slime)
+    L.up(340, 1300, hedgehogs=[(800, 120)])
+    L.down(340, 1400, flag=150)
+    L.flat(1700, saucers=[(950, 300, 0)], coins=(500, 950, 1400))
+    L.planks(3)
+    L.flat(1400, flag=150, crates=[(800, 260, 3, False)])
+    L.sky_route(3000, low={"slimes": [(1300, 80)]}, coins=7, yarn=True)   # the yarn up high
+    L.flat(1300, flag=150, milk=900)
+    L.scroll_begin()                                      # the long drift: faster
+    L.flat(1000, coins=(300, 700))
+    L.falling_row(4, gap=200)
+    L.flat(1100, slimes=[(700, 60)])
+    L.gap(500)
+    L.flat(1300, holes=[700])
+    L.gap(420)
+    L.flat(900, coins=(300, 600))
+    L.falling_row(3, gap=200)
+    L.flat(800, coins=(400,))
+    L.crumble_bridge(3)
+    L.flat(900, coins=(450,))
+    L.scroll_end(speed=330.0)
+    L.flat(1400, coins=(700,))
+    L.ring_gap(2400, path=((500, 420), (1300, 300)))
+    L.shooting_star(1500)
+    L.gap(300)
+    L.finish(1100)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

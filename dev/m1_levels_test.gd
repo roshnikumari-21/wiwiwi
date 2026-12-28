@@ -455,8 +455,9 @@ func _saucer_pass(id: String, path: String, name: String) -> void:
 		await physics_frame
 		var px: float = player.global_position.x
 		var stop := false
-		if sc.mode == U.Mode.GLOW and sc.global_position.x - px > 0.0 and sc.global_position.x - px < 260.0:
-			stop = true   # it's about to drop just ahead: wait
+		var ahead: float = sc.global_position.x - px
+		if sc.mode == U.Mode.GLOW and ahead > 110.0 and ahead < 320.0 and sc._until_drop > 0.0:
+			stop = true   # it's about to drop just ahead: wait (right over her or nearer: run on, she's past it in time)
 		for b in sc._blobs:
 			if is_instance_valid(b) and b.global_position.x - px > -60.0 and b.global_position.x - px < 220.0:
 				stop = true   # a blob falling in front of her: let it land
