@@ -389,7 +389,39 @@ def level_7():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7}
+def level_8():
+    L = SpaceLevel(8, "Solar Wind", 0.7)   # the solar wind: gusts of star dust push her, black holes pull — everything mixed
+    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.gap(380)
+    L.flat(2400, wind=(2400, -260), slimes=[(1200, 80)], coins=(600, 1800))   # TWIST: a headwind of star dust
+    L.flat(1400, flag=150, milk=900)
+    L.flat(2400, wind=(2400, 230), holes=[1200])          # a tailwind pushing her under a black hole
+    L.flat(1200, coins=(600,))
+    L.ring_gap(2000, path=((700, 420),))
+    L.flat(1400, coins=(800,), _busy=[1400])
+    L.up(340, 1300, hedgehogs=[(800, 120)])
+    L.down(340, 1400, flag=150)
+    L.falling_row(4, gap=200)
+    L.flat(1700, saucers=[(950, 300, 0)], coins=(500, 950, 1400))
+    L.flat(2600, wind=(2600, -280), saucers=[(1300, 300, 0.8)], coins=(500, 2100))   # a headwind under a saucer
+    L.gap(480)
+    L.flat(1400, flag=150, crates=[(800, 260, 3, False)])
+    L.sky_route(3000, low={"holes": [1500]}, coins=7, yarn=True)   # the yarn up high, a black hole below
+    L.flat(1300, flag=150, milk=900)
+    L.conveyor(2200, -230, slimes=[(1100, 80)])
+    L.flat(1800, crushers=[900], coins=(300, 1500))
+    L.planks(3)
+    L.flat(1400, flag=150, coins=(600, 900))
+    L.flat(2600, wind=(2600, 250), holes=[900, 1800])     # the last gust: a tailwind, two black holes
+    L.flat(1200, coins=(600,))
+    L.ring_gap(2400, path=((500, 420), (1300, 300)))
+    L.shooting_star(1500)
+    L.gap(300)
+    L.finish(1100)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

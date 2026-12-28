@@ -14,7 +14,7 @@ enum State { CALM, WARNING, GUST }
 @export var warn_time: float = 1.0
 @export var gust_time: float = 2.0
 @export var offset: float = 0.0
-@export_enum("leaves", "ash") var look: String = "leaves"
+@export_enum("leaves", "ash", "stardust") var look: String = "leaves"   ## stardust: World 8's solar wind
 
 var state := State.CALM
 var _time := 0.0
@@ -60,7 +60,7 @@ func _draw() -> void:
 	var centre := cam.get_screen_center_position() - global_position
 	var count := 8 if state == State.WARNING else _streaks.size()
 	var dir := signf(strength)
-	var colour := Color(0.85, 1.0, 0.85, 0.85) if look == "leaves" else Color(1.0, 0.88, 0.75, 0.85)
+	var colour := Color(0.85, 1.0, 0.85, 0.85) if look == "leaves" else (Color(0.95, 0.88, 1.0, 0.85) if look == "stardust" else Color(1.0, 0.88, 0.75, 0.85))
 	var t := Time.get_ticks_msec() / 1000.0
 	for i in count:
 		var s := _streaks[i]
@@ -73,6 +73,12 @@ func _draw() -> void:
 		if look == "leaves" and i % 2 == 0:   # a leaf tumbling at the front of the streak
 			draw_circle(p + bend, 9.0, Color(0.42, 0.78, 0.38, 0.95))
 			draw_circle(p + bend + Vector2(dir * 6.0, -4.0), 6.0, Color(0.6, 0.9, 0.5, 0.95))
+		elif look == "stardust" and i % 2 == 0:   # a little star tumbling along
+			var c := p + bend
+			for pt in 5:
+				var a1 := pt * TAU / 5.0 - PI / 2.0
+				draw_line(c, c + Vector2(cos(a1), sin(a1)) * 9.0, Color(1.0, 0.92, 0.55, 0.95), 3.0)
+			draw_circle(c, 3.5, Color(1.0, 1.0, 0.85, 1.0))
 		elif look == "ash" and i % 2 == 0:   # an ember
 			draw_circle(p + bend, 7.0, Color(1.0, 0.55, 0.2, 0.95))
 			draw_circle(p + bend, 3.5, Color(1.0, 0.92, 0.6, 1.0))

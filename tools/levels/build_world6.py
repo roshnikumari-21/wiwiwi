@@ -131,7 +131,7 @@ class NightLevel(SnowLevel):
         _busy = list(_busy) + list(crushers)
         if wind is not None:
             self._obj("wind", x, h, width=float(wind[0]), strength=float(wind[1]),
-                      look="ash" if self.world == 7 else "leaves")
+                      look="ash" if self.world == 7 else ("stardust" if self.world == 8 else "leaves"))
         if self.TOUGH:
             self._tough(length, kw, list(_busy) + [bx for bx, _ in bats])
             # a yarn ball to throw before every other stretch with enemies on it (owners, 27 Dec 2026)
