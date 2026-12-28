@@ -175,7 +175,41 @@ def level_1():
     return L
 
 
-LEVELS = {1: level_1}
+def level_2():
+    L = SpaceLevel(2, "Crater Hop", 0.8)   # across the big crater on drifting asteroid chunks that fall away
+    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.gap(360)
+    L.flat(1300, slimes=[(700, 80)])
+    L.falling_row(3, gap=200)                             # TWIST: falling asteroid chunks — land, hop on
+    L.flat(1500, coins=(500, 900))
+    L.up(340, 1300, hedgehogs=[(800, 120)])               # a crystal alien up on the rim
+    L.down(340, 1400, flag=150)
+    L.falling_row(4, gap=220)                             # a longer row
+    L.flat(1500, milk=300, spikes=[(1000, False)])
+    L.gap(480)
+    L.flat(1400, slimes=[(800, 80)])
+    L.planks(3)                                           # asteroid rafts
+    L.flat(1400, flag=150, crates=[(800, 260, 3, False)])
+    L.falling_row(5, gap=200)                             # five in a row: don't stop
+    L.flat(1700, slimes=[(1000, 70)])
+    L.sky_route(3000, low={"slimes": [(1300, 80)]}, coins=7, yarn=True)   # the yarn up high
+    L.flat(1300, flag=150, milk=900)
+    L.falling_row(3, gap=220)
+    L.flat(1600, coins=(500, 900), hedgehogs=[(1000, 120)])
+    L.gap(500)
+    L.flat(1500, spikes=[(900, False)])
+    L.falling_row(4, gap=220)
+    L.flat(1400, flag=150, crates=[(600, 260, 2, False)])
+    L.falling_row(6, gap=200)                             # the long last row over the crater's middle
+    L.shooting_star(1500)
+    L.up(360, 1200)
+    L.down(360, 1000, coins=(300, 600))
+    L.gap(300)
+    L.finish(1100)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

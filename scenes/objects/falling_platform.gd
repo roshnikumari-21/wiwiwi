@@ -9,7 +9,7 @@ extends Node2D
 enum State { IDLE, WOBBLE, FALL, GONE }
 
 @export var width: float = 260.0
-@export_enum("night", "volcano") var theme: String = "night"
+@export_enum("night", "volcano", "space") var theme: String = "night"
 @export var wobble_time: float = 0.5
 @export var back_time: float = 2.5   ## s before it grows back
 
