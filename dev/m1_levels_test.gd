@@ -607,7 +607,7 @@ func _scroll_run(id: String, path: String, name: String) -> void:
 	Input.action_release("move_right")
 	Input.action_release("jump")
 	var ok: bool = pushed and player.global_position.x > x1 + 100.0 and gs.hearts == 3
-	_check("%s: %s at x %d: ran it to its end, no heart lost" % [id, "outran the bat flock" if sc is BatFlock else "rode the auto-scroll", int(x0)], ok, [pushed, player.global_position, gs.hearts])
+	_check("%s: %s at x %d: ran it to its end, no heart lost" % [id, "outran the bat flock" if sc.scene_file_path.ends_with("bat_flock.tscn") else "rode the auto-scroll", int(x0)], ok, [pushed, player.global_position, gs.hearts])
 	level.queue_free()
 	await _frames(2)
 

@@ -18,6 +18,7 @@ const SNOW := "res://assets/art/tiles/snow/"
 const SAND := "res://assets/art/tiles/sand/"
 const NIGHT := "res://assets/art/tiles/night/"
 const VOLCANO := "res://assets/art/tiles/volcano/"
+const SPACE := "res://assets/art/tiles/space/"
 # Each kit's pieces and where the walkable line sits in them (printed by make_ground.py / make_town.py).
 const KITS := {
 	"meadow": {
@@ -159,6 +160,22 @@ const KITS := {
 		"deco_gap": Vector2(380, 760), "deco_sink": 6,
 		"outline": Color(0.2, 0.1, 0.12),
 	},
+	"space": {   # World 8 (tools/art_pipeline/make_space.py): pale moon-rock crust over lilac moon rock and crystals
+		"top": preload(SPACE + "ground_top.png"), "fill": preload(SPACE + "ground_fill.png"),
+		"cap_left": preload(SPACE + "ground_cap_left.png"), "cap_right": preload(SPACE + "ground_cap_right.png"),
+		"thin_left": preload(SPACE + "thin_left.png"), "thin_mid": preload(SPACE + "thin_mid.png"),
+		"thin_right": preload(SPACE + "thin_right.png"),
+		"decos": [
+			preload(SPACE + "deco_crystals.png"), preload(SPACE + "deco_flag.png"), preload(SPACE + "deco_rocket.png"),
+			preload(SPACE + "deco_dish.png"), preload(SPACE + "deco_rock.png"), preload(SPACE + "deco_plant.png"),
+		],
+		"top_surface": 19, "cap_surface": 24,
+		"cap_inset_left": 2, "cap_inset_right": 5,
+		"thin_side_surface": 5, "thin_mid_surface": 3,
+		"fill_from": 24,
+		"deco_gap": Vector2(420, 820), "deco_sink": 6,
+		"outline": Color(0.3, 0.2, 0.45),
+	},
 }
 const OUTLINE_FROM := 40
 const OUTLINE_WIDTH := 6.0
@@ -176,7 +193,7 @@ const OUTLINE_COLOR := Color(0.33, 0.2, 0.12)
 	set(value):
 		decorate = value
 		_rebuild()
-@export_enum("meadow", "town", "forest", "snow", "ice", "sand", "quicksand", "night", "volcano") var theme: String = "meadow":
+@export_enum("meadow", "town", "forest", "snow", "ice", "sand", "quicksand", "night", "volcano", "space") var theme: String = "meadow":
 	set(value):
 		theme = value
 		_rebuild()

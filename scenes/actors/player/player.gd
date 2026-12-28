@@ -84,6 +84,18 @@ func _ready() -> void:
 	_rise_gravity = 2.0 * jump_height / (time_to_apex * time_to_apex)
 	_jump_speed = -2.0 * jump_height / time_to_apex
 
+## World 8 space: LOW GRAVITY (the level sets it). The same take-off speed, less pull: she jumps higher
+## (300 px / scale) and floats down slowly (her fastest fall is slower too).
+var gravity_scale := 1.0
+func set_low_gravity(scale: float) -> void:
+	gravity_scale = scale
+	_rise_gravity = 2.0 * jump_height / (time_to_apex * time_to_apex) * scale
+	max_fall_speed = 1500.0 * sqrt(scale)
+
+## How high a full jump goes now (px).
+func jump_peak() -> float:
+	return _jump_speed * _jump_speed / (2.0 * _rise_gravity)
+
 func _process(delta: float) -> void:
 	_breathe(delta)
 	_trudge(delta)

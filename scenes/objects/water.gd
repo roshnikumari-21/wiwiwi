@@ -18,6 +18,7 @@ const TINTS := {
 	"sand": [Color(0.04, 0.42, 0.48), Color(0.30, 0.82, 0.80), Color(1.0, 0.97, 0.84)],   # turquoise oasis with sunny glints
 	"night": [Color(0.05, 0.08, 0.26), Color(0.20, 0.30, 0.62), Color(0.95, 0.96, 1.0)],   # dark night pond with silver moon glints
 	"volcano": [Color(0.72, 0.14, 0.04), Color(1.0, 0.52, 0.10), Color(1.0, 0.95, 0.62)],   # LAVA: deep red-orange, bright orange, yellow-white glints
+	"space": [Color(0.22, 0.10, 0.42), Color(0.62, 0.42, 0.92), Color(1.0, 0.92, 1.0)],   # STARDUST pool: deep violet, glowing lilac, white sparkles
 }
 const TINT_SHADER := preload("res://scenes/objects/water_tint.gdshader")
 
@@ -29,7 +30,7 @@ const TINT_SHADER := preload("res://scenes/objects/water_tint.gdshader")
 	set(value):
 		depth = value
 		_rebuild()
-@export_enum("meadow", "town", "forest", "snow", "sand", "night", "volcano") var theme: String = "meadow":
+@export_enum("meadow", "town", "forest", "snow", "sand", "night", "volcano", "space") var theme: String = "meadow":
 	set(value):
 		theme = value
 		_rebuild()
