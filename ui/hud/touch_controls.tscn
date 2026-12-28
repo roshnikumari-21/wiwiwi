@@ -69,7 +69,7 @@ shape = SubResource("CircleShape2D_btn")
 action = "jump"
 
 [node name="Throw" type="TouchScreenButton" parent="RightPad"]
-position = Vector2(-215, -175)
+position = Vector2(-185, -150)
 texture_normal = ExtResource("8_throw")
 texture_pressed = ExtResource("9_throw_p")
 shape = SubResource("CircleShape2D_btn")

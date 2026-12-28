@@ -41,6 +41,7 @@ class VolcanoLevel(NightLevel):
     def flat(self, length, vents=(), crystals=(), _busy=(), **kw):
         """vents: (x, offset s) fire vents on this stretch (rest 2 s, smoke 1 s, fire 1.5 s);
         crystals: x of glowing crystal clusters (light in the Crystal Cave's dark)."""
+        kw.pop("dark", None)   # owners, 28 Dec 2026: the darker stretches belong to World 6 only (each world its own)
         x, h = self.x, self.h
         for cx in crystals:
             self._obj("crystal", x + cx, h)

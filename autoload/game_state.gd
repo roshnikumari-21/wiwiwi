@@ -72,8 +72,8 @@ func begin_attempt(level_id: String, coins_in_level: int) -> void:
 	has_yarn = false
 	revive_used = false
 	was_hurt = false
-	yarn_balls = 0
-	Events.yarn_balls_changed.emit(0)
+	yarn_balls = MAX_YARN_BALLS   # owners, 28 Dec 2026: start every level with 3 yarn balls to throw
+	Events.yarn_balls_changed.emit(yarn_balls)
 	play_time = 0.0
 	new_challenges = []
 	Events.hearts_changed.emit(hearts)

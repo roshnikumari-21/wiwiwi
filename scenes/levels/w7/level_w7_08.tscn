@@ -222,9 +222,6 @@ position = Vector2(41050, -200)
 size = Vector2(128, 1500)
 theme = "volcano"
 
-[node name="Yarnball1" parent="Objects" instance=ExtResource("21_yarnball")]
-position = Vector2(140, 830)
-
 [node name="Crate1" parent="Objects" instance=ExtResource("15_crate")]
 position = Vector2(700, 700)
 coins = 2

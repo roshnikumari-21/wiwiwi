@@ -137,7 +137,7 @@ class NightLevel(SnowLevel):
             # a yarn ball to throw before every other stretch with enemies on it (owners, 27 Dec 2026)
             if (kw.get("slimes") or kw.get("hedgehogs")) and length >= 1000 and not getattr(self, "_finishing", False):
                 self._armed = getattr(self, "_armed", 0) + 1
-                if self._armed % 2 == 1:
+                if self._armed % 2 == 1 and x > 1000:   # (not at the very start: she starts with 3 now)
                     self._obj("yarnball", x + 140, h - 70)
             # every other stretch with a slime gets a flyer above it (jumping the slime gets harder:
             # squish it, or time the jump)

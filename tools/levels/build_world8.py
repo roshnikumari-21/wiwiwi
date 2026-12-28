@@ -59,6 +59,7 @@ class SpaceLevel(NightLevel):
         in) — each with a little arc of coins beside it, to tempt. saucers: (x, reach, offset s) SAUCER
         ALIENS hovering SAUCER_UP px over it, reach px either side (they drop star blobs: step aside;
         bonk them from above)."""
+        kw.pop("dark", None)   # owners, 28 Dec 2026: the darker stretches belong to World 6 only (each world its own)
         x, h = self.x, self.h
         for lx in lamps:   # glowing crystal lamps (light in the space station's dark)
             self._obj("lamp", x + lx, h, look="space")

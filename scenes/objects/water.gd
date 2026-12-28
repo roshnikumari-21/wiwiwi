@@ -56,6 +56,15 @@ func _rebuild() -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
+	if theme == "space":   # World 8: no liquid in space — a dark void with far-off stars (space_void.gd)
+		var void_ := preload("res://scenes/objects/space_void.gd").new()
+		void_.width = width
+		void_.depth = depth
+		void_.z_index = -6   # behind the rafts and the cat (the water's +5 is for hiding her under the waves; in a void she just falls away)
+		add_child(void_)
+		_surface = null
+		_add_catch()
+		return
 	var clip := Control.new()
 	clip.clip_contents = true
 	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -72,6 +81,9 @@ func _rebuild() -> void:
 	clip.add_child(_tile(BODY, Vector2(0, BODY_FROM), Vector2(width, depth - BODY_FROM)))
 	_surface = _tile(SURFACE, Vector2.ZERO, Vector2(width + SURFACE.get_width(), SURFACE.get_height()))
 	clip.add_child(_surface)
+	_add_catch()
+
+func _add_catch() -> void:
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(width, depth - CATCH_FROM)
@@ -82,8 +94,12 @@ func _rebuild() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if Engine.is_editor_hint() or not body is Player or body.frozen:
 		return
-	_splash(body.global_position.x - global_position.x)
-	AudioManager.play_sfx("sfx_splash")
+	if theme == "space":   # into the void: a little puff of stars, a soft falling note
+		Fx.spawn(get_parent(), &"stars", body.global_position + Vector2(0, -40), 0.7)
+		AudioManager.play_sfx("sfx_star", 0.6)
+	else:
+		_splash(body.global_position.x - global_position.x)
+		AudioManager.play_sfx("sfx_splash")
 	Events.player_fell_in_water.emit()
 
 ## Droplets jump up where the cat went in.

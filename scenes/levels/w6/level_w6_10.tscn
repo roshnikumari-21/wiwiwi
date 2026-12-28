@@ -132,9 +132,6 @@ position = Vector2(22715, -200)
 size = Vector2(128, 1500)
 theme = "night"
 
-[node name="Yarnball1" parent="Objects" instance=ExtResource("22_yarnball")]
-position = Vector2(140, 830)
-
 [node name="Fireflies1" parent="Objects" instance=ExtResource("19_fireflies")]
 position = Vector2(1000, 600)
 
@@ -237,7 +234,7 @@ position = Vector2(4360, 840)
 [node name="Coin14" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(5760, 840)
 
-[node name="Yarnball2" parent="Objects" instance=ExtResource("22_yarnball")]
+[node name="Yarnball1" parent="Objects" instance=ExtResource("22_yarnball")]
 position = Vector2(6400, 830)
 
 [node name="Crate2" parent="Objects" instance=ExtResource("15_crate")]

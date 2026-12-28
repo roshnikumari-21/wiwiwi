@@ -147,9 +147,6 @@ position = Vector2(22520, -200)
 size = Vector2(128, 1500)
 theme = "volcano"
 
-[node name="Yarnball1" parent="Objects" instance=ExtResource("21_yarnball")]
-position = Vector2(140, 830)
-
 [node name="Crate1" parent="Objects" instance=ExtResource("15_crate")]
 position = Vector2(600, 700)
 coins = 3
@@ -230,7 +227,7 @@ theme = "volcano"
 [node name="Coin9" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(4825, 780)
 
-[node name="Yarnball2" parent="Objects" instance=ExtResource("21_yarnball")]
+[node name="Yarnball1" parent="Objects" instance=ExtResource("21_yarnball")]
 position = Vector2(5385, 830)
 
 [node name="Crate2" parent="Objects" instance=ExtResource("15_crate")]
@@ -291,10 +288,6 @@ position = Vector2(9595, 900)
 
 [node name="Crystal2" parent="Objects" instance=ExtResource("36_crystal")]
 position = Vector2(10195, 900)
-
-[node name="Dark1" parent="Objects" instance=ExtResource("19_dark")]
-position = Vector2(9195, 900)
-width = 2600.0
 
 [node name="Checkpoint2" parent="Objects" instance=ExtResource("5_flag")]
 position = Vector2(9345, 900)

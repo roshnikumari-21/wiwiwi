@@ -175,6 +175,9 @@ const KITS := {
 		"fill_from": 24,
 		"deco_gap": Vector2(420, 820), "deco_sink": 6,
 		"outline": Color(0.3, 0.2, 0.45),
+		# the sides over a pit: rounded moon-rock cliff strips, repeating down (owners, 28 Dec 2026)
+		"side_left": preload(SPACE + "side_left.png"), "side_right": preload(SPACE + "side_right.png"),
+		"side_out": 14,   # px the strip sticks out past the block's side
 	},
 }
 const OUTLINE_FROM := 40
@@ -240,13 +243,25 @@ func _build_ground(art: Node2D) -> void:
 		var below := _open_depth(side)   # how much of this side is open to the air (0 = covered)
 		if below <= 0.0:
 			continue
-		var x := 0.0 if side < 0 else size.x - OUTLINE_WIDTH
-		var line := ColorRect.new()
-		line.color = _kit.get("outline", OUTLINE_COLOR)
-		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		line.position = Vector2(x, OUTLINE_FROM)
-		line.size = Vector2(OUTLINE_WIDTH, maxf(below - OUTLINE_FROM, 0.0))
-		art.add_child(line)
+		if _kit.has("side_left"):   # a rounded rock cliff down the side, instead of a straight outline
+			var strip: Texture2D = _kit.side_left if side < 0 else _kit.side_right
+			var sw := minf(strip.get_width(), half)
+			var out: float = _kit.side_out
+			var rect_side := TextureRect.new()
+			rect_side.texture = strip
+			rect_side.stretch_mode = TextureRect.STRETCH_TILE
+			rect_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			rect_side.position = Vector2(-out if side < 0 else size.x - sw + out, OUTLINE_FROM)
+			rect_side.size = Vector2(sw, maxf(below - OUTLINE_FROM, 0.0))
+			art.add_child(rect_side)
+		else:
+			var x := 0.0 if side < 0 else size.x - OUTLINE_WIDTH
+			var line := ColorRect.new()
+			line.color = _kit.get("outline", OUTLINE_COLOR)
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			line.position = Vector2(x, OUTLINE_FROM)
+			line.size = Vector2(OUTLINE_WIDTH, maxf(below - OUTLINE_FROM, 0.0))
+			art.add_child(line)
 		# End cap, cropped to half the block on narrow pieces (walls, small steps).
 		var cap := Sprite2D.new()
 		cap.centered = false

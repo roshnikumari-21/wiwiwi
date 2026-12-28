@@ -131,9 +131,6 @@ position = Vector2(23145, -200)
 size = Vector2(128, 1500)
 theme = "space"
 
-[node name="Yarnball1" parent="Objects" instance=ExtResource("19_yarnball")]
-position = Vector2(140, 830)
-
 [node name="Crate1" parent="Objects" instance=ExtResource("14_crate")]
 position = Vector2(600, 640)
 coins = 3
@@ -284,10 +281,6 @@ look = "space"
 position = Vector2(13045, 900)
 look = "space"
 
-[node name="Dark1" parent="Objects" instance=ExtResource("17_dark")]
-position = Vector2(12045, 900)
-width = 2600.0
-
 [node name="Checkpoint2" parent="Objects" instance=ExtResource("5_flag")]
 position = Vector2(12195, 900)
 
@@ -342,7 +335,7 @@ position = Vector2(16875, 60)
 [node name="Heart1" parent="Objects" instance=ExtResource("18_heart")]
 position = Vector2(16615, 100)
 
-[node name="Yarnball2" parent="Objects" instance=ExtResource("19_yarnball")]
+[node name="Yarnball1" parent="Objects" instance=ExtResource("19_yarnball")]
 position = Vector2(14885, 830)
 
 [node name="Saucer2" parent="Objects" instance=ExtResource("32_saucer")]

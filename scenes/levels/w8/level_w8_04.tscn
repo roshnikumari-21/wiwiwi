@@ -166,9 +166,6 @@ position = Vector2(45265, -200)
 size = Vector2(128, 1500)
 theme = "space"
 
-[node name="Yarnball1" parent="Objects" instance=ExtResource("19_yarnball")]
-position = Vector2(140, 830)
-
 [node name="Crate1" parent="Objects" instance=ExtResource("14_crate")]
 position = Vector2(800, 640)
 coins = 2
@@ -238,7 +235,7 @@ position = Vector2(5180, 1000)
 width = 1600.0
 theme = "space"
 
-[node name="Yarnball2" parent="Objects" instance=ExtResource("19_yarnball")]
+[node name="Yarnball1" parent="Objects" instance=ExtResource("19_yarnball")]
 position = Vector2(6920, 830)
 
 [node name="Slime3" parent="Objects" instance=ExtResource("9_slime")]
@@ -313,7 +310,7 @@ theme = "space"
 [node name="Coin22" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(14430, 790)
 
-[node name="Yarnball3" parent="Objects" instance=ExtResource("19_yarnball")]
+[node name="Yarnball2" parent="Objects" instance=ExtResource("19_yarnball")]
 position = Vector2(14900, 830)
 
 [node name="Slime4" parent="Objects" instance=ExtResource("9_slime")]
@@ -492,7 +489,7 @@ patrol_distance = 250.0
 [node name="Coin47" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(28925, 670)
 
-[node name="Yarnball4" parent="Objects" instance=ExtResource("19_yarnball")]
+[node name="Yarnball3" parent="Objects" instance=ExtResource("19_yarnball")]
 position = Vector2(30765, 830)
 
 [node name="Slime6" parent="Objects" instance=ExtResource("9_slime")]
