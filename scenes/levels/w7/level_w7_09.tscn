@@ -845,6 +845,8 @@ position = Vector2(46385, 830)
 [node name="Guardian1" parent="Objects" instance=ExtResource("29_guardian")]
 position = Vector2(47985, 900)
 arena = 2200.0
+hits_needed = 3
+pace = 1.0
 look = "magma"
 
 [node name="Water8" parent="Objects" instance=ExtResource("11_water")]

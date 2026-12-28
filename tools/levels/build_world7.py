@@ -467,26 +467,53 @@ def level_9():
 
 
 def level_10():
-    L = VolcanoLevel(10, "Hot Spring Home", 0.8)   # calm finale: each idea once, gently, then home to the hot spring
-    L.flat(1300, crates=[(600, 200, 3, False)], coins=(330,))
-    L.flat(1300, vents=[(700, 0)])                        # one fire vent
-    L.lava_pit(240)                                       # one ember hopper
-    L.flat(1300, slimes=[(700, 80)], flag=150)
-    L.planks(2)                                           # obsidian rafts
-    L.flat(1200, milk=300, crates=[(700, 200, 1, False), (804, 200, 2, False), (908, 200, 1, False)])
-    L.steam_up(420, 900, coins=(300, 600))                # one steam lift
-    L.down(210, 500)
-    L.down(210, 900, cones=[(600, 0, 0)])                 # one rock, dropping once
-    L.flat(1200, flag=150, dark=2600, crystals=(400, 1000))   # a short crystal tunnel
-    L.flat(1400, crystals=(300, 1000), coins=(650,))
-    L.crumble_steps(2, 1000, yarn=(500, 220))             # the last secret: the yarn on a crumbling stair
-    L.ruins_down(3, 170, 500)
-    L.flat(1000, milk=400)
-    L.vent_row(3)
-    L.bobbers(2)
-    L.flat(800)
-    L.gap(220)
-    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # a calm walk home to the hot spring
+    # owners, 28 Dec 2026: the finale is the world's FINAL EXAM — the hardest and longest, everything at full
+    # strength, two guardians (the final one tougher), the walk home to the hot spring and the hug at the end
+    L = VolcanoLevel(10, "Hot Spring Home", 0.65)
+    L.flat(1500, crates=[(700, 200, 3, False)], coins=(330, 450))
+    L.lava_pit(240)
+    L.flat(1400, cones=[(450, 2.2, 0), (950, 2.2, 1.1)])
+    L.crumble_steps(3, 1000, vents=[(600, 0)])            # crumbling stairs up the mountain
+    L.ruins_down(4, 170, 400)
+    L.flat(1400, flag=150, slimes=[(850, 120)])
+    L.planks(5)
+    L.flat(700, coins=(350,))
+    L.steam_up(520, 1000, cones=[(500, 2.4, 0)])
+    L.down(260, 500)
+    L.down(260, 1100, slimes=[(600, 70)])
+    L.vent_row(5, wave=0.5)
+    L.lava_pit(240, offset=0.8)
+    L.flat(1500, flag=150, milk=900)
+    L.hill(2, 200, 1100, vents=[(550, 0)])                # a vent on the hilltop
+    L.falling_row(4)
+    L.gate_run(2600, hedgehogs=[(1300, 100)])             # race the gate past a hedgehog
+    L.flat(1400, flag=150, milk=900)
+    L.guardian_arena()                                    # the first guardian, halfway
+    L.flat(2400, wind=(2400, -260), slimes=[(1200, 80)], coins=(600, 1800))   # an ash headwind, a fire slime
+    L.crumble_bridge(4)
+    L.flat(1400, flag=150, milk=600)
+    L.chase_begin()                                       # the lava rises: up the falls, fast
+    L.steam_up(450, 900)
+    L.steam_up(450, 900)
+    L.steam_up(450, 1300, vents=[(700, 0)], yarn=(1100, 160))   # the last Golden Yarn past a vent at the top
+    L.chase_end()
+    L.down(270, 450)
+    L.down(270, 450)
+    L.down(270, 450)
+    L.down(270, 450)
+    L.down(270, 900)
+    L.scroll_begin()                                      # down the lava river
+    L.flat(900, coins=(300, 600))
+    L.crumble_bridge(3)
+    L.flat(1200, slimes=[(600, 60)])
+    L.falling_row(4)
+    L.flat(900, coins=(450,))
+    L.scroll_end()
+    L.flat(1800, crushers=[600, 1200], coins=(900,))
+    L.flat(1400, flag=150, milk=900)
+    L.guardian_arena(hits=5, pace=0.85, heart=True)       # the final guardian: tougher
+    L.lava_pit(220, offset=1.5)
+    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # then the walk home to the hot spring
     return L
 
 
