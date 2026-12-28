@@ -55,6 +55,7 @@ class NightLevel(SnowLevel):
         "conveyor": ("PackedScene", "res://scenes/objects/conveyor.tscn"),
         "chase": ("PackedScene", "res://scenes/objects/rising_liquid.tscn"),
         "scroll": ("PackedScene", "res://scenes/objects/auto_scroll.tscn"),
+        "guardian": ("PackedScene", "res://scenes/actors/enemies/guardian.tscn"),
         "switch": ("PackedScene", "res://scenes/objects/gate_switch.tscn"),
     }
 
@@ -205,6 +206,17 @@ class NightLevel(SnowLevel):
         low = dict(low or {})
         low["bats"] = [(bx, BAT_HANG) for bx in bats]
         self.flat(length, **low)
+
+    def guardian_arena(self, arena=2200):
+        """The level 9 GUARDIAN: a flag and three yarn balls, then an arena (walls close behind her) with
+        the world's big slime in its middle; beat it (3 hits while it's dizzy) and the way on opens."""
+        self.flat(900, flag=150, coins=(400,))
+        for i in range(3):
+            self._obj("yarnball", self.x - 600 + i * 150, self.h - 70)
+        x, h = self.x, self.h
+        length = arena + 400
+        self._obj("guardian", x + length // 2, h, arena=float(arena), look="magma" if self.world == 7 else "moon")
+        self.flat(length, _busy=[length // 2])
 
     def scroll_begin(self):
         """A twist, the AUTO-SCROLL ride: from here to scroll_end() the screen's edge moves on by itself
@@ -580,6 +592,7 @@ def level_9():
     L.mushroom_up(380, 900, coins=(300, 600))
     L.down(190, 500)
     L.down(190, 900)
+    L.guardian_arena()                                   # TWIST: the guardian — the Moon Slime
     L.gap(240)
     L.finish(1100)
     return L

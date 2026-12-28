@@ -216,6 +216,11 @@ func _crossings(data) -> void:
 	aprobe.free()
 	for a_name in scrolls:
 		await _scroll_run(id, data.scene_path, a_name)
+	var gdprobe = load(data.scene_path).instantiate()
+	var guards: Array = gdprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("guardian.tscn")).map(func(o): return String(o.name))
+	gdprobe.free()
+	for gd_name in guards:
+		await _guardian_fight(id, data.scene_path, gd_name)
 	for p_name in penguins:
 		await _penguin_pass(id, data.scene_path, p_name)
 	for m_name in moles:
@@ -603,6 +608,66 @@ func _scroll_run(id: String, path: String, name: String) -> void:
 	Input.action_release("jump")
 	var ok: bool = pushed and player.global_position.x > x1 + 100.0 and gs.hearts == 3
 	_check("%s: rode the auto-scroll at x %d to its end, no heart lost" % [id, int(x0)], ok, [pushed, player.global_position, gs.hearts])
+	level.queue_free()
+	await _frames(2)
+
+## The guardian (level 9): like a player — wait, jump each shockwave as it comes, and when it's dizzy hop
+## onto it; three hits beat it. No heart lost.
+func _guardian_fight(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var g = level.get_node("Objects/" + name)
+	var G = load("res://scenes/actors/enemies/guardian.gd")
+	await _frames(80)
+	gs.hearts = 3
+	await _place(player, g.global_position + Vector2(-250, -5))
+	if OS.has_environment("DBG"):
+		root.get_node("Events").player_hurt.connect(func(): print("DBG HURT state=%d rel=%d y=%d vy=%d body=%s waves=%s at=%s" % [g.state, player.global_position.x - g.global_position.x, player.global_position.y - g.global_position.y, player.velocity.y, str(g._body), str(g._waves), str(g._wave_at)]))
+	var jump_left := 0
+	for i in 4000:
+		await physics_frame
+		if g.state == G.State.BEATEN:
+			break
+		var rel: float = player.global_position.x - g.global_position.x
+		var bx: float = g._body.x
+		if OS.has_environment("DBG") and (i % 20 == 0 or g.state == G.State.DIZZY and i % 3 == 0):
+			print("DBG i=%d state=%d hits=%d rel=%d y=%d vy=%d floor=%s body=%s waves=%s hearts=%d" % [i, g.state, g.hits, rel, player.global_position.y - g.global_position.y, player.velocity.y, player.is_on_floor(), str(g._body), str(g._waves), gs.hearts])
+		var move := 0.0
+		var jump := false
+		if g.state == G.State.DIZZY or g.state == G.State.LAND:
+			move = signf(bx - rel) if absf(bx - rel) > 15.0 else 0.0   # run to it
+			if g.state == G.State.DIZZY and absf(bx - rel) < 230.0 and g.dizzy_left() > 0.5:
+				jump = true                                            # and hop on top
+		elif g.state == G.State.JUMP:
+			if absf(rel - g._to.x) < 260.0:
+				move = signf(rel - g._to.x)                            # out from under where it lands
+		elif absf(rel - bx) < 200.0:
+			move = signf(rel - bx) if rel != bx else 1.0               # don't stand against it
+		if not g._waves.is_empty() and player.is_on_floor():
+			var front: float = g._waves[0]
+			for wx in [g._wave_at - front, g._wave_at + front]:
+				var d: float = rel - wx
+				if ((wx < g._wave_at and d < 0.0) or (wx > g._wave_at and d > 0.0)) and absf(d) < 110.0:
+					jump = true                                        # hop the wave
+		if jump and player.is_on_floor() and jump_left <= 0:
+			jump_left = 22
+		Input.action_release("move_left")
+		Input.action_release("move_right")
+		if move > 0.0:
+			Input.action_press("move_right")
+		elif move < 0.0:
+			Input.action_press("move_left")
+		if jump_left > 0:
+			Input.action_press("jump")
+			jump_left -= 1
+		else:
+			Input.action_release("jump")
+	Input.action_release("move_left")
+	Input.action_release("move_right")
+	Input.action_release("jump")
+	var ok: bool = g.state == G.State.BEATEN and gs.hearts == 3
+	_check("%s: beat the %s guardian (%d hits), no heart lost" % [id, g.look, g.hits], ok, [g.state, g.hits, gs.hearts])
 	level.queue_free()
 	await _frames(2)
 

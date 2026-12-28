@@ -29,7 +29,8 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/conveyor.tscn" id="27_conveyor"]
 [ext_resource type="PackedScene" path="res://scenes/objects/rising_liquid.tscn" id="28_chase"]
 [ext_resource type="PackedScene" path="res://scenes/objects/auto_scroll.tscn" id="29_scroll"]
-[ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="30_switch"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/guardian.tscn" id="30_guardian"]
+[ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="31_switch"]
 
 [node name="LevelW6_09" instance=ExtResource("1_base")]
 level_id = "w6_09"
@@ -224,12 +225,22 @@ size = Vector2(900, 400)
 theme = "night"
 
 [node name="Ground35" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(43640, 900)
+position = Vector2(43400, 900)
+size = Vector2(900, 400)
+theme = "night"
+
+[node name="Ground36" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(44300, 900)
+size = Vector2(2600, 400)
+theme = "night"
+
+[node name="Ground37" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(47140, 900)
 size = Vector2(2100, 400)
 theme = "night"
 
 [node name="RightWall" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(45740, -200)
+position = Vector2(49240, -200)
 size = Vector2(128, 1500)
 theme = "night"
 
@@ -893,34 +904,54 @@ position = Vector2(41400, 460)
 [node name="Coin79" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(41700, 460)
 
+[node name="Checkpoint5" parent="Objects" instance=ExtResource("5_flag")]
+position = Vector2(43550, 900)
+
+[node name="Coin80" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(43800, 840)
+
+[node name="Yarnball4" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(43700, 830)
+
+[node name="Yarnball5" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(43850, 830)
+
+[node name="Yarnball6" parent="Objects" instance=ExtResource("22_yarnball")]
+position = Vector2(44000, 830)
+
+[node name="Guardian1" parent="Objects" instance=ExtResource("30_guardian")]
+position = Vector2(45600, 900)
+arena = 2200.0
+look = "moon"
+
 [node name="Water8" parent="Objects" instance=ExtResource("11_water")]
-position = Vector2(43400, 1000)
+position = Vector2(46900, 1000)
 width = 240.0
 theme = "night"
 
-[node name="Coin80" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(43430, 740)
-
 [node name="Coin81" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(43520, 700)
+position = Vector2(46930, 740)
 
 [node name="Coin82" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(43610, 740)
+position = Vector2(47020, 700)
 
 [node name="Coin83" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(43790, 840)
+position = Vector2(47110, 740)
 
 [node name="Coin84" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(43940, 840)
+position = Vector2(47290, 840)
 
 [node name="Coin85" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(44090, 840)
+position = Vector2(47440, 840)
+
+[node name="Coin86" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(47590, 840)
 
 [node name="GoalGirl" parent="Objects" instance=ExtResource("6_girl")]
-position = Vector2(44540, 900)
+position = Vector2(48040, 900)
 
 [node name="Bat8" parent="Objects" instance=ExtResource("17_bat")]
-position = Vector2(43520, 650)
+position = Vector2(47020, 650)
 patrol_range = 380.0
 patrol_time = 3.0
 ember = false

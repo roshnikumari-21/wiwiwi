@@ -459,6 +459,7 @@ def level_9():
     L.flat(1400, flag=150, vents=[(900, 0)])
     L.vent_row(4)
     L.flat(1000, coins=(300, 600))
+    L.guardian_arena()                                    # TWIST: the guardian — the Magma Slime
     L.lava_pit(220, offset=1.5)
     L.finish(1100)
     return L

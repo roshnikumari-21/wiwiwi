@@ -7,6 +7,7 @@ extends SceneTree
 ## Conveyor ground: it carries her; walking against it is slow going.
 ## Switch gates: closed stops her; land on the switch (or hit it with yarn) → open; time's up → shut.
 ## Crushers: hang calm, angry when she's under, slam, hurt only if she's under it while it falls.
+## Guardians: the arena closes; while dizzy a stomp or a yarn ball is a hit; 3 hits beat it; otherwise it hurts.
 ## Run: godot --headless --path . --script res://dev/m14_twists_test.gd
 
 var _fails := 0
@@ -223,6 +224,51 @@ func _run() -> void:
 	_check("the screen can't go back", level.camera.limit_left > 300, level.camera.limit_left)
 	await create_timer(2.0).timeout
 	_check("at the end it stops and the screen is free again", not sc.active and level.camera.limit_left <= 0, [sc.active, level.camera.limit_left])
+	# the guardian (level 9): the arena closes, a stomp while it's dizzy counts, touching it otherwise
+	# hurts, yarn counts while dizzy, three hits beat it and the arena opens again
+	sc.queue_free()
+	var G = load("res://scenes/actors/enemies/guardian.gd")
+	var gd = load("res://scenes/actors/enemies/guardian.tscn").instantiate()
+	gd.position = Vector2(1400, 900)
+	gd.arena = 1000.0
+	cat.global_position = Vector2(300, 895)
+	cat.velocity = Vector2.ZERO
+	level.get_node("Objects").add_child(gd)
+	await _frames(5)
+	_check("before she's in: it waits, the arena is open", gd.state == G.State.WAIT and gd._walls[0].get_child(0).disabled, gd.state)
+	cat.global_position = Vector2(1100, 895)
+	cat.velocity = Vector2.ZERO
+	await _frames(10)
+	_check("she's in: the arena's walls close", gd.state != G.State.WAIT and not gd._walls[0].get_child(0).disabled, gd.state)
+	var ghurts := [0]
+	root.get_node("Events").player_hurt.connect(func(): ghurts[0] += 1)
+	gd.state = G.State.DIZZY
+	gd._t = 0.0
+	cat.global_position = Vector2(1400, 600)
+	cat.velocity = Vector2.ZERO
+	await _frames(40)
+	_check("dizzy: landing on it is a hit, no harm", gd.hits == 1 and ghurts[0] == 0, [gd.hits, ghurts[0]])
+	cat.global_position = Vector2(1100, 895)
+	await _frames(60)
+	gd.state = G.State.DIZZY
+	gd._t = 0.0
+	_check("dizzy: a yarn ball is a hit too", gd.hit_by_yarn() and gd.hits == 2, gd.hits)
+	gd.state = G.State.DIZZY
+	gd._t = 0.0
+	gd.hit_by_yarn()
+	await _frames(3)
+	_check("three hits: beaten, the arena opens", gd.state == G.State.BEATEN and gd._walls[0].get_child(0).disabled, [gd.state, gd.hits])
+	var gd2 = load("res://scenes/actors/enemies/guardian.tscn").instantiate()
+	gd2.position = Vector2(2600, 900)
+	gd2.arena = 1000.0
+	level.get_node("Objects").add_child(gd2)
+	cat.global_position = Vector2(2300, 895)
+	await _frames(10)
+	gd2.state = G.State.STAND
+	gd2._t = 0.0
+	cat.global_position = Vector2(2600 - 100, 895)
+	await _frames(5)
+	_check("not dizzy: walking into it hurts", ghurts[0] >= 1, ghurts[0])
 	DirAccess.remove_absolute("user://twists_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)
