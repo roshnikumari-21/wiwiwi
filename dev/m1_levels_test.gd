@@ -427,7 +427,7 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 	var jellies: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("jellyfish.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
 	var puffers: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("pufferfish.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
 	var tap := 0
-	for i in 3600:
+	for i in int(z.width / 300.0 * 60.0) + 2400:   # (a whole-level sea is long)
 		await physics_frame
 		var wait := false   # a jellyfish just ahead, its stinging part level with her: wait for the gap
 		for jf in jellies:

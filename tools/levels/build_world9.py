@@ -67,6 +67,69 @@ class OceanLevel(NightLevel):
             self.coins((x + cx, h + down))
         self.x += length
 
+    # --- THE SEA (owners, 29 Dec 2026): from the first island to the last she stays IN the water — one sea
+    # across the whole level, its floor of many shapes underneath; she dives in from a start island and
+    # jumps up onto the home island at the end to meet the girl / boy.
+    AIR_EVERY = 2000   # px: an air bubble at least this often (fairness allows 3,600 for a tired swimmer)
+
+    def sea_begin(self):
+        from build_world1 import BASE
+        assert self.h == BASE
+        self._sea = (self.x, self.h)
+        self._sea_floor = self.h       # the deepest floor so far (the water reaches down to it)
+        self._last_air = self.x
+
+    def _floor(self, length, depth):
+        x, h = self.x, self.h
+        top = h + depth
+        self._block(x, top, length)
+        self._sea_floor = max(self._sea_floor, top)
+        return x, top
+
+    def sea(self, length, depth=520, coins=(), bubbles=(), jellies=(), puffers=(), streams=(), milk=None, flag=None):
+        """A stretch of the sea, its floor `depth` px below the shore line (420…760): coins (x, px below
+        the surface), air bubbles at x, jellyfish (x, offset), pufferfish (x, reach), bubble streams from the
+        floor at x, a milk bowl / a flag on the floor."""
+        x, floor = self._floor(length, depth)
+        surface = self.h + self.SURFACE
+        water = floor - surface
+        for cx, down in coins:
+            self.coins((x + cx, surface + down))
+        for jx, joff in jellies:
+            self._obj("jelly", x + jx, surface + water // 2, rise=float(max(water - 260, 80)), offset=float(joff))
+        for px, reach in puffers:
+            self._obj("puffer", x + px, surface + 150, patrol_range=float(reach))
+        for sx in streams:
+            self._obj("stream", x + sx, floor, height=float(water))
+        air = list(bubbles)
+        if not air and x + length // 2 - self._last_air > self.AIR_EVERY:   # (an air bubble if it has been a while,
+            air = [max(200, min(length // 2, self._last_air + self.AIR_EVERY - x))]   # no later than AIR_EVERY on)
+        for bx in air:
+            self._obj("airbubble", x + bx, surface + min(water // 2, 260))
+            self._last_air = x + bx
+        if streams:
+            self._last_air = x + max(streams)
+        if milk is not None:
+            self._obj("milk", x + milk, floor)
+        if flag is not None:
+            self._obj("flag", x + flag, floor)
+        self.x += length
+
+    def sea_wall(self, width=300, gap=240, depth=560):
+        """A coral wall rising from the sea floor, leaving `gap` px of water above it: swim over it."""
+        if self.x + width - self._last_air > self.AIR_EVERY + 800:   # (air before a wall if it has been long)
+            self.sea(400, depth=depth, bubbles=(200,))
+        x, floor = self._floor(width, depth)
+        surface = self.h + self.SURFACE
+        self._block(x, surface + gap, width, floor - (surface + gap))
+        self.x += width
+
+    def sea_end(self):
+        """The water over everything since sea_begin(); then the home island (a jump up from the surface)."""
+        x0, h0 = self._sea
+        self._obj("swim", x0, h0 + self.SURFACE, width=float(self.x - x0), depth=float(self._sea_floor - h0 - self.SURFACE))
+        self._sea = None
+
     def _flyer(self, *a, **kw):
         pass   # (World 9's flyers will be its fish)
 
@@ -100,37 +163,41 @@ def demo():
 
 
 def level_1():
-    L = OceanLevel(1, "Sandy Shore", 0.8)   # the sunny beach: the bubble helmet on, the first dips into the sea
-    L.flat(1600, crates=[(800, 200, 2, False)], coins=(330, 450))
-    L.gap(220)
-    L.flat(1400, slimes=[(800, 80)])
-    L.swim_basin(1400, depth=420, coins=((400, 220), (700, 300), (1000, 220)))   # TWIST: the first little dip into the sea
-    L.flat(1500, coins=(500, 900))
-    L.hill(2, 150, 1000, coins=(300, 600))
-    L.flat(1400, flag=150, crates=[(800, 200, 3, False)])
-    L.planks(2)                                           # reef rafts
-    L.flat(1500, milk=300, spikes=[(1000, False)])
-    L.swim_basin(2200, coins=((500, 250), (1100, 350), (1700, 250)))   # a longer swim
-    L.flat(1400, slimes=[(800, 80)])
-    L.gap(240)
-    L.flat(1400, flag=150, coins=(600, 900))
-    L.swim_basin(3000, depth=560, bubbles=(1500,), coins=((600, 300), (1500, 420), (2400, 300)),
-                 mid=(1100, 800, 260))                    # a reef in the middle, an air bubble
-    L.flat(1300, slimes=[(700, 70)])
-    L.sky_route(3000, low={"slimes": [(1300, 80)]}, coins=7, yarn=True)   # the yarn up high
-    L.flat(1300, flag=150, milk=900)
-    L.bobbers(3)
-    L.flat(1500, spikes=[(600, False)], coins=(1100,))
-    L.swim_basin(2600, bubbles=(1300,), coins=((500, 250), (1300, 380), (2100, 250)))
-    L.flat(1300, crates=[(500, 200, 2, False)])
-    L.crumble_bridge(3)
-    L.flat(1400, flag=150, slimes=[(800, 80)])
-    L.planks(3)
-    L.flat(1300, coins=(400, 900))
-    L.swim_basin(1800, coins=((600, 250), (1200, 250)))
-    L.flat(1000, coins=(300, 600))
-    L.gap(220)
-    L.finish(1100)
+    # owners, 29 Dec 2026: the whole level is the sea — dive in from the island, swim to the home island
+    L = OceanLevel(1, "Sandy Shore", 0.8)
+    L.flat(1600, crates=[(800, 200, 2, False)], coins=(330, 450))   # the start island, on the beach
+    L.sea_begin()                                         # TWIST: into the sea
+    L.sea(1800, depth=420, coins=((400, 160), (800, 220), (1200, 160)))   # shallow first
+    L.sea(1500, depth=520, coins=((500, 250), (1000, 300)))
+    L.sea_wall(300, gap=260)                              # a little coral wall: swim over it
+    L.sea(1800, depth=600, coins=((600, 380), (1200, 380)), bubbles=(900,))
+    L.sea(1400, depth=480, flag=300, coins=((800, 200),))
+    L.sea(1600, depth=700, coins=((400, 300), (800, 500), (1200, 300)), streams=(1000,))   # a deep dip, a bubble stream
+    L.sea(1200, depth=520)
+    L.sea_wall(400, gap=240)
+    L.sea(1800, depth=560, milk=900, coins=((400, 250), (1400, 250)))
+    L.sea(1500, depth=440, coins=((700, 180),))
+    L.sea_wall(300, gap=250)
+    L.sea(2000, depth=640, flag=300, coins=((700, 350), (1300, 350)), bubbles=(1000,))
+    L.sea(1600, depth=760, coins=((500, 600), (800, 640), (1100, 600)), streams=(1300,))   # the deepest: coins near the floor
+    L.sea(1400, depth=520)
+    L.sea_wall(300, gap=260)
+    L.sea_wall(300, gap=240, depth=560)
+    L.sea(1800, depth=580, coins=((600, 300), (1200, 300)), bubbles=(300,))
+    L.sea(1500, depth=480, flag=300, milk=1100)
+    L.sea(1400, depth=620, coins=((700, 520),), streams=(1100,))
+    L.sea(1800, depth=500, coins=((500, 250), (1300, 250)))
+    L.sea_wall(400, gap=240)
+    L.sea(1600, depth=680, coins=((800, 560),), bubbles=(800,))
+    L.sea(1500, depth=520, flag=300)
+    L.sea(1400, depth=440, coins=((400, 180), (900, 180)))
+    L.sea(1500, depth=560, coins=((500, 300), (1000, 300)))
+    L.sea_wall(300, gap=250)
+    L.sea(1800, depth=640, flag=300, coins=((900, 400),), streams=(1400,))
+    L.sea(1500, depth=500, coins=((400, 200), (800, 260), (1200, 200)))
+    L.sea(1200, depth=480)
+    L.sea_end()
+    L.finish(1400)                                        # the home island: jump up out of the sea to her
     return L
 
 

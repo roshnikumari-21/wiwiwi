@@ -289,11 +289,11 @@ func _path(level: Node) -> Array[String]:
 		if not helped:
 			problems.append("at x %d: gap %d px, rise %d px, nothing to get across" % [int(edge), int(gap), int(rise)])
 	# Air (World 9): a tired swimmer (her slow speed) must reach air — the far shore or a bubble — before
-	# her helmet runs out: at most 3,600 px of water between air sources.
+	# her helmet runs out: at most 3,600 px of water between air sources (bubbles and bubble streams).
 	for z in swims:
 		var stops := [z.global_position.x, z.global_position.x + z.width]
 		for o in level.get_node("Objects").get_children():
-			if o.scene_file_path.ends_with("air_bubble.tscn") and o.global_position.x > stops[0] and o.global_position.x < stops[1]:
+			if (o.scene_file_path.ends_with("air_bubble.tscn") or o.scene_file_path.ends_with("bubble_stream.tscn")) and o.global_position.x > stops[0] and o.global_position.x < stops[1]:
 				stops.append(o.global_position.x)
 		stops.sort()
 		for i in stops.size() - 1:

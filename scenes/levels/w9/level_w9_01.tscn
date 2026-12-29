@@ -53,161 +53,197 @@ size = Vector2(1600, 900)
 theme = "ocean"
 
 [node name="Ground2" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(1820, 900)
-size = Vector2(1400, 900)
+position = Vector2(1600, 1320)
+size = Vector2(1800, 480)
 theme = "ocean"
 
 [node name="Ground3" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(3220, 1320)
-size = Vector2(1400, 480)
+position = Vector2(3400, 1420)
+size = Vector2(1500, 380)
 theme = "ocean"
 
 [node name="Ground4" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(4620, 900)
-size = Vector2(1500, 900)
+position = Vector2(4900, 1460)
+size = Vector2(300, 340)
 theme = "ocean"
 
 [node name="Ground5" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(6120, 750)
-size = Vector2(320, 1050)
+position = Vector2(4900, 1220)
+size = Vector2(300, 240)
 theme = "ocean"
 
 [node name="Ground6" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(6440, 600)
-size = Vector2(320, 1200)
+position = Vector2(5200, 1500)
+size = Vector2(1800, 300)
 theme = "ocean"
 
 [node name="Ground7" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(6760, 600)
-size = Vector2(1000, 1200)
+position = Vector2(7000, 1380)
+size = Vector2(1400, 420)
 theme = "ocean"
 
 [node name="Ground8" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(7760, 750)
-size = Vector2(320, 1050)
+position = Vector2(8400, 1600)
+size = Vector2(1600, 200)
 theme = "ocean"
 
 [node name="Ground9" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(8080, 900)
-size = Vector2(400, 900)
+position = Vector2(10000, 1420)
+size = Vector2(1200, 380)
 theme = "ocean"
 
 [node name="Ground10" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(8480, 900)
-size = Vector2(1400, 900)
+position = Vector2(11200, 1460)
+size = Vector2(400, 340)
 theme = "ocean"
 
 [node name="Ground11" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(10985, 900)
-size = Vector2(1500, 900)
+position = Vector2(11200, 1200)
+size = Vector2(400, 260)
 theme = "ocean"
 
 [node name="Ground12" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(12485, 1420)
-size = Vector2(2200, 380)
+position = Vector2(11600, 1460)
+size = Vector2(1800, 340)
 theme = "ocean"
 
 [node name="Ground13" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(14685, 900)
-size = Vector2(1400, 900)
+position = Vector2(13400, 1340)
+size = Vector2(1500, 460)
 theme = "ocean"
 
 [node name="Ground14" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(16325, 900)
-size = Vector2(1400, 900)
+position = Vector2(14900, 1460)
+size = Vector2(300, 340)
 theme = "ocean"
 
 [node name="Ground15" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(17725, 1460)
-size = Vector2(3000, 340)
+position = Vector2(14900, 1210)
+size = Vector2(300, 250)
 theme = "ocean"
 
 [node name="Ground16" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(18825, 1160)
-size = Vector2(800, 300)
+position = Vector2(15200, 1540)
+size = Vector2(2000, 260)
 theme = "ocean"
 
 [node name="Ground17" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(20725, 900)
-size = Vector2(1300, 900)
+position = Vector2(17200, 1660)
+size = Vector2(1600, 140)
 theme = "ocean"
 
-[node name="Sky1_Step" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(22175, 720)
-size = Vector2(220, 40)
-one_way = true
+[node name="Ground18" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(18800, 1420)
+size = Vector2(1400, 380)
 theme = "ocean"
 
-[node name="Sky1_Walk1" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(22925, 180)
-size = Vector2(460, 40)
-one_way = true
+[node name="Ground19" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(20200, 1460)
+size = Vector2(300, 340)
 theme = "ocean"
 
-[node name="Sky1_Walk2" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(23525, 180)
-size = Vector2(460, 40)
-one_way = true
+[node name="Ground20" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(20200, 1220)
+size = Vector2(300, 240)
 theme = "ocean"
 
-[node name="Sky1_Walk3" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(24125, 180)
-size = Vector2(460, 40)
-one_way = true
+[node name="Ground21" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(20500, 1460)
+size = Vector2(300, 340)
 theme = "ocean"
 
 [node name="Ground22" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(22025, 900)
-size = Vector2(3000, 900)
+position = Vector2(20500, 1200)
+size = Vector2(300, 260)
 theme = "ocean"
 
 [node name="Ground23" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(25025, 900)
-size = Vector2(1300, 900)
+position = Vector2(20800, 1480)
+size = Vector2(1800, 320)
 theme = "ocean"
 
 [node name="Ground24" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(27590, 900)
-size = Vector2(1500, 900)
+position = Vector2(22600, 1380)
+size = Vector2(1500, 420)
 theme = "ocean"
 
 [node name="Ground25" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(29090, 1420)
-size = Vector2(2600, 380)
+position = Vector2(24100, 1520)
+size = Vector2(1400, 280)
 theme = "ocean"
 
 [node name="Ground26" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(31690, 900)
-size = Vector2(1300, 900)
+position = Vector2(25500, 1400)
+size = Vector2(1800, 400)
 theme = "ocean"
 
 [node name="Ground27" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(34370, 900)
-size = Vector2(1400, 900)
+position = Vector2(27300, 1460)
+size = Vector2(400, 340)
 theme = "ocean"
 
 [node name="Ground28" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(37255, 900)
-size = Vector2(1300, 900)
+position = Vector2(27300, 1200)
+size = Vector2(400, 260)
 theme = "ocean"
 
 [node name="Ground29" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(38555, 1420)
-size = Vector2(1800, 380)
+position = Vector2(27700, 1580)
+size = Vector2(1600, 220)
 theme = "ocean"
 
 [node name="Ground30" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(40355, 900)
-size = Vector2(1000, 900)
+position = Vector2(29300, 1420)
+size = Vector2(1500, 380)
 theme = "ocean"
 
 [node name="Ground31" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(41575, 900)
-size = Vector2(2100, 900)
+position = Vector2(30800, 1340)
+size = Vector2(1400, 460)
+theme = "ocean"
+
+[node name="Ground32" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(32200, 1460)
+size = Vector2(1500, 340)
+theme = "ocean"
+
+[node name="Ground33" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(33700, 1460)
+size = Vector2(400, 340)
+theme = "ocean"
+
+[node name="Ground34" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(34100, 1460)
+size = Vector2(300, 340)
+theme = "ocean"
+
+[node name="Ground35" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(34100, 1210)
+size = Vector2(300, 250)
+theme = "ocean"
+
+[node name="Ground36" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(34400, 1540)
+size = Vector2(1800, 260)
+theme = "ocean"
+
+[node name="Ground37" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(36200, 1400)
+size = Vector2(1500, 400)
+theme = "ocean"
+
+[node name="Ground38" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(37700, 1380)
+size = Vector2(1200, 420)
+theme = "ocean"
+
+[node name="Ground39" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(38900, 900)
+size = Vector2(2400, 900)
 theme = "ocean"
 
 [node name="RightWall" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(43675, -200)
+position = Vector2(41300, -200)
 size = Vector2(128, 1500)
 theme = "ocean"
 
@@ -230,426 +266,191 @@ position = Vector2(330, 840)
 [node name="Coin3" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(450, 840)
 
-[node name="Water1" parent="Objects" instance=ExtResource("11_water")]
-position = Vector2(1600, 1000)
-width = 220.0
-theme = "ocean"
-
 [node name="Coin4" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(1625, 740)
+position = Vector2(2000, 1120)
 
 [node name="Coin5" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(1710, 700)
+position = Vector2(2400, 1180)
 
 [node name="Coin6" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(1795, 740)
-
-[node name="Slime2" parent="Objects" instance=ExtResource("9_slime")]
-position = Vector2(2620, 900)
-patrol_distance = 250.0
+position = Vector2(2800, 1120)
 
 [node name="Coin7" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(2620, 670)
-
-[node name="Swim1" parent="Objects" instance=ExtResource("32_swim")]
-position = Vector2(3220, 960)
-width = 1400.0
-depth = 360.0
+position = Vector2(3900, 1210)
 
 [node name="Coin8" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(3620, 1120)
-
-[node name="Coin9" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(3920, 1200)
-
-[node name="Coin10" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(4220, 1120)
-
-[node name="Yarnball1" parent="Objects" instance=ExtResource("14_yarnball")]
-position = Vector2(4760, 830)
-
-[node name="Slime3" parent="Objects" instance=ExtResource("9_slime")]
-position = Vector2(5370, 900)
-patrol_distance = 250.0
-
-[node name="Coin11" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(5370, 670)
-
-[node name="Coin12" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(5120, 840)
-
-[node name="Coin13" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(5520, 840)
-
-[node name="Coin14" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(7060, 540)
-
-[node name="Coin15" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(7360, 540)
-
-[node name="Crate2" parent="Objects" instance=ExtResource("18_crate")]
-position = Vector2(9280, 700)
-coins = 3
-milk = false
-look = "crate"
-
-[node name="Checkpoint1" parent="Objects" instance=ExtResource("5_flag")]
-position = Vector2(8630, 900)
-
-[node name="Water2" parent="Objects" instance=ExtResource("11_water")]
-position = Vector2(9880, 1000)
-width = 1105.0
-theme = "ocean"
-
-[node name="Plank1" parent="Objects" instance=ExtResource("10_plank")]
-position = Vector2(10020, 900)
-move_by = Vector2(330, 0)
-travel_time = 2.6
-theme = "ocean"
-
-[node name="Coin16" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(10185, 780)
-
-[node name="Plank2" parent="Objects" instance=ExtResource("10_plank")]
-position = Vector2(10400, 900)
-move_by = Vector2(330, 0)
-travel_time = 2.6
-theme = "ocean"
-
-[node name="Coin17" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(10565, 780)
-
-[node name="Spikes1" parent="Objects" instance=ExtResource("8_spikes")]
-position = Vector2(11985, 900)
-long = false
-
-[node name="Coin18" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(11985, 730)
-
-[node name="Milk1" parent="Objects" instance=ExtResource("7_milk")]
-position = Vector2(11285, 900)
-
-[node name="Swim2" parent="Objects" instance=ExtResource("32_swim")]
-position = Vector2(12485, 960)
-width = 2200.0
-depth = 460.0
-
-[node name="Coin19" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(12985, 1150)
-
-[node name="Coin20" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(13585, 1250)
-
-[node name="Coin21" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(14185, 1150)
-
-[node name="Slime4" parent="Objects" instance=ExtResource("9_slime")]
-position = Vector2(15485, 900)
-patrol_distance = 250.0
-
-[node name="Coin22" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(15485, 670)
-
-[node name="Water3" parent="Objects" instance=ExtResource("11_water")]
-position = Vector2(16085, 1000)
-width = 240.0
-theme = "ocean"
-
-[node name="Coin23" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(16115, 740)
-
-[node name="Coin24" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(16205, 700)
-
-[node name="Coin25" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(16295, 740)
-
-[node name="Checkpoint2" parent="Objects" instance=ExtResource("5_flag")]
-position = Vector2(16475, 900)
-
-[node name="Coin26" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(16925, 840)
-
-[node name="Coin27" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(17225, 840)
-
-[node name="Swim3" parent="Objects" instance=ExtResource("32_swim")]
-position = Vector2(17725, 960)
-width = 3000.0
-depth = 500.0
+position = Vector2(4400, 1260)
 
 [node name="Airbubble1" parent="Objects" instance=ExtResource("33_airbubble")]
-position = Vector2(19225, 1210)
+position = Vector2(3600, 1190)
 
-[node name="Coin28" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(18325, 1200)
+[node name="Coin9" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(5800, 1340)
 
-[node name="Coin29" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(19225, 1320)
-
-[node name="Coin30" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(20125, 1200)
-
-[node name="Yarnball2" parent="Objects" instance=ExtResource("14_yarnball")]
-position = Vector2(20865, 830)
-
-[node name="Slime5" parent="Objects" instance=ExtResource("9_slime")]
-position = Vector2(21425, 900)
-patrol_distance = 250.0
-
-[node name="Coin31" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(21425, 670)
-
-[node name="Crate3" parent="Objects" instance=ExtResource("18_crate")]
-position = Vector2(22545, 644)
-coins = 1
-milk = false
-look = "crate"
-
-[node name="Crate4" parent="Objects" instance=ExtResource("18_crate")]
-position = Vector2(22745, 464)
-coins = 1
-milk = false
-look = "crate"
-
-[node name="Coin32" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(23045, 100)
-
-[node name="Coin33" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(23295, 100)
-
-[node name="Coin34" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(23545, 100)
-
-[node name="Coin35" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(23795, 100)
-
-[node name="Coin36" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(24045, 100)
-
-[node name="Coin37" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(24295, 100)
-
-[node name="Coin38" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(24545, 100)
-
-[node name="GoldenYarn" parent="Objects" instance=ExtResource("4_yarn")]
-position = Vector2(24555, 60)
-
-[node name="Heart1" parent="Objects" instance=ExtResource("15_heart")]
-position = Vector2(24295, 100)
-
-[node name="Slime6" parent="Objects" instance=ExtResource("9_slime")]
-position = Vector2(23325, 900)
-patrol_distance = 250.0
-
-[node name="Coin39" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(23325, 670)
-
-[node name="Milk2" parent="Objects" instance=ExtResource("7_milk")]
-position = Vector2(25925, 900)
-
-[node name="Checkpoint3" parent="Objects" instance=ExtResource("5_flag")]
-position = Vector2(25175, 900)
-
-[node name="Water4" parent="Objects" instance=ExtResource("11_water")]
-position = Vector2(26325, 1000)
-width = 1265.0
-theme = "ocean"
-
-[node name="Plank3" parent="Objects" instance=ExtResource("10_plank")]
-position = Vector2(26465, 900)
-move_by = Vector2(0, -220)
-travel_time = 1.6
-theme = "ocean"
-
-[node name="Coin40" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(26465, 600)
-
-[node name="Plank4" parent="Objects" instance=ExtResource("10_plank")]
-position = Vector2(26885, 900)
-move_by = Vector2(0, -220)
-travel_time = 1.6
-theme = "ocean"
-
-[node name="Coin41" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(26885, 600)
-
-[node name="Plank5" parent="Objects" instance=ExtResource("10_plank")]
-position = Vector2(27305, 900)
-move_by = Vector2(0, -220)
-travel_time = 1.6
-theme = "ocean"
-
-[node name="Coin42" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(27305, 600)
-
-[node name="Spikes2" parent="Objects" instance=ExtResource("8_spikes")]
-position = Vector2(28190, 900)
-long = false
-
-[node name="Coin43" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(28190, 730)
-
-[node name="Coin44" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(28690, 840)
-
-[node name="Swim4" parent="Objects" instance=ExtResource("32_swim")]
-position = Vector2(29090, 960)
-width = 2600.0
-depth = 460.0
+[node name="Coin10" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(6400, 1340)
 
 [node name="Airbubble2" parent="Objects" instance=ExtResource("33_airbubble")]
-position = Vector2(30390, 1190)
+position = Vector2(6100, 1220)
 
-[node name="Coin45" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(29590, 1150)
+[node name="Coin11" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(7800, 1160)
 
-[node name="Coin46" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(30390, 1280)
+[node name="Checkpoint1" parent="Objects" instance=ExtResource("5_flag")]
+position = Vector2(7300, 1380)
 
-[node name="Coin47" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(31190, 1150)
+[node name="Coin12" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(8800, 1260)
 
-[node name="Yarnball3" parent="Objects" instance=ExtResource("14_yarnball")]
-position = Vector2(31830, 830)
+[node name="Coin13" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(9200, 1460)
 
-[node name="Crate5" parent="Objects" instance=ExtResource("18_crate")]
-position = Vector2(32190, 700)
-coins = 2
-milk = false
-look = "crate"
+[node name="Coin14" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(9600, 1260)
 
-[node name="Slime7" parent="Objects" instance=ExtResource("9_slime")]
-position = Vector2(32340, 900)
-patrol_distance = 250.0
+[node name="Stream1" parent="Objects" instance=ExtResource("36_stream")]
+position = Vector2(9400, 1600)
+height = 640.0
 
-[node name="Coin48" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(32340, 670)
+[node name="Airbubble3" parent="Objects" instance=ExtResource("33_airbubble")]
+position = Vector2(8600, 1220)
 
-[node name="Water5" parent="Objects" instance=ExtResource("11_water")]
-position = Vector2(32990, 1000)
-width = 1380.0
-theme = "ocean"
+[node name="Coin15" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(12000, 1210)
 
-[node name="Crumble1" parent="Objects" instance=ExtResource("19_crumble")]
-position = Vector2(33260, 900)
-look = "ice"
+[node name="Coin16" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(13000, 1210)
 
-[node name="Coin49" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(33260, 790)
+[node name="Airbubble4" parent="Objects" instance=ExtResource("33_airbubble")]
+position = Vector2(11800, 1210)
 
-[node name="Crumble2" parent="Objects" instance=ExtResource("19_crumble")]
-position = Vector2(33680, 900)
-look = "ice"
+[node name="Milk1" parent="Objects" instance=ExtResource("7_milk")]
+position = Vector2(12500, 1460)
 
-[node name="Coin50" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(33680, 790)
+[node name="Coin17" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(14100, 1140)
 
-[node name="Crumble3" parent="Objects" instance=ExtResource("19_crumble")]
-position = Vector2(34100, 900)
-look = "ice"
+[node name="Airbubble5" parent="Objects" instance=ExtResource("33_airbubble")]
+position = Vector2(13800, 1150)
 
-[node name="Coin51" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(34100, 790)
+[node name="Coin18" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(15900, 1310)
 
-[node name="Slime8" parent="Objects" instance=ExtResource("9_slime")]
-position = Vector2(35170, 900)
-patrol_distance = 250.0
+[node name="Coin19" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(16500, 1310)
 
-[node name="Coin52" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(35170, 670)
+[node name="Airbubble6" parent="Objects" instance=ExtResource("33_airbubble")]
+position = Vector2(16200, 1220)
+
+[node name="Checkpoint2" parent="Objects" instance=ExtResource("5_flag")]
+position = Vector2(15500, 1540)
+
+[node name="Coin20" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(17700, 1560)
+
+[node name="Coin21" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(18000, 1600)
+
+[node name="Coin22" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(18300, 1560)
+
+[node name="Stream2" parent="Objects" instance=ExtResource("36_stream")]
+position = Vector2(18500, 1660)
+height = 700.0
+
+[node name="Coin23" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(21400, 1260)
+
+[node name="Coin24" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(22000, 1260)
+
+[node name="Airbubble7" parent="Objects" instance=ExtResource("33_airbubble")]
+position = Vector2(21100, 1220)
+
+[node name="Airbubble8" parent="Objects" instance=ExtResource("33_airbubble")]
+position = Vector2(23100, 1170)
+
+[node name="Milk2" parent="Objects" instance=ExtResource("7_milk")]
+position = Vector2(23700, 1380)
+
+[node name="Checkpoint3" parent="Objects" instance=ExtResource("5_flag")]
+position = Vector2(22900, 1380)
+
+[node name="Coin25" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(24800, 1480)
+
+[node name="Stream3" parent="Objects" instance=ExtResource("36_stream")]
+position = Vector2(25200, 1520)
+height = 560.0
+
+[node name="Coin26" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(26000, 1210)
+
+[node name="Coin27" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(26800, 1210)
+
+[node name="Coin28" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(28500, 1520)
+
+[node name="Airbubble9" parent="Objects" instance=ExtResource("33_airbubble")]
+position = Vector2(28500, 1220)
 
 [node name="Checkpoint4" parent="Objects" instance=ExtResource("5_flag")]
-position = Vector2(34520, 900)
+position = Vector2(29600, 1420)
 
-[node name="Water6" parent="Objects" instance=ExtResource("11_water")]
-position = Vector2(35770, 1000)
-width = 1485.0
-theme = "ocean"
+[node name="Coin29" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(31200, 1140)
 
-[node name="Plank6" parent="Objects" instance=ExtResource("10_plank")]
-position = Vector2(35910, 900)
-move_by = Vector2(330, 0)
-travel_time = 2.6
-theme = "ocean"
+[node name="Coin30" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(31700, 1140)
 
-[node name="Coin53" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(36075, 780)
+[node name="Airbubble10" parent="Objects" instance=ExtResource("33_airbubble")]
+position = Vector2(31000, 1150)
 
-[node name="Plank7" parent="Objects" instance=ExtResource("10_plank")]
-position = Vector2(36290, 900)
-move_by = Vector2(330, 0)
-travel_time = 2.6
-theme = "ocean"
+[node name="Coin31" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(32700, 1260)
 
-[node name="Coin54" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(36455, 780)
+[node name="Coin32" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(33200, 1260)
 
-[node name="Plank8" parent="Objects" instance=ExtResource("10_plank")]
-position = Vector2(36670, 900)
-move_by = Vector2(330, 0)
-travel_time = 2.6
-theme = "ocean"
+[node name="Airbubble11" parent="Objects" instance=ExtResource("33_airbubble")]
+position = Vector2(33900, 1210)
 
-[node name="Coin55" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(36835, 780)
+[node name="Coin33" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(35300, 1360)
 
-[node name="Yarnball4" parent="Objects" instance=ExtResource("14_yarnball")]
-position = Vector2(37395, 830)
+[node name="Stream4" parent="Objects" instance=ExtResource("36_stream")]
+position = Vector2(35800, 1540)
+height = 580.0
 
-[node name="Slime9" parent="Objects" instance=ExtResource("9_slime")]
-position = Vector2(37905, 900)
-patrol_distance = 250.0
+[node name="Checkpoint5" parent="Objects" instance=ExtResource("5_flag")]
+position = Vector2(34700, 1540)
 
-[node name="Coin56" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(37905, 670)
+[node name="Coin34" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(36600, 1160)
 
-[node name="Coin57" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(37655, 840)
+[node name="Coin35" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(37000, 1220)
 
-[node name="Coin58" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(38155, 840)
+[node name="Coin36" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(37400, 1160)
 
-[node name="Swim5" parent="Objects" instance=ExtResource("32_swim")]
-position = Vector2(38555, 960)
-width = 1800.0
-depth = 460.0
+[node name="Airbubble12" parent="Objects" instance=ExtResource("33_airbubble")]
+position = Vector2(37900, 1170)
 
-[node name="Coin59" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(39155, 1150)
+[node name="Swim1" parent="Objects" instance=ExtResource("32_swim")]
+position = Vector2(1600, 960)
+width = 37300.0
+depth = 700.0
 
-[node name="Coin60" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(39755, 1150)
+[node name="Coin37" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(39050, 840)
 
-[node name="Coin61" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(40655, 840)
+[node name="Coin38" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(39200, 840)
 
-[node name="Coin62" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(40955, 840)
-
-[node name="Water7" parent="Objects" instance=ExtResource("11_water")]
-position = Vector2(41355, 1000)
-width = 220.0
-theme = "ocean"
-
-[node name="Coin63" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(41380, 740)
-
-[node name="Coin64" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(41465, 700)
-
-[node name="Coin65" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(41550, 740)
-
-[node name="Coin66" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(41725, 840)
-
-[node name="Coin67" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(41875, 840)
-
-[node name="Coin68" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(42025, 840)
+[node name="Coin39" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(39350, 840)
 
 [node name="GoalGirl" parent="Objects" instance=ExtResource("6_girl")]
-position = Vector2(42475, 900)
+position = Vector2(40100, 900)
