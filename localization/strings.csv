@@ -121,6 +121,18 @@ WORLD_7_NAME,Ember Mountain
 WORLD7_DONE,World 7 complete!
 WORLD_8_NAME,Starry Space
 WORLD8_DONE,World 8 complete!
+WORLD_9_NAME,Coral Reef
+WORLD9_DONE,World 9 complete!
+LEVEL_W9_01_TITLE,Sandy Shore
+LEVEL_W9_02_TITLE,Shallow Reef
+LEVEL_W9_03_TITLE,Bubble Streams
+LEVEL_W9_04_TITLE,Jelly Garden
+LEVEL_W9_05_TITLE,Puffer Cove
+LEVEL_W9_06_TITLE,Kelp Forest
+LEVEL_W9_07_TITLE,Shipwreck
+LEVEL_W9_08_TITLE,The Current
+LEVEL_W9_09_TITLE,Deep Trench
+LEVEL_W9_10_TITLE,Lighthouse Home
 LEVEL_W8_01_TITLE,Moon Landing
 LEVEL_W8_02_TITLE,Crater Hop
 LEVEL_W8_03_TITLE,Ring Road

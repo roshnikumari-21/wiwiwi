@@ -99,7 +99,42 @@ def demo():
     return L
 
 
-LEVELS = {}
+def level_1():
+    L = OceanLevel(1, "Sandy Shore", 0.8)   # the sunny beach: the bubble helmet on, the first dips into the sea
+    L.flat(1600, crates=[(800, 200, 2, False)], coins=(330, 450))
+    L.gap(220)
+    L.flat(1400, slimes=[(800, 80)])
+    L.swim_basin(1400, depth=420, coins=((400, 220), (700, 300), (1000, 220)))   # TWIST: the first little dip into the sea
+    L.flat(1500, coins=(500, 900))
+    L.hill(2, 150, 1000, coins=(300, 600))
+    L.flat(1400, flag=150, crates=[(800, 200, 3, False)])
+    L.planks(2)                                           # reef rafts
+    L.flat(1500, milk=300, spikes=[(1000, False)])
+    L.swim_basin(2200, coins=((500, 250), (1100, 350), (1700, 250)))   # a longer swim
+    L.flat(1400, slimes=[(800, 80)])
+    L.gap(240)
+    L.flat(1400, flag=150, coins=(600, 900))
+    L.swim_basin(3000, depth=560, bubbles=(1500,), coins=((600, 300), (1500, 420), (2400, 300)),
+                 mid=(1100, 800, 260))                    # a reef in the middle, an air bubble
+    L.flat(1300, slimes=[(700, 70)])
+    L.sky_route(3000, low={"slimes": [(1300, 80)]}, coins=7, yarn=True)   # the yarn up high
+    L.flat(1300, flag=150, milk=900)
+    L.bobbers(3)
+    L.flat(1500, spikes=[(600, False)], coins=(1100,))
+    L.swim_basin(2600, bubbles=(1300,), coins=((500, 250), (1300, 380), (2100, 250)))
+    L.flat(1300, crates=[(500, 200, 2, False)])
+    L.crumble_bridge(3)
+    L.flat(1400, flag=150, slimes=[(800, 80)])
+    L.planks(3)
+    L.flat(1300, coins=(400, 900))
+    L.swim_basin(1800, coins=((600, 250), (1200, 250)))
+    L.flat(1000, coins=(300, 600))
+    L.gap(220)
+    L.finish(1100)
+    return L
+
+
+LEVELS = {1: level_1}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:
