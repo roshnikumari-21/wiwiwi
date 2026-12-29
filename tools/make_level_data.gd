@@ -93,6 +93,7 @@ const LEVELS := [
 	["w8_10", 8, 10, "res://scenes/levels/w8/level_w8_10.tscn"],
 	# World 9 "Coral Reef" (tools/levels/build_world9.py) — added one level at a time
 	["w9_01", 9, 1, "res://scenes/levels/w9/level_w9_01.tscn"],
+	["w9_02", 9, 2, "res://scenes/levels/w9/level_w9_02.tscn"],
 ]
 
 func _initialize() -> void:

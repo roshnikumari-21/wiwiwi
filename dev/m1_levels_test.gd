@@ -426,6 +426,10 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 	var bubbles: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("air_bubble.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
 	var jellies: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("jellyfish.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
 	var puffers: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("pufferfish.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
+	var arches: Array = level.get_node("Terrain").get_children().filter(func(b): return b is GroundBlock and not b.one_way \
+		and b.global_position.y < surface and b.global_position.y + b.size.y > surface + 40.0 and b.global_position.x > x0 and b.global_position.x < x1)
+	if OS.has_environment("DBG"):
+		root.get_node("Events").player_hurt.connect(func(): print("DBG HURT at ", player.global_position, " air ", player.air, " swim ", player.swimming))
 	var tap := 0
 	for i in int(z.width / 300.0 * 60.0) + 2400:   # (a whole-level sea is long)
 		await physics_frame
@@ -454,6 +458,10 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 			for bb in bubbles:   # dip down to a bubble just ahead
 				if is_instance_valid(bb) and bb.global_position.x - player.global_position.x > 0.0 and bb.global_position.x - player.global_position.x < 500.0:
 					aim = bb.global_position.y
+			for ar in arches:   # a coral arch just ahead (or over her): dive under it
+				var adx: float = ar.global_position.x - player.global_position.x
+				if adx < 450.0 and adx + ar.size.x > -60.0:
+					aim = maxf(aim, ar.global_position.y + ar.size.y + 110.0)
 			if player.global_position.x > x1 - 260.0:
 				aim = surface + 40.0   # up to the top at the end...
 				if mid_y - surface < 90.0 and tap == 0:

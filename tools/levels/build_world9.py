@@ -70,6 +70,7 @@ class OceanLevel(NightLevel):
     # --- THE SEA (owners, 29 Dec 2026): from the first island to the last she stays IN the water — one sea
     # across the whole level, its floor of many shapes underneath; she dives in from a start island and
     # jumps up onto the home island at the end to meet the girl / boy.
+    FLAG_UP = 230      # px under the surface: the top of the little rock a flag stands on
     AIR_EVERY = 2000   # px: an air bubble at least this often (fairness allows 3,600 for a tired swimmer)
 
     def sea_begin(self):
@@ -111,18 +112,39 @@ class OceanLevel(NightLevel):
             self._last_air = x + max(streams)
         if milk is not None:
             self._obj("milk", x + milk, floor)
-        if flag is not None:
-            self._obj("flag", x + flag, floor)
+        if flag is not None:   # a flag on a little coral rock rising from the floor, where she swims past it
+            top = surface + self.FLAG_UP
+            self._block(x + flag - 90, top, 180, floor - top)
+            self._obj("flag", x + flag, top)
         self.x += length
+
+    def _room(self, kind):
+        """Between a wall (swim over) and an arch (swim under) she needs open water to change depth."""
+        last = getattr(self, "_last_obstacle", None)
+        if last and last[0] != kind and self.x - last[1] < 400:
+            self.sea(400, depth=600)
 
     def sea_wall(self, width=300, gap=240, depth=560):
         """A coral wall rising from the sea floor, leaving `gap` px of water above it: swim over it."""
+        self._room("wall")
         if self.x + width - self._last_air > self.AIR_EVERY + 800:   # (air before a wall if it has been long)
             self.sea(400, depth=depth, bubbles=(200,))
         x, floor = self._floor(width, depth)
         surface = self.h + self.SURFACE
         self._block(x, surface + gap, width, floor - (surface + gap))
         self.x += width
+        self._last_obstacle = ("wall", self.x)
+
+    def sea_arch(self, width=400, under=260, depth=620):
+        """A coral arch hanging down from above the water, leaving a passage of water under it down to the
+        floor: dive and swim under it. `under` px of water between the surface and the arch's bottom."""
+        self._room("arch")
+        x, floor = self._floor(width, depth)
+        surface = self.h + self.SURFACE
+        assert floor - (surface + under) >= 240   # room to swim under it
+        self._block(x, surface - 140, width, 140 + under)
+        self.x += width
+        self._last_obstacle = ("arch", self.x)
 
     def sea_end(self):
         """The water over everything since sea_begin(); then the home island (a jump up from the surface)."""
@@ -201,7 +223,57 @@ def level_1():
     return L
 
 
-LEVELS = {1: level_1}
+def level_2():
+    L = OceanLevel(2, "Shallow Reef", 0.8)   # the reef close up: coral walls to swim over, coral arches to dive under
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.sea_begin()
+    L.sea(1600, depth=480, coins=((400, 200), (900, 250), (1300, 200)))
+    L.sea_wall(300, gap=250)
+    L.sea(1200, depth=620, coins=((600, 400),))
+    L.sea_arch(400, under=240)                            # TWIST: the first coral arch — dive under it
+    L.sea(1400, depth=560, coins=((700, 300),))
+    L.sea_wall(300, gap=240)
+    L.sea_wall(300, gap=260, depth=600)                   # two walls, one after another
+    L.sea(1600, depth=520, flag=300, milk=1100)
+    L.sea_arch(500, under=220, depth=660)
+    L.sea(1300, depth=700, coins=((400, 550), (900, 550)), streams=(1100,))
+    L.sea_wall(400, gap=240)
+    L.sea(1500, depth=480, coins=((500, 200), (1000, 200)))
+    L.sea_arch(400, under=260)
+    L.sea_wall(300, gap=240, depth=620)
+    L.sea(1800, depth=600, flag=300, coins=((900, 350),))
+    L.sea(1300, depth=740, coins=((350, 620), (650, 650), (950, 620)), streams=(1150,))   # down among the deep coral
+    L.sea_arch(600, under=280, depth=700)                 # a long arch
+    L.sea(1400, depth=540, coins=((700, 280),))
+    L.sea_wall(300, gap=250)
+    L.sea(1600, depth=500, flag=300, milk=1200)
+    L.sea_arch(400, under=240)
+    L.sea_wall(300, gap=240, depth=620)
+    L.sea_arch(400, under=240, depth=640)                 # arch, wall, arch: down, up, down
+    L.sea(1600, depth=580, coins=((500, 300), (1100, 300)))
+    L.sea(1300, depth=680, flag=300, streams=(1000,))
+    L.sea_wall(400, gap=240)
+    L.sea(1500, depth=520, coins=((400, 220), (800, 280), (1200, 220)))
+    L.sea_arch(500, under=260)
+    L.sea(1600, depth=600, coins=((800, 350),))
+    L.sea_wall(300, gap=250)
+    L.sea(1400, depth=500, coins=((500, 200), (1000, 200)))
+    L.sea(1600, depth=640, flag=300, coins=((700, 380), (1100, 380)), milk=1300)
+    L.sea_arch(500, under=240, depth=660)
+    L.sea(1500, depth=560, coins=((400, 280), (800, 330), (1200, 280)))
+    L.sea_wall(300, gap=240)
+    L.sea_wall(300, gap=250, depth=620)
+    L.sea(1800, depth=720, coins=((500, 580), (900, 620), (1300, 580)), streams=(1550,))
+    L.sea_arch(400, under=260)
+    L.sea(1500, depth=520, coins=((500, 220), (1000, 220)))
+    L.sea_wall(400, gap=240)
+    L.sea(1400, depth=480, coins=((400, 200), (900, 200)))
+    L.sea_end()
+    L.finish(1400)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:
