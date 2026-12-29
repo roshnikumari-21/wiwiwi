@@ -424,16 +424,27 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 	await _place(player, Vector2(x0 - 250.0, surface - 65.0))
 	Input.action_press("move_right")
 	var bubbles: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("air_bubble.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
+	var jellies: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("jellyfish.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
 	var tap := 0
-	for i in 2400:
+	for i in 3600:
 		await physics_frame
+		var wait := false   # a jellyfish just ahead, its stinging part level with her: wait for the gap
+		for jf in jellies:
+			var dx: float = jf.global_position.x - player.global_position.x
+			var jy: float = jf.global_position.y + jf.drift() - 10.0
+			if dx > -90.0 and dx < 300.0 and absf(player.global_position.y - 55.0 - jy) < 190.0:
+				wait = true
+		if wait and player.swimming:
+			Input.action_release("move_right")
+		else:
+			Input.action_press("move_right")
 		if tap > 0:
 			tap -= 1
 			if tap == 0:
 				Input.action_release("jump")
 		if player.swimming:
 			var mid_y: float = player.global_position.y - 60.0
-			var aim: float = surface + 170.0
+			var aim: float = surface + 90.0
 			for bb in bubbles:   # dip down to a bubble just ahead
 				if is_instance_valid(bb) and bb.global_position.x - player.global_position.x > 0.0 and bb.global_position.x - player.global_position.x < 500.0:
 					aim = bb.global_position.y

@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="31_switch"]
 [ext_resource type="PackedScene" path="res://scenes/objects/swim_zone.tscn" id="32_swim"]
 [ext_resource type="PackedScene" path="res://scenes/objects/air_bubble.tscn" id="33_airbubble"]
+[ext_resource type="PackedScene" path="res://scenes/objects/jellyfish.tscn" id="34_jelly"]
 
 [node name="LevelW9_00" instance=ExtResource("1_base")]
 level_id = "w9_00"
@@ -46,57 +47,57 @@ theme = "ocean"
 
 [node name="Ground1" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(0, 900)
-size = Vector2(1500, 400)
+size = Vector2(1500, 900)
 theme = "ocean"
 
 [node name="Ground2" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(1740, 900)
-size = Vector2(1300, 400)
+size = Vector2(1300, 900)
 theme = "ocean"
 
 [node name="Ground3" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(4145, 750)
-size = Vector2(320, 550)
+size = Vector2(320, 1050)
 theme = "ocean"
 
 [node name="Ground4" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(4465, 600)
-size = Vector2(320, 700)
+size = Vector2(320, 1200)
 theme = "ocean"
 
 [node name="Ground5" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(4785, 600)
-size = Vector2(1000, 700)
+size = Vector2(1000, 1200)
 theme = "ocean"
 
 [node name="Ground6" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(5785, 750)
-size = Vector2(320, 550)
+size = Vector2(320, 1050)
 theme = "ocean"
 
 [node name="Ground7" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(6105, 900)
-size = Vector2(400, 400)
+size = Vector2(400, 900)
 theme = "ocean"
 
 [node name="Ground8" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(6505, 900)
-size = Vector2(800, 400)
+size = Vector2(800, 900)
 theme = "ocean"
 
 [node name="Ground9" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(7305, 1420)
-size = Vector2(1800, 260)
+size = Vector2(1800, 380)
 theme = "ocean"
 
 [node name="Ground10" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(9105, 900)
-size = Vector2(1200, 400)
+size = Vector2(1200, 900)
 theme = "ocean"
 
 [node name="Ground11" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(10305, 1460)
-size = Vector2(3600, 260)
+size = Vector2(3600, 340)
 theme = "ocean"
 
 [node name="Ground12" parent="Terrain" instance=ExtResource("2_block")]
@@ -106,17 +107,17 @@ theme = "ocean"
 
 [node name="Ground13" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(13905, 900)
-size = Vector2(900, 400)
+size = Vector2(900, 900)
 theme = "ocean"
 
 [node name="Ground14" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(16105, 900)
-size = Vector2(1200, 400)
+size = Vector2(1200, 900)
 theme = "ocean"
 
 [node name="Ground15" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(17305, 900)
-size = Vector2(1900, 400)
+size = Vector2(1900, 900)
 theme = "ocean"
 
 [node name="RightWall" parent="Terrain" instance=ExtResource("2_block")]
@@ -204,6 +205,11 @@ position = Vector2(5385, 540)
 position = Vector2(7305, 960)
 width = 1800.0
 depth = 460.0
+
+[node name="Jelly1" parent="Objects" instance=ExtResource("34_jelly")]
+position = Vector2(8205, 1190)
+rise = 200.0
+offset = 0.0
 
 [node name="Coin13" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(7805, 1150)

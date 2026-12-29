@@ -4,6 +4,7 @@ extends SceneTree
 ## Swimming: walking into the water she swims (slow sinking, a stroke lifts her); her air drains in the
 ## water and refills on land; out of air costs a heart; an air bubble fills the helmet; near the far
 ## shore's surface a jump takes her out onto it.
+## Jellyfish: beside it safe, touching it stings.
 ## Run: godot --headless --path . --script res://dev/m16_ocean_test.gd
 
 var _fails := 0
@@ -78,6 +79,20 @@ func _run() -> void:
 	_check("near the surface a jump takes her out onto the shore", not cat.swimming and cat.is_on_floor() and cat.global_position.x > z.global_position.x + z.width, [cat.swimming, cat.global_position])
 	await create_timer(1.5).timeout
 	_check("on land her air fills up again", cat.air > 0.95, cat.air)
+	# jellyfish: touching it stings; beside it (out of its reach) she's safe
+	var jelly
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("jellyfish.tscn"):
+			jelly = o
+	await create_timer(1.5).timeout
+	var h1: int = hurts[0]
+	cat.global_position = jelly.global_position + Vector2(260, 55)
+	cat.velocity = Vector2.ZERO
+	await create_timer(1.0).timeout
+	_check("beside a jellyfish: safe", hurts[0] == h1, hurts[0])
+	cat.global_position = jelly.global_position + Vector2(0, jelly.drift() + 45)
+	await _frames(3)
+	_check("touching a jellyfish: it stings", hurts[0] > h1, hurts[0])
 	DirAccess.remove_absolute("user://ocean_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)
