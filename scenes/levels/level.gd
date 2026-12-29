@@ -9,7 +9,7 @@ extends Node2D
 @export var fall_margin: float = 400.0       ## falling this far below the lowest ground = fell in a pit
 @export_range(0.0, 1.0) var start_energy: float = 1.0  ## the cat's energy at the start (lower = milk matters sooner)
 ## The world's look and music. The ground blocks carry the same theme (they're built in the editor).
-@export_enum("meadow", "town", "forest", "snow", "sand", "night", "volcano", "space") var theme: String = "meadow"
+@export_enum("meadow", "town", "forest", "snow", "sand", "night", "volcano", "space", "ocean") var theme: String = "meadow"
 ## A special sky for one level: "aurora" = World 4's night with the northern lights and heavy snowfall;
 ## "sunset" = World 5's warm golden-pink evening; "sandstorm" = World 5's hazy orange storm, sand blowing;
 ## "cloudy" = World 6's cloudy night (the sky and background darker); "dawn" = World 6's finale, the night
@@ -26,6 +26,7 @@ const THEMES := {
 	"night": {"music": "mus_world6", "background": preload("res://scenes/levels/backgrounds/night_background.tscn")},
 	"volcano": {"music": "mus_world7", "background": preload("res://scenes/levels/backgrounds/volcano_background.tscn")},
 	"space": {"music": "mus_world8", "background": preload("res://scenes/levels/backgrounds/space_background.tscn")},
+	"ocean": {"music": "mus_world9", "background": preload("res://scenes/levels/backgrounds/ocean_background.tscn")},
 }
 ## World 6 at night: the ground deep moonlit blue, the things in the level (coins, hazards, enemies,
 ## water) a little less dark so they stay easy to see, and the cat left as she is, so she stands out.

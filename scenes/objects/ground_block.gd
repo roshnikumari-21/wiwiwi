@@ -19,6 +19,7 @@ const SAND := "res://assets/art/tiles/sand/"
 const NIGHT := "res://assets/art/tiles/night/"
 const VOLCANO := "res://assets/art/tiles/volcano/"
 const SPACE := "res://assets/art/tiles/space/"
+const OCEAN := "res://assets/art/tiles/ocean/"
 # Each kit's pieces and where the walkable line sits in them (printed by make_ground.py / make_town.py).
 const KITS := {
 	"meadow": {
@@ -179,6 +180,22 @@ const KITS := {
 		"side_left": preload(SPACE + "side_left.png"), "side_right": preload(SPACE + "side_right.png"),
 		"side_out": 14,   # px the strip sticks out past the block's side
 	},
+	"ocean": {   # World 9 (tools/art_pipeline/make_ocean.py): sand with shells and little corals over sandy rock
+		"top": preload(OCEAN + "ground_top.png"), "fill": preload(OCEAN + "ground_fill.png"),
+		"cap_left": preload(OCEAN + "ground_cap_left.png"), "cap_right": preload(OCEAN + "ground_cap_right.png"),
+		"thin_left": preload(OCEAN + "thin_left.png"), "thin_mid": preload(OCEAN + "thin_mid.png"),
+		"thin_right": preload(OCEAN + "thin_right.png"),
+		"decos": [
+			preload(OCEAN + "deco_starfish.png"), preload(OCEAN + "deco_shells.png"), preload(OCEAN + "deco_coral.png"),
+			preload(OCEAN + "deco_kelp.png"), preload(OCEAN + "deco_anchor.png"), preload(OCEAN + "deco_sandcastle.png"),
+		],
+		"top_surface": 22, "cap_surface": 38,
+		"cap_inset_left": 20, "cap_inset_right": 27,
+		"thin_side_surface": 44, "thin_mid_surface": 34,
+		"fill_from": 21,
+		"deco_gap": Vector2(420, 820), "deco_sink": 6,
+		"outline": Color(0.62, 0.38, 0.28),
+	},
 }
 const OUTLINE_FROM := 40
 const OUTLINE_WIDTH := 6.0
@@ -196,7 +213,7 @@ const OUTLINE_COLOR := Color(0.33, 0.2, 0.12)
 	set(value):
 		decorate = value
 		_rebuild()
-@export_enum("meadow", "town", "forest", "snow", "ice", "sand", "quicksand", "night", "volcano", "space") var theme: String = "meadow":
+@export_enum("meadow", "town", "forest", "snow", "ice", "sand", "quicksand", "night", "volcano", "space", "ocean") var theme: String = "meadow":
 	set(value):
 		theme = value
 		_rebuild()

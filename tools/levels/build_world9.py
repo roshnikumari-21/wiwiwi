@@ -1,0 +1,64 @@
+"""Builds World 9 "Coral Reef: Beneath the Ocean" levels (owners' plan, plan.md §14.14) with World 6's tools
+(and its twists, re-dressed for the sea) on World 9's own ground (tiles/ocean) in the ocean look (level
+theme "ocean": the turquoise reef background, the deep sea in the pits, reef rafts, sea slimes, World 9's
+music), plus World 9's own pieces (added as they're built): swimming, jellyfish, pufferfish, bubble
+streams. Each world its own (owners, 28 Dec 2026): no dark stretches, no bats, no low gravity here.
+
+Harder than World 8: ~45k px (9-1) -> ~55k (9-9), the finale ~60k with two guardians. ONE AT A TIME,
+like every world. Then tools/make_level_data.gd and the fairness + play-through tests.
+Run:  python tools/levels/build_world9.py   (python tools/levels/build_world9.py demo: a look-test level)
+"""
+import sys
+
+from build_world6 import NightLevel
+
+
+class OceanLevel(NightLevel):
+    CRATE_LOOK = "crate"
+    RES = {
+        **{k: v for k, v in NightLevel.RES.items() if k not in ("moonbeam", "bat")},   # no moonbeams or bats in the sea
+        "slime": ("PackedScene", "res://scenes/actors/enemies/sea_slime.tscn"),
+    }
+
+    def __init__(self, number, name, energy):
+        super().__init__(number, name, energy)
+        self.world, self.theme = 9, "ocean"
+        self._no_flyer = True   # no bats over the pits here
+
+    def flat(self, length, _busy=(), **kw):
+        kw.pop("dark", None)   # the darker stretches belong to World 6 only (each world its own)
+        super().flat(length, _busy=_busy, **kw)
+
+    def _flyer(self, *a, **kw):
+        pass   # (World 9's flyers will be its fish)
+
+    def moonbeams(self, *a, **kw):
+        raise NotImplementedError("moonbeams stay in World 6")
+
+    def bat_bridge(self, *a, **kw):
+        raise NotImplementedError("bats stay in World 6")
+
+
+def demo():
+    from pathlib import Path
+    L = OceanLevel(0, "Ocean Look", 0.8)
+    L.out_path = Path(__file__).resolve().parents[2] / "dev" / "ocean_demo.tscn"
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.gap(240)
+    L.flat(1300, slimes=[(700, 80)], spikes=[(1100, False)])
+    L.planks(2)
+    L.hill(2, 150, 1000, coins=(300, 600))
+    L.falling_row(3)
+    L.flat(1200, mushroom=600)
+    L.finish(900)
+    return L
+
+
+LEVELS = {}
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["demo"]:
+        demo().write()
+    else:
+        for n, make in sorted(LEVELS.items()):
+            make().write()

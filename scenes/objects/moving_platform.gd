@@ -14,12 +14,13 @@ const LOOKS := {
 	"sand": [preload("res://assets/art/objects/platform_moving_sand.png"), 155.0, 10.0],   # flying carpet
 	"volcano": [preload("res://assets/art/objects/platform_moving_forest.png"), 146.0, 23.0, Color(0.42, 0.33, 0.38)],   # obsidian raft: the log raft, dark
 	"space": [preload("res://assets/art/objects/platform_moving_space.png"), 155.0, 6.0],   # asteroid raft: the floating moon-rock ledge (make_space.py)
+	"ocean": [preload("res://assets/art/objects/platform_moving_ocean.png"), 155.0, 67.0],   # reef raft: the floating coral rock (make_ocean.py)
 }
 
 @export var move_by: Vector2 = Vector2(300, 0)   ## the far end, relative to where it's placed
 @export var travel_time: float = 2.2             ## seconds for one trip
 @export var end_pause: float = 0.5               ## rest at each end, so it's easy to step on/off
-@export_enum("meadow", "town", "forest", "snow", "sand", "volcano", "space") var theme: String = "meadow"
+@export_enum("meadow", "town", "forest", "snow", "sand", "volcano", "space", "ocean") var theme: String = "meadow"
 
 func _ready() -> void:
 	# Drawn smoothly between physics steps, like the cat (physics interpolation). Then it must NOT use
