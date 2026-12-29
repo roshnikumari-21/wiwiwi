@@ -106,6 +106,77 @@ func boost(vel: Vector2, time: float) -> void:
 func is_boosting() -> bool:
 	return _boost_left > 0.0
 
+## --- World 9: SWIMMING (owners' plan, 29 Dec 2026) -------------------------------------------------
+## Inside a SwimZone: tap jump = a swim stroke up, she sinks slowly when you let go, left / right steer
+## freely (a little slower than running); jump near the surface = out of the water (a full jump, onto the
+## shore). Her bubble helmet's AIR drains underwater (AIR_SECONDS for a full helmet) and refills on land
+## and at air bubbles; out of air = a lost heart and a fresh breath.
+const SWIM_SPEED := 380.0
+const SWIM_ACCEL := 1400.0
+const SINK_SPEED := 140.0
+const SINK_ACCEL := 600.0
+const STROKE := 560.0
+const STROKE_GAP := 0.2
+const SURFACE_EXIT := 100.0   ## px under the surface her middle may be to jump out
+const AIR_SECONDS := 14.0
+const AIR_REFILL := 0.8       ## per second, out of the water
+var air := 1.0
+var swimming := false
+var _zone: Node2D = null
+var _stroke_left := 0.0
+var _leap_out_left := 0.0
+
+func _swim_check() -> bool:
+	var mid := global_position + Vector2(0, -60)
+	var was := swimming
+	swimming = false
+	_zone = null
+	for z in get_tree().get_nodes_in_group("swim_zones"):
+		if z.contains(mid):
+			swimming = true
+			_zone = z
+			break
+	if swimming and not was:
+		_in_jump = false
+		velocity.y = minf(velocity.y, 260.0)   # a soft splash in, not a dive to the bottom
+		AudioManager.play_sfx("sfx_splash", 1.2)
+	return swimming
+
+func _swim(delta: float) -> void:
+	_stroke_left = maxf(_stroke_left - delta, 0.0)
+	var dir := Input.get_axis("move_left", "move_right")
+	velocity.x = move_toward(velocity.x, dir * SWIM_SPEED * _speed_factor(), SWIM_ACCEL * delta)
+	if dir != 0.0:
+		sprite.flip_h = dir < 0.0
+	velocity.y = move_toward(velocity.y, SINK_SPEED, SINK_ACCEL * delta)
+	if Input.is_action_just_pressed("jump") and _stroke_left <= 0.0:
+		var depth: float = global_position.y - 60.0 - _zone.surface_y()
+		if depth < SURFACE_EXIT:
+			velocity.y = _jump_speed   # out of the water, onto the shore: a full leap, however short the tap
+			_in_jump = true
+			_leap_out_left = 0.5
+		else:
+			velocity.y = -STROKE
+		_stroke_left = STROKE_GAP
+		AudioManager.play_sfx("sfx_jump", 0.8)
+	air -= delta / AIR_SECONDS
+	if air <= 0.0:
+		air = 0.5
+		if can_be_hurt():
+			Events.player_hurt.emit()
+	Events.air_changed.emit(air, true)
+	sprite.play("swim" if absf(velocity.x) > 40.0 or velocity.y < -100.0 else "float")
+
+func _breathe_air(delta: float) -> void:
+	if air < 1.0:
+		air = minf(air + AIR_REFILL * delta, 1.0)
+		Events.air_changed.emit(air, false)
+
+## An air bubble: a full helmet again.
+func refill_air() -> void:
+	air = 1.0
+	Events.air_changed.emit(air, swimming)
+
 ## How high a full jump goes now (px).
 func jump_peak() -> float:
 	return _jump_speed * _jump_speed / (2.0 * _rise_gravity)
@@ -127,6 +198,14 @@ func _physics_process(delta: float) -> void:
 		_after_move()
 		_update_animation()
 		return
+	if not frozen and _swim_check():   # World 9: in the sea she swims
+		_swim(delta)
+		_handle_throw(delta)
+		move_and_slide()
+		_use_energy(delta)
+		return
+	_breathe_air(delta)
+	_leap_out_left = maxf(_leap_out_left - delta, 0.0)
 	_apply_gravity(delta)
 	if frozen:
 		_auto_walk(delta)
@@ -205,7 +284,7 @@ func _handle_jump(delta: float) -> void:
 		_do_squash(Vector2(0.85, 1.15))
 
 	# Variable height: letting go of jump while rising cuts the jump short.
-	if Input.is_action_just_released("jump") and velocity.y < 0.0:
+	if Input.is_action_just_released("jump") and velocity.y < 0.0 and _leap_out_left <= 0.0:
 		velocity.y *= jump_cut
 
 func _handle_run(delta: float) -> void:
@@ -394,6 +473,8 @@ func respawn_at(point: Vector2) -> void:
 	velocity = Vector2.ZERO
 	_in_jump = false
 	_boost_left = 0.0
+	air = 1.0
+	Events.air_changed.emit(air, false)
 	_fall_peak_speed = 0.0
 	frozen = false
 	sunk = 0.0

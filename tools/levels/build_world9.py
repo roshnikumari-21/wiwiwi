@@ -18,6 +18,8 @@ class OceanLevel(NightLevel):
     RES = {
         **{k: v for k, v in NightLevel.RES.items() if k not in ("moonbeam", "bat")},   # no moonbeams or bats in the sea
         "slime": ("PackedScene", "res://scenes/actors/enemies/sea_slime.tscn"),
+        "swim": ("PackedScene", "res://scenes/objects/swim_zone.tscn"),
+        "airbubble": ("PackedScene", "res://scenes/objects/air_bubble.tscn"),
     }
 
     def __init__(self, number, name, energy):
@@ -28,6 +30,27 @@ class OceanLevel(NightLevel):
     def flat(self, length, _busy=(), **kw):
         kw.pop("dark", None)   # the darker stretches belong to World 6 only (each world its own)
         super().flat(length, _busy=_busy, **kw)
+
+    SURFACE = 60   # px below the shore's top where the water starts (jump out from there)
+
+    def swim_basin(self, length, depth=520, bubbles=(), coins=(), mid=None):
+        """A reef basin of SEA WATER between two shores, `depth` px deep: dive in, swim across (tap jump to
+        rise, sink slowly), jump out at the far shore. bubbles: x of AIR BUBBLES (at mid-depth);
+        coins: (x, how deep) inside; mid: an optional raised reef in the middle (x, width, how deep its top)."""
+        from build_world1 import BASE
+        assert self.h == BASE
+        x, h = self.x, self.h
+        floor = h + depth
+        self._block(x, floor, length, 260)                  # the basin's sandy floor
+        if mid:
+            mx, mw, mtop = mid
+            self._block(x + mx, h + mtop, mw, floor - (h + mtop))
+        self._obj("swim", x, h + self.SURFACE, width=float(length), depth=float(depth - self.SURFACE))
+        for bx in bubbles:
+            self._obj("airbubble", x + bx, h + self.SURFACE + (depth - self.SURFACE) // 2)
+        for cx, down in coins:
+            self.coins((x + cx, h + down))
+        self.x += length
 
     def _flyer(self, *a, **kw):
         pass   # (World 9's flyers will be its fish)
@@ -48,6 +71,11 @@ def demo():
     L.flat(1300, slimes=[(700, 80)], spikes=[(1100, False)])
     L.planks(2)
     L.hill(2, 150, 1000, coins=(300, 600))
+    L.flat(800)
+    L.swim_basin(1800, coins=((500, 250), (900, 350), (1300, 250)))   # into the water: swim across
+    L.flat(1200, coins=(600,))
+    L.swim_basin(3600, depth=560, bubbles=(1800,), coins=((900, 300), (1800, 400), (2700, 300)), mid=(1500, 600, 300))
+    L.flat(900)
     L.falling_row(3)
     L.flat(1200, mushroom=600)
     L.finish(900)

@@ -239,6 +239,8 @@ func _first_key(node: Node) -> String:
 		"black_hole": return "FIRST_BLACK_HOLE"
 		"saucer": return "FIRST_SAUCER"
 		"boost_ring": return "FIRST_RING"
+		"swim_zone": return "FIRST_SWIM"
+		"air_bubble": return "FIRST_AIR"
 		"yarn_ball_pickup": return "FIRST_YARN_BALL"
 		"pinecone": return "FIRST_FALL_" + String(node.get("look")).to_upper()   # cone / icicle / coconut
 		"ground_block":

@@ -59,6 +59,8 @@ func _ready() -> void:
 	_make_yarn_balls()
 	Events.yarn_balls_changed.connect(_show_yarn_balls)
 	Events.energy_changed.connect(_show_energy)
+	_make_air_row()
+	Events.air_changed.connect(_show_air)
 	Events.milk_drunk.connect(_on_milk)
 	Events.level_completed.connect(_on_completed)
 	Events.level_failed.connect(_on_failed)
@@ -141,6 +143,28 @@ func _show_hearts(hearts: int) -> void:
 
 func _show_coins() -> void:
 	_coin_label.text = "%d / %d" % [GameState.coins, GameState.coin_total]
+
+## World 9: her bubble helmet's AIR, under the energy: shown while she's in the water (or refilling).
+var _air_row: HBoxContainer
+var _air_bar: ProgressBar
+func _make_air_row() -> void:
+	_air_row = $Energy.duplicate()
+	_air_row.name = "Air"
+	_air_row.position.y += 66.0
+	add_child(_air_row)
+	var icon: TextureRect = _air_row.get_node("MilkIcon")
+	icon.texture = preload("res://assets/art/objects/air_bubble.png")
+	_air_bar = _air_row.get_node("Bar")
+	var fill: StyleBoxFlat = (_air_bar.get_theme_stylebox("fill") as StyleBoxFlat).duplicate()
+	fill.bg_color = Color(0.45, 0.82, 1.0)
+	_air_bar.add_theme_stylebox_override("fill", fill)
+	_air_bar.value = 1.0
+	_air_row.visible = false
+
+func _show_air(air: float, in_water: bool) -> void:
+	_air_bar.value = air
+	_air_bar.modulate = Color(1.0, 0.55, 0.55) if air < 0.3 else Color.WHITE
+	_air_row.visible = in_water or air < 0.999
 
 func _show_energy(energy: float) -> void:
 	_energy_bar.value = energy

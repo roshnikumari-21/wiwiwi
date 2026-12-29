@@ -185,6 +185,10 @@ func _path(level: Node) -> Array[String]:
 	var beams := []   # World 6 moonbeams
 	var steams := []  # World 7 steam vents
 	var rings := []   # World 8 boost rings
+	var swims := []   # World 9 swim zones (reef basins of sea water)
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("swim_zone.tscn"):
+			swims.append(o)
 	var low: bool = level.gravity < 1.0   # World 8 low gravity: a full jump ~484 up / ~700 across
 	var max_gap := 560.0 if low else 300.0
 	var max_rise := 400.0 if low else 220.0
@@ -243,6 +247,13 @@ func _path(level: Node) -> Array[String]:
 			var sx: float = st.global_position.x
 			if sx > edge - 450.0 and sx < edge and absf(st.global_position.y - a.global_position.y) < 2.0 and gap <= 120.0 and rise <= st.height - 80.0:
 				helped = true
+		# Swimming (World 9): inside a reef basin she swims anywhere, so any drop or rise there is fine,
+		# as long as the ground she climbs out onto is a jump above the water's surface.
+		for z in swims:
+			var zx: float = z.global_position.x
+			if edge >= zx - 5.0 and edge <= zx + z.width + 5.0 and b.global_position.x <= zx + z.width + 5.0 \
+					and b.global_position.y >= z.global_position.y - 220.0:
+				helped = true
 		# Boost rings (World 8): the first one a jump above the edge, each aiming at the next, the last
 		# sending her over the far ground with plenty of it left to land and stop on.
 		for r0 in rings:
@@ -277,6 +288,17 @@ func _path(level: Node) -> Array[String]:
 					helped = true
 		if not helped:
 			problems.append("at x %d: gap %d px, rise %d px, nothing to get across" % [int(edge), int(gap), int(rise)])
+	# Air (World 9): a tired swimmer (her slow speed) must reach air — the far shore or a bubble — before
+	# her helmet runs out: at most 3,600 px of water between air sources.
+	for z in swims:
+		var stops := [z.global_position.x, z.global_position.x + z.width]
+		for o in level.get_node("Objects").get_children():
+			if o.scene_file_path.ends_with("air_bubble.tscn") and o.global_position.x > stops[0] and o.global_position.x < stops[1]:
+				stops.append(o.global_position.x)
+		stops.sort()
+		for i in stops.size() - 1:
+			if stops[i + 1] - stops[i] > 3600.0:
+				problems.append("%s at x %d: %d px of water without air (max 3600)" % [z.name, int(stops[i]), int(stops[i + 1] - stops[i])])
 	return problems
 
 func _check(name: String, ok: bool, got) -> void:

@@ -212,6 +212,11 @@ func _crossings(data) -> void:
 	ringprobe.free()
 	for r_name in firsts:
 		await _ring_pass(id, data.scene_path, r_name)
+	var sprobe = load(data.scene_path).instantiate()
+	var swims: Array = sprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("swim_zone.tscn")).map(func(o): return String(o.name))
+	sprobe.free()
+	for z_name in swims:
+		await _swim_pass(id, data.scene_path, z_name)
 	var gprobe = load(data.scene_path).instantiate()
 	var gates: Array = gprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("gate.tscn")).map(func(o): return String(o.name))
 	gprobe.free()
@@ -404,6 +409,51 @@ func _wind_run(id: String, path: String, name: String) -> void:
 
 ## A crusher (a twist): like a player, walk up to it; when it gets angry, stop and wait for the slam,
 ## then run on past while it sits and winds back up. No heart lost.
+## World 9: a reef basin: like a player, walk in, swim across near the top (a stroke whenever she sinks
+## too deep, picking up the air bubbles on the way), and jump out onto the far shore. No heart lost.
+func _swim_pass(id: String, path: String, name: String) -> void:
+	var level = await _load(path)
+	var gs = root.get_node("GameState")
+	var player = level.get_node("Player")
+	var z = level.get_node("Objects/" + name)
+	var x0: float = z.global_position.x
+	var x1: float = x0 + z.width
+	var surface: float = z.surface_y()
+	await _frames(80)
+	gs.hearts = 3
+	await _place(player, Vector2(x0 - 250.0, surface - 65.0))
+	Input.action_press("move_right")
+	var bubbles: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("air_bubble.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
+	var tap := 0
+	for i in 2400:
+		await physics_frame
+		if tap > 0:
+			tap -= 1
+			if tap == 0:
+				Input.action_release("jump")
+		if player.swimming:
+			var mid_y: float = player.global_position.y - 60.0
+			var aim: float = surface + 170.0
+			for bb in bubbles:   # dip down to a bubble just ahead
+				if is_instance_valid(bb) and bb.global_position.x - player.global_position.x > 0.0 and bb.global_position.x - player.global_position.x < 500.0:
+					aim = bb.global_position.y
+			if player.global_position.x > x1 - 260.0:
+				aim = surface + 40.0   # up to the top at the end...
+				if mid_y - surface < 90.0 and tap == 0:
+					Input.action_press("jump")   # ...and out
+					tap = 4
+			elif mid_y > aim and tap == 0 and player.velocity.y > -50.0:
+				Input.action_press("jump")
+				tap = 4
+		if player.global_position.x > x1 + 300.0 and player.is_on_floor():
+			break
+	Input.action_release("move_right")
+	Input.action_release("jump")
+	var ok: bool = player.global_position.x > x1 + 200.0 and not player.swimming and gs.hearts == 3
+	_check("%s: swam across the basin at x %d and climbed out, no heart lost" % [id, int(x0)], ok, [player.global_position, player.swimming, gs.hearts, player.air])
+	level.queue_free()
+	await _frames(2)
+
 ## World 8: a chain of boost rings: like a player, run to the edge and jump into the first ring; she
 ## must fly the whole chain and land on the far shore, no heart lost.
 func _ring_pass(id: String, path: String, name: String) -> void:

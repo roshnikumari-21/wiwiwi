@@ -1,0 +1,99 @@
+extends SceneTree
+## World 9 (Coral Reef) pieces, in the ocean look-test level (dev/ocean_demo.tscn, built by
+## tools/levels/build_world9.py demo).
+## Swimming: walking into the water she swims (slow sinking, a stroke lifts her); her air drains in the
+## water and refills on land; out of air costs a heart; an air bubble fills the helmet; near the far
+## shore's surface a jump takes her out onto it.
+## Run: godot --headless --path . --script res://dev/m16_ocean_test.gd
+
+var _fails := 0
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var save = root.get_node("SaveManager")
+	save.settings_path = "user://ocean_test.cfg"
+	save.load_settings()
+	save.set_setting("hints_done", true)
+	change_scene_to_file("res://dev/ocean_demo.tscn")
+	for i in 10:
+		await process_frame
+	var level = current_scene
+	var cat = level.player
+	var zones := []
+	var bubble
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("swim_zone.tscn"):
+			zones.append(o)
+		elif o.scene_file_path.ends_with("air_bubble.tscn") and bubble == null:
+			bubble = o
+		elif o.scene_file_path.ends_with("slime.tscn"):
+			o.process_mode = Node.PROCESS_MODE_DISABLED
+			o.position.y += 5000.0
+	var hurts := [0]
+	root.get_node("Events").player_hurt.connect(func(): hurts[0] += 1)
+	var z = zones[0]
+	var shore_y: float = z.surface_y() - 60.0
+	# walk in from the shore
+	await _place(cat, Vector2(z.global_position.x - 200, shore_y - 5))
+	Input.action_press("move_right")
+	await create_timer(0.8).timeout
+	Input.action_release("move_right")
+	await create_timer(0.6).timeout
+	_check("walking in: she swims", cat.swimming, cat.swimming)
+	_check("in the water she sinks slowly", cat.velocity.y <= 150.0 and cat.velocity.y > 0.0, cat.velocity.y)
+	var y0: float = cat.global_position.y
+	Input.action_press("jump")
+	await _frames(3)
+	Input.action_release("jump")
+	await create_timer(0.3).timeout
+	_check("a stroke lifts her", cat.global_position.y < y0 - 40.0, cat.global_position.y - y0)
+	var a0: float = cat.air
+	await create_timer(1.5).timeout
+	_check("her air drains in the water", cat.air < a0 - 0.08, [a0, cat.air])
+	# out of air
+	cat.air = 0.02
+	var h0: int = hurts[0]
+	await create_timer(0.6).timeout
+	_check("out of air: a heart, and a fresh breath", hurts[0] > h0 and cat.air > 0.3, [hurts[0], cat.air])
+	# an air bubble
+	await create_timer(1.5).timeout
+	cat.air = 0.3
+	cat.global_position = bubble.global_position + Vector2(0, 60)
+	cat.velocity = Vector2.ZERO
+	await _frames(6)
+	_check("an air bubble: a full helmet", cat.air > 0.95, cat.air)
+	# out at the far shore: swim to its right end near the surface and jump
+	var far_x: float = z.global_position.x + z.width - 120.0
+	cat.global_position = Vector2(far_x, z.surface_y() + 110.0)
+	cat.velocity = Vector2.ZERO
+	await _frames(6)
+	Input.action_press("move_right")
+	Input.action_press("jump")
+	await _frames(3)
+	Input.action_release("jump")
+	await create_timer(1.2).timeout
+	Input.action_release("move_right")
+	_check("near the surface a jump takes her out onto the shore", not cat.swimming and cat.is_on_floor() and cat.global_position.x > z.global_position.x + z.width, [cat.swimming, cat.global_position])
+	await create_timer(1.5).timeout
+	_check("on land her air fills up again", cat.air > 0.95, cat.air)
+	DirAccess.remove_absolute("user://ocean_test.cfg")
+	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
+	quit(_fails)
+
+func _place(cat, at: Vector2) -> void:
+	await create_timer(1.2).timeout
+	cat.global_position = at
+	cat.velocity = Vector2.ZERO
+	cat.reset_physics_interpolation()
+	await _frames(6)
+
+func _frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+func _check(name: String, ok: bool, got) -> void:
+	if not ok:
+		_fails += 1
+	print("%s  %s  (%s)" % ["PASS" if ok else "FAIL", name, str(got) if not ok else ""])
