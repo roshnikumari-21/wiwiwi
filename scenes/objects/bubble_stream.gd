@@ -39,7 +39,10 @@ func _physics_process(delta: float) -> void:
 	if cat == null or cat.frozen:
 		return
 	var mid := cat.global_position + Vector2(0, -55) - global_position
-	if absf(mid.x) < HALF + 20.0 and mid.y < 20.0 and mid.y > -height - 40.0:
-		cat.lift(LIFT)
+	if absf(mid.x) < HALF + 20.0 and mid.y < 20.0 and mid.y > -height - 220.0:
+		# near its top the lift fades to nothing, so out of the water she hovers there (and can steer onto a
+		# reef); just above the top she's held still too, instead of dropping straight back
+		var k := clampf((mid.y + height + 40.0) / 180.0, 0.0, 1.0)
+		cat.set_lift(LIFT * k)
 		if cat.swimming:
 			cat.air = minf(cat.air + AIR * delta, 1.0)

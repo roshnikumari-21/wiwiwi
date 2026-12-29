@@ -242,6 +242,11 @@ func blow(speed: float) -> void:
 	_wind_left = 0.08
 
 ## World 7's steam vents lift her: each physics step a vent she's in calls lift(); it lasts a moment.
+## World 9's bubble streams: like lift(), but the speed is set as given (it fades near a stream's top).
+func set_lift(speed: float) -> void:
+	_lift_speed = speed
+	_lift_left = 0.08
+
 func lift(speed: float) -> void:
 	_lift_speed = maxf(_lift_speed if _lift_left > 0.0 else 0.0, speed)
 	_lift_left = 0.08

@@ -7,6 +7,7 @@ extends SceneTree
 ## Jellyfish: beside it safe, touching it stings.
 ## Pufferfish: near → a shiver, then it puffs up (hurts); small, bonked from above.
 ## Bubble streams: up fast, air too.
+## High reefs: a bubble stream out of the water reaches the Golden Yarn (World 9's levels).
 ## Run: godot --headless --path . --script res://dev/m16_ocean_test.gd
 
 var _fails := 0
@@ -138,6 +139,28 @@ func _run() -> void:
 	await create_timer(0.5).timeout
 	_check("a bubble stream carries her up fast", yb - cat.global_position.y > 180.0, yb - cat.global_position.y)
 	_check("…and fills her air", cat.air > 0.55, cat.air)
+	# a bubble stream out of the water: up to a high reef — the Golden Yarn on it can be reached, in each
+	# World 9 level so far
+	for path in ["res://scenes/levels/w9/level_w9_01.tscn", "res://scenes/levels/w9/level_w9_02.tscn", "res://scenes/levels/w9/level_w9_03.tscn"]:
+		change_scene_to_file(path)
+		for i in 10:
+			await process_frame
+		var lv = current_scene
+		var c2 = lv.player
+		var yarn = lv.get_node("Objects/GoldenYarn")
+		var lift
+		for o in lv.get_node("Objects").get_children():
+			if o.scene_file_path.ends_with("bubble_stream.tscn") and absf(o.global_position.x + 580 - yarn.global_position.x) < 5.0:
+				lift = o
+		root.get_node("GameState").hearts = 9
+		await create_timer(1.2).timeout
+		c2.global_position = lift.global_position + Vector2(0, -20)
+		c2.velocity = Vector2.ZERO
+		await create_timer(2.2).timeout
+		Input.action_press("move_right")
+		await create_timer(1.5).timeout
+		Input.action_release("move_right")
+		_check("%s: up the bubble stream onto the high reef, the Golden Yarn taken" % path.get_file(), root.get_node("GameState").has_yarn, [c2.global_position - lift.global_position])
 	DirAccess.remove_absolute("user://ocean_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)

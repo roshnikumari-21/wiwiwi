@@ -146,6 +146,23 @@ class OceanLevel(NightLevel):
         self.x += width
         self._last_obstacle = ("arch", self.x)
 
+    def sea_lift(self, length=1500, depth=560, up=320, yarn=False, coins=3):
+        """A bubble stream that rises out of the water, up to a high reef ledge `up` px above the surface:
+        float up in it, steer onto the ledge (coins on it, the Golden Yarn at its end), then drop back in."""
+        x, floor = self._floor(length, depth)
+        surface = self.h + self.SURFACE
+        sx = x + 300
+        self._obj("stream", sx, floor, height=float(floor - surface + up))
+        top = surface - up + 70                              # the ledge: a little under the stream's top
+        self.tags[len(self.blocks)] = f"Reef{len(self.blocks)}"
+        self._block(sx + 120, top, 520, 40, True)
+        for i in range(coins):
+            self.coins((sx + 200 + i * 150, top - 70))
+        if yarn:
+            self._obj("yarn", sx + 580, top - 90)
+        self._last_air = sx
+        self.x += length
+
     def sea_end(self):
         """The water over everything since sea_begin(); then the home island (a jump up from the surface)."""
         x0, h0 = self._sea
@@ -207,6 +224,7 @@ def level_1():
     L.sea_wall(300, gap=240, depth=560)
     L.sea(1800, depth=580, coins=((600, 300), (1200, 300)), bubbles=(300,))
     L.sea(1500, depth=480, flag=300, milk=1100)
+    L.sea_lift(1600, up=300, yarn=True)                   # the Golden Yarn: up a bubble stream to a high reef
     L.sea(1400, depth=620, coins=((700, 520),), streams=(1100,))
     L.sea(1800, depth=500, coins=((500, 250), (1300, 250)))
     L.sea_wall(400, gap=240)
@@ -252,6 +270,7 @@ def level_2():
     L.sea_arch(400, under=240, depth=640)                 # arch, wall, arch: down, up, down
     L.sea(1600, depth=580, coins=((500, 300), (1100, 300)))
     L.sea(1300, depth=680, flag=300, streams=(1000,))
+    L.sea_lift(1600, up=340, yarn=True)                   # the Golden Yarn up on a high reef
     L.sea_wall(400, gap=240)
     L.sea(1500, depth=520, coins=((400, 220), (800, 280), (1200, 220)))
     L.sea_arch(500, under=260)
@@ -273,7 +292,52 @@ def level_2():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2}
+def level_3():
+    L = OceanLevel(3, "Bubble Streams", 0.8)   # bubble streams everywhere: lifts up to high reefs, air on the way
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.sea_begin()
+    L.sea(1500, depth=520, coins=((400, 250), (1000, 250)), streams=(800,))
+    L.sea_lift(1500, up=260, coins=3)                     # TWIST: a bubble stream out of the water, to a reef
+    L.sea_wall(300, gap=240)
+    L.sea(1400, depth=620, coins=((700, 400),), streams=(1100,))
+    L.sea_arch(400, under=240)
+    L.sea(1600, depth=560, flag=300, coins=((900, 300),))
+    L.sea_lift(1500, up=320, coins=4)
+    L.sea(1300, depth=720, coins=((400, 600), (900, 600)), streams=(650, 1150))   # two streams side by side
+    L.sea_wall(300, gap=250)
+    L.sea_wall(300, gap=240, depth=620)
+    L.sea(1600, depth=540, milk=1200, coins=((500, 260),))
+    L.sea_lift(1600, up=360, coins=4)                     # higher
+    L.sea_arch(500, under=260, depth=660)
+    L.sea(1500, depth=600, flag=300, coins=((800, 350),), streams=(1200,))
+    L.sea_lift(1500, up=380, yarn=True)                   # the Golden Yarn on the highest reef
+    L.sea(1400, depth=500, coins=((500, 220), (1000, 220)))
+    L.sea_wall(400, gap=240)
+    L.sea(1600, depth=680, coins=((600, 520), (1100, 520)), streams=(1400,))
+    L.sea_arch(400, under=240)
+    L.sea(1500, depth=560, flag=300, milk=1100)
+    L.sea_lift(1500, up=300, coins=3)
+    L.sea_wall(300, gap=250)
+    L.sea(1600, depth=620, coins=((500, 380), (1200, 380)), streams=(900,))
+    L.sea_arch(500, under=260, depth=660)
+    L.sea(1500, depth=520, flag=300, coins=((800, 260),))
+    L.sea_lift(1600, up=340, coins=4)
+    L.sea_wall(300, gap=240)
+    L.sea(1500, depth=560, coins=((500, 300), (1000, 300)))
+    L.sea(1300, depth=480, coins=((600, 200),))
+    L.sea_lift(1500, up=280, coins=3)
+    L.sea(1600, depth=640, flag=300, coins=((900, 420),), streams=(1300,))
+    L.sea_arch(400, under=240)
+    L.sea_wall(300, gap=250, depth=600)
+    L.sea(1500, depth=560, milk=900, coins=((500, 300), (1100, 300)))
+    L.sea_lift(1500, up=320, coins=4)
+    L.sea(1400, depth=500, coins=((700, 220),))
+    L.sea_end()
+    L.finish(1400)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:
