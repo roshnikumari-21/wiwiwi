@@ -6,6 +6,7 @@ extends SceneTree
 ## shore's surface a jump takes her out onto it.
 ## Jellyfish: beside it safe, touching it stings.
 ## Pufferfish: near → a shiver, then it puffs up (hurts); small, bonked from above.
+## Bubble streams: up fast, air too.
 ## Run: godot --headless --path . --script res://dev/m16_ocean_test.gd
 
 var _fails := 0
@@ -124,6 +125,19 @@ func _run() -> void:
 	cat.velocity = Vector2(0, 120)
 	await _frames(40)
 	_check("small, landing on it from above bonks it", pf.state == P.State.BONKED and stomps[0] == 1, [pf.state, stomps[0]])
+	# a bubble stream: it carries her up fast and fills her air
+	var st
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("bubble_stream.tscn") and st == null:
+			st = o
+	await create_timer(1.5).timeout
+	cat.global_position = st.global_position + Vector2(0, -20)
+	cat.velocity = Vector2.ZERO
+	cat.air = 0.4
+	var yb: float = cat.global_position.y
+	await create_timer(0.5).timeout
+	_check("a bubble stream carries her up fast", yb - cat.global_position.y > 180.0, yb - cat.global_position.y)
+	_check("…and fills her air", cat.air > 0.55, cat.air)
 	DirAccess.remove_absolute("user://ocean_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)

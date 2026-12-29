@@ -35,6 +35,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/air_bubble.tscn" id="33_airbubble"]
 [ext_resource type="PackedScene" path="res://scenes/objects/jellyfish.tscn" id="34_jelly"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/pufferfish.tscn" id="35_puffer"]
+[ext_resource type="PackedScene" path="res://scenes/objects/bubble_stream.tscn" id="36_stream"]
 
 [node name="LevelW9_00" instance=ExtResource("1_base")]
 level_id = "w9_00"
@@ -252,6 +253,14 @@ depth = 460.0
 [node name="Puffer1" parent="Objects" instance=ExtResource("35_puffer")]
 position = Vector2(11505, 1110)
 patrol_range = 250.0
+
+[node name="Stream1" parent="Objects" instance=ExtResource("36_stream")]
+position = Vector2(10705, 1420)
+height = 460.0
+
+[node name="Stream2" parent="Objects" instance=ExtResource("36_stream")]
+position = Vector2(12305, 1420)
+height = 460.0
 
 [node name="Coin18" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(10905, 1150)

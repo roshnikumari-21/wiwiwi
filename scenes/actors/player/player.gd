@@ -148,7 +148,11 @@ func _swim(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, dir * SWIM_SPEED * _speed_factor(), SWIM_ACCEL * delta)
 	if dir != 0.0:
 		sprite.flip_h = dir < 0.0
-	velocity.y = move_toward(velocity.y, SINK_SPEED, SINK_ACCEL * delta)
+	if _lift_left > 0.0:   # in a bubble stream: carried up fast
+		_lift_left -= delta
+		velocity.y = move_toward(velocity.y, -_lift_speed, 2600.0 * delta)
+	else:
+		velocity.y = move_toward(velocity.y, SINK_SPEED, SINK_ACCEL * delta)
 	if Input.is_action_just_pressed("jump") and _stroke_left <= 0.0:
 		var depth: float = global_position.y - 60.0 - _zone.surface_y()
 		if depth < SURFACE_EXIT:
