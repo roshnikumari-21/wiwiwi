@@ -326,25 +326,33 @@ def level_9():
 
 
 def level_10():
-    L = DesertLevel(10, "Oasis Home", 0.8)   # calm finale at sunset: each idea once, gently, then home to her
+    # owners, 28 Dec 2026: the finale is the world's FINAL EXAM — the hardest and longest, everything at full
+    # strength, two guardians (the final one tougher), and still the walk home to her at sunset
+    L = DesertLevel(10, "Oasis Home", 0.65)
     L.level_props["sky"] = "sunset"
-    L.flat(1300, crates=[(600, 200, 3, False)], coins=(330,))
-    L.quicksand(400, coins=(100, 200, 300))              # one short quicksand
-    L.flat(1300, moles=[(700, 150)], flag=150)           # one mole
-    L.planks(2)                                          # carpets over the oasis
-    L.flat(1200, milk=300, crates=[(700, 200, 1, False), (804, 200, 2, False), (908, 200, 1, False)])
-    L.hill(1, 150, 900, coins=(300, 450, 600))
-    L.flat(1200, coconuts=[(600, 0, 0)], flag=1050)      # one coconut, dropping once
-    L.crumble_bridge(2)
-    L.flat(1200, slimes=[(700, 80)])
-    L.sky_route(2400, coins=6, yarn=True)                # the last secret: pot stairs to the yarn
-    L.flat(1000, milk=400)
-    L.quick_field(1)
-    L.flat(1000, crates=[(400, 200, 2, False)], flag=800)
-    L.bobbers(2)
-    L.flat(800)
+    L.flat(1200, crates=[(650, 200, 3, False)], coins=(330, 450))
+    L.quick_field(3)
+    L.flat(1600, moles=[(400, 100), (1150, 100)], flag=150)
+    L.crumble_bridge(4)
+    L.flat(1700, coconuts=[(420, 1.8, 0), (890, 1.8, 0.9), (1360, 1.8, 0.4)])
+    L.planks(4)
+    L.flat(1300, milk=200, flag=1100, spikes=[(650, True)])
+    L.tree_climb(720, 800, flag=300)                     # the tallest ruin
+    L.flat(1000, moles=[(500, 120)])
+    L.ruins_down(4, 180, 350)
+    L.flat(1400, flag=150, milk=900)
+    L.guardian_arena()                                   # the first guardian, halfway: the Cactus Slime
+    L.quicksand(800, coins=(200, 400, 600))
+    L.flat(1350, spikes=[(330, False), (850, True)], milk=1200)
+    L.flat(1400, flag=150, crates=[(700, 200, 3, False)])
+    L.crumble_steps(3, 1000, yarn=(500, 260))            # the last Golden Yarn on a crumbling stair
+    L.ruins_down(4, 170, 350)
+    L.flat(1300, coconuts=[(650, 2.0, 0.5)], milk=1150)
+    L.flat(1500, moles=[(750, 120)], coins=(300, 1200))
+    L.flat(1400, flag=150, coins=(600, 900))
+    L.guardian_arena(hits=5, pace=0.85, heart=True)      # the final guardian: tougher
     L.gap(220)
-    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # a calm walk home to her
+    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # then the walk home to her
     return L
 
 

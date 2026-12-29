@@ -257,17 +257,27 @@ def level_9():
 
 
 def level_10():
-    L = ForestLevel(10, "Forest Home", 0.8)   # calm finale: the big reunion and "World 3 complete"
-    L.flat(1300, crates=[(600, 200, 3, False)], coins=(300,))
-    L.hill(1, 150, 900, coins=(300, 450, 600))
-    L.planks(2)
-    L.flat(1400, hedgehogs=[(700, 60)], flag=150)
-    L.canopy(2200, coins=6, yarn=True)
-    L.flat(1000, milk=400, mushroom=800)
-    L.bobbers(2)
-    L.flat(1000, crates=[(400, 200, 2, False)])
-    L.gap(220)
-    L.finish(1600, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # a calm walk home to her
+    # owners, 28 Dec 2026: the finale is the world's FINAL EXAM — the hardest and longest, everything at full
+    # strength, two guardians (the final one tougher), and still the walk home and the hug at the very end
+    L = ForestLevel(10, "Forest Home", 0.45)
+    L.flat(1500, hedgehogs=[(600, 60)], cones=[(1100, 2.2, 0.0)])
+    L.gap(250)
+    L.hill(2, 150, 1300, cones=[(400, 2.0, 0.0)], hedgehogs=[(900, 60)])
+    L.planks(4)
+    L.flat(1600, slimes=[(500, 70)], cones=[(1100, 2.0, 0.5)], flag=150)
+    L.flat(1000, milk=500)
+    L.guardian_arena()                                   # the first guardian, halfway: the Moss Slime
+    L.canopy(2800, low={"hedgehogs": [(700, 60), (1500, 60)], "cones": [(2620, 2.0, 0.0)]}, coins=7, yarn=True)
+    L.flat(1200, milk=400, spikes=[(900, False)])
+    L.tree_climb(700, 1300, hedgehogs=[(700, 60)], flag=150)
+    L.down(700, 1300, cones=[(500, 2.0, 0.0)], crates=[(1000, 200, 3, False)])
+    L.bobbers(3)
+    L.flat(1500, spikes=[(600, True)], milk=1200)
+    L.gap(260)
+    L.flat(1000, flag=150, coins=(500,))
+    L.guardian_arena(hits=5, pace=0.85, heart=True)      # the final guardian: tougher
+    L.gap(240)
+    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # then the walk home through the forest
     return L
 
 

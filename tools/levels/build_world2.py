@@ -206,18 +206,27 @@ def level_9():
 
 
 def level_10():
-    L = TownLevel(10, "Home Street", 0.8)   # calm finale: the big reunion and "World 2 complete"
-    L.flat(1300, mushroom=650, coins=(400, 520))
-    L.crumble_bridge(2)
-    L.flat(1500, hoppers=[(750, 40)], flag=150)
-    L.planks(2)
-    L.flat(1300, milk=250, coins=(600, 720, 840))
-    L.crumble_steps(2, 1300, bridge=(350, 600), yarn=(650, 560))
-    L.down(510, 1300, slimes=[(700, 80)], flag=150)
-    L.bobbers(2)
-    L.flat(1000, mushroom=500)
-    L.gap(220)
-    L.finish(1600, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # a calm walk home to her
+    # owners, 28 Dec 2026: the finale is the world's FINAL EXAM — the hardest and longest, everything at full
+    # strength, two guardians (the final one tougher), and still the walk home and the hug at the very end
+    L = TownLevel(10, "Home Street", 0.45)
+    L.flat(1700, spikes=[(600, False)], hoppers=[(1200, 0)])
+    L.crumble_bridge(3)
+    L.flat(1500, slimes=[(500, 80), (1100, 70)], flag=150)
+    L.crumble_steps(3, 1200, hoppers=[(700, 40)])
+    L.down(680, 1200, milk=250)
+    L.flat(1000, flag=150, coins=(500,))
+    L.guardian_arena()                                   # the first guardian, halfway: the House Slime
+    L.planks(3)
+    L.flat(1900, hoppers=[(600, 40), (1400, 0)], flag=150)
+    L.crumble_bridge(4)
+    L.flat(1500, spikes=[(700, True)], milk=200)
+    L.lift(400, 1500, slimes=[(500, 80), (1100, 80)], bridge=(250, 400), yarn=(450, 560))
+    L.down(400, 1100, spikes=[(650, False)])
+    L.gap(260)
+    L.flat(1000, flag=150, coins=(500,))
+    L.guardian_arena(hits=5, pace=0.85, heart=True)      # the final guardian: tougher
+    L.gap(240)
+    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # then home along the street
     return L
 
 

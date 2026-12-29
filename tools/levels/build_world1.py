@@ -30,6 +30,10 @@ RES = {
     "plank": ("PackedScene", "res://scenes/objects/moving_platform.tscn"),
     "water": ("PackedScene", "res://scenes/objects/water.tscn"),
     "mushroom": ("PackedScene", "res://scenes/objects/mushroom.tscn"),
+    # the tough finales (owners, 29 Dec 2026): every world's guardian, yarn balls and a heart before it
+    "guardian": ("PackedScene", "res://scenes/actors/enemies/guardian.tscn"),
+    "yarnball": ("PackedScene", "res://scenes/objects/yarn_ball_pickup.tscn"),
+    "heart": ("PackedScene", "res://scenes/objects/heart_pickup.tscn"),
 }
 
 
@@ -53,6 +57,23 @@ class Level:
 
     def _obj(self, kind, x, y, **props):
         self.objects.append((kind, x, y, props))
+
+    GUARDIAN_LOOKS = {1: "meadow", 2: "town", 3: "forest", 4: "snow", 5: "desert"}
+
+    def guardian_arena(self, arena=2200, hits=3, pace=1.0, heart=False):
+        """A level 10's GUARDIAN (the tough finales, 29 Dec 2026): a flag and three yarn balls, then an
+        arena (walls close behind her) with the world's big slime; beat it (hits while it's dizzy) and the
+        way on opens. The final one: hits=5, pace 0.85, a heart before the arena."""
+        self.flat(900, flag=150, coins=(400,))
+        for i in range(3):
+            self._obj("yarnball", self.x - 600 + i * 150, self.h - 70)
+        if heart:
+            self._obj("heart", self.x - 250, self.h - 120)
+        x, h = self.x, self.h
+        length = arena + 400
+        self._obj("guardian", x + length // 2, h, arena=float(arena), hits_needed=hits, pace=float(pace),
+                  look=self.GUARDIAN_LOOKS.get(self.world, "meadow"))
+        self.flat(length)
 
     def coins(self, *points):
         for x, y in points:
@@ -354,20 +375,29 @@ def level_9():
 
 
 def level_10():
-    L = Level(10, "Home Again", 0.8)
-    L.flat(1300, mushroom=650, coins=(400, 520))
-    L.gap(250)
-    L.flat(1500, slimes=[(500, 80), (1070, 80)], flag=150)
+    # owners, 28 Dec 2026: the finale is the world's FINAL EXAM — the hardest and longest, everything at full
+    # strength, two guardians (the final one tougher), and still the walk home and the hug at the very end
+    L = Level(10, "Home Again", 0.45)
+    L.flat(1500, spikes=[(600, False)], slimes=[(1100, 60)], coins=(400,))
+    L.gap(260)
+    L.mushroom_up(380, 1000, flag=150)
+    L.mushroom_up(300, 1100, slimes=[(650, 80)], yarn=(650, 380))
+    L.down(680, 1100, milk=250)
+    L.planks(4)
+    L.flat(1000, flag=150, coins=(500,))
+    L.guardian_arena()                                   # the first guardian, halfway: the Meadow Slime
+    L.flat(1600, slimes=[(500, 80), (1070, 80)], flag=150)
     L.bobbers(3)
-    L.flat(1300, milk=250, spikes=[(800, True)])
-    L.planks(3)
-    L.flat(1400, slimes=[(500, 80)], flag=150, coins=(1100, 1220))
-    L.lift(400, 1400, bridge=(350, 600), yarn=(650, 560), slimes=[(1100, 60)])
-    L.down(400, 1300, spikes=[(650, False)], milk=200)
-    L.diagonal(200, 1300, slimes=[(650, 90)], flag=150)
-    L.down(200, 1000, mushroom=500)
-    L.gap(220)
-    L.finish(1600, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # a calm walk home to her
+    L.flat(1800, spikes=[(600, True), (1200, True)], milk=200)
+    L.lift(400, 1500, slimes=[(500, 80), (1100, 80)], flag=200)
+    L.down(400, 1100, spikes=[(650, False)])
+    L.diagonal(200, 1300, slimes=[(700, 90)])
+    L.down(200, 900)
+    L.gap(260)
+    L.flat(1000, flag=150, coins=(500,))
+    L.guardian_arena(hits=5, pace=0.85, heart=True)      # the final guardian: tougher
+    L.gap(240)
+    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # then the walk home to her
     return L
 
 

@@ -364,23 +364,32 @@ def level_9():
 
 
 def level_10():
-    L = SnowLevel(10, "Cozy Cabin", 0.8)   # calm finale: a gentle walk home, the big reunion and "World 4 complete"
-    L.flat(1300, crates=[(600, 200, 3, False)], coins=(330,))
-    L.ice(900, coins=(250, 450, 650))                    # one easy slide
-    L.flat(1300, penguins=[(700, 150)], flag=150)
-    L.planks(2)
-    L.flat(1200, milk=300, crates=[(700, 200, 1, False), (804, 200, 2, False), (908, 200, 1, False)])
-    L.hill(1, 150, 900, coins=(300, 450, 600))
-    L.ledge_hop(2)
-    L.flat(1200, slimes=[(700, 80)], flag=150)
-    L.sky_route(2400, coins=6, yarn=True)                # the last secret: gift-box stairs to the yarn
-    L.flat(1000, milk=400)
-    L.thin_ice(2)
-    L.flat(1000, crates=[(400, 200, 2, False)])
-    L.bobbers(2)
-    L.flat(800, flag=150)
-    L.gap(220)
-    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # a calm walk home to her
+    # owners, 28 Dec 2026: the finale is the world's FINAL EXAM — the hardest and longest, everything at full
+    # strength, two guardians (the final one tougher), and still the walk home and the hug at the very end
+    L = SnowLevel(10, "Cozy Cabin", 0.65)
+    L.flat(1200, crates=[(650, 200, 3, False)], coins=(330, 450))
+    L.ledge_hop(4)
+    L.flat(450, milk=200)
+    L.thin_ice(3)
+    L.flat(1750, penguins=[(550, 120), (1300, 120)], flag=150)
+    L.icicle_arch(3000, icicles=[(0, 1.8, 0), (1, 1.8, 0.9), (2, 1.8, 0.3), (3, 1.8, 1.2)], coins=8)
+    L.gap(240)
+    L.flat(1100, flag=150, milk=700)
+    L.guardian_arena()                                   # the first guardian, halfway: the Snow Slime
+    L.planks(3)
+    L.flat(1000, slimes=[(600, 80)])
+    L.tree_climb(720, 800, flag=300)                     # the tallest glacier
+    L.ice(1000, coins=(250, 500, 750))
+    L.flat(900, penguins=[(450, 120)], milk=800)
+    L.ice_descent(4, 180, 400, slimes={1: [(330, 40)], 3: [(330, 40)]})
+    L.flat(1200, flag=150, crates=[(600, 200, 3, False)])
+    L.sky_route(2400, coins=6, yarn=True)                # the last Golden Yarn up high
+    L.thin_ice(4)
+    L.flat(1200, penguins=[(700, 150)])
+    L.flat(1100, flag=150, milk=600)
+    L.guardian_arena(hits=5, pace=0.85, heart=True)      # the final guardian: tougher
+    L.gap(240)
+    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # then the walk home to the cabin
     return L
 
 
