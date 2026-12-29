@@ -638,7 +638,7 @@ position = Vector2(32305, 780)
 [node name="Guardian2" parent="Objects" instance=ExtResource("13_guardian")]
 position = Vector2(33855, 900)
 arena = 2200.0
-hits_needed = 5
+hits_needed = 3
 pace = 0.85
 look = "snow"
 

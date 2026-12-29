@@ -12,21 +12,21 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/moving_platform.tscn" id="10_plank"]
 [ext_resource type="PackedScene" path="res://scenes/objects/water.tscn" id="11_water"]
 [ext_resource type="PackedScene" path="res://scenes/objects/mushroom.tscn" id="12_mushroom"]
-[ext_resource type="PackedScene" path="res://scenes/objects/pinecone.tscn" id="13_cone"]
-[ext_resource type="PackedScene" path="res://scenes/objects/bump_crate.tscn" id="14_crate"]
-[ext_resource type="PackedScene" path="res://scenes/objects/crumble_tile.tscn" id="15_crumble"]
-[ext_resource type="PackedScene" path="res://scenes/objects/firefly_swarm.tscn" id="16_fireflies"]
-[ext_resource type="PackedScene" path="res://scenes/objects/dark_zone.tscn" id="17_dark"]
-[ext_resource type="PackedScene" path="res://scenes/objects/heart_pickup.tscn" id="18_heart"]
-[ext_resource type="PackedScene" path="res://scenes/objects/yarn_ball_pickup.tscn" id="19_yarnball"]
-[ext_resource type="PackedScene" path="res://scenes/objects/falling_platform.tscn" id="20_falling"]
-[ext_resource type="PackedScene" path="res://scenes/objects/wind_zone.tscn" id="21_wind"]
-[ext_resource type="PackedScene" path="res://scenes/objects/crusher.tscn" id="22_crusher"]
-[ext_resource type="PackedScene" path="res://scenes/objects/gate.tscn" id="23_gate"]
-[ext_resource type="PackedScene" path="res://scenes/objects/conveyor.tscn" id="24_conveyor"]
-[ext_resource type="PackedScene" path="res://scenes/objects/rising_liquid.tscn" id="25_chase"]
-[ext_resource type="PackedScene" path="res://scenes/objects/auto_scroll.tscn" id="26_scroll"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/guardian.tscn" id="27_guardian"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/guardian.tscn" id="13_guardian"]
+[ext_resource type="PackedScene" path="res://scenes/objects/yarn_ball_pickup.tscn" id="14_yarnball"]
+[ext_resource type="PackedScene" path="res://scenes/objects/heart_pickup.tscn" id="15_heart"]
+[ext_resource type="PackedScene" path="res://scenes/objects/pinecone.tscn" id="16_cone"]
+[ext_resource type="PackedScene" path="res://scenes/objects/bump_crate.tscn" id="17_crate"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crumble_tile.tscn" id="18_crumble"]
+[ext_resource type="PackedScene" path="res://scenes/objects/firefly_swarm.tscn" id="19_fireflies"]
+[ext_resource type="PackedScene" path="res://scenes/objects/dark_zone.tscn" id="20_dark"]
+[ext_resource type="PackedScene" path="res://scenes/objects/falling_platform.tscn" id="21_falling"]
+[ext_resource type="PackedScene" path="res://scenes/objects/wind_zone.tscn" id="22_wind"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crusher.tscn" id="23_crusher"]
+[ext_resource type="PackedScene" path="res://scenes/objects/gate.tscn" id="24_gate"]
+[ext_resource type="PackedScene" path="res://scenes/objects/conveyor.tscn" id="25_conveyor"]
+[ext_resource type="PackedScene" path="res://scenes/objects/rising_liquid.tscn" id="26_chase"]
+[ext_resource type="PackedScene" path="res://scenes/objects/auto_scroll.tscn" id="27_scroll"]
 [ext_resource type="PackedScene" path="res://scenes/objects/shooting_star.tscn" id="28_star"]
 [ext_resource type="PackedScene" path="res://scenes/objects/bat_flock.tscn" id="29_flock"]
 [ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="30_switch"]
@@ -187,7 +187,7 @@ position = Vector2(44545, -200)
 size = Vector2(128, 1500)
 theme = "space"
 
-[node name="Crate1" parent="Objects" instance=ExtResource("14_crate")]
+[node name="Crate1" parent="Objects" instance=ExtResource("17_crate")]
 position = Vector2(800, 640)
 coins = 2
 milk = false
@@ -245,7 +245,7 @@ position = Vector2(4880, 520)
 position = Vector2(5630, 900)
 link = 1
 
-[node name="Gate1" parent="Objects" instance=ExtResource("23_gate")]
+[node name="Gate1" parent="Objects" instance=ExtResource("24_gate")]
 position = Vector2(7530, 900)
 link = 1
 open_time = 6.8
@@ -319,7 +319,7 @@ position = Vector2(14080, 670)
 [node name="Milk1" parent="Objects" instance=ExtResource("7_milk")]
 position = Vector2(13480, 900)
 
-[node name="Yarnball1" parent="Objects" instance=ExtResource("19_yarnball")]
+[node name="Yarnball1" parent="Objects" instance=ExtResource("14_yarnball")]
 position = Vector2(14820, 490)
 
 [node name="Crystal1" parent="Objects" instance=ExtResource("34_crystal")]
@@ -336,7 +336,7 @@ position = Vector2(16130, 900)
 position = Vector2(17630, 900)
 link = 2
 
-[node name="Gate2" parent="Objects" instance=ExtResource("23_gate")]
+[node name="Gate2" parent="Objects" instance=ExtResource("24_gate")]
 position = Vector2(19930, 900)
 link = 2
 open_time = 7.9
@@ -355,7 +355,7 @@ position = Vector2(20180, 1000)
 width = 1580.0
 theme = "space"
 
-[node name="Falling1" parent="Objects" instance=ExtResource("20_falling")]
+[node name="Falling1" parent="Objects" instance=ExtResource("21_falling")]
 position = Vector2(20510, 900)
 width = 260.0
 theme = "space"
@@ -363,7 +363,7 @@ theme = "space"
 [node name="Coin23" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(20510, 790)
 
-[node name="Falling2" parent="Objects" instance=ExtResource("20_falling")]
+[node name="Falling2" parent="Objects" instance=ExtResource("21_falling")]
 position = Vector2(20970, 900)
 width = 260.0
 theme = "space"
@@ -371,7 +371,7 @@ theme = "space"
 [node name="Coin24" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(20970, 790)
 
-[node name="Falling3" parent="Objects" instance=ExtResource("20_falling")]
+[node name="Falling3" parent="Objects" instance=ExtResource("21_falling")]
 position = Vector2(21430, 900)
 width = 260.0
 theme = "space"
@@ -421,7 +421,7 @@ theme = "space"
 [node name="Coin30" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(24525, 780)
 
-[node name="Crate2" parent="Objects" instance=ExtResource("14_crate")]
+[node name="Crate2" parent="Objects" instance=ExtResource("17_crate")]
 position = Vector2(25745, 640)
 coins = 3
 milk = false
@@ -430,13 +430,13 @@ look = "crate"
 [node name="Checkpoint3" parent="Objects" instance=ExtResource("5_flag")]
 position = Vector2(25095, 900)
 
-[node name="Crate3" parent="Objects" instance=ExtResource("14_crate")]
+[node name="Crate3" parent="Objects" instance=ExtResource("17_crate")]
 position = Vector2(26865, 644)
 coins = 1
 milk = false
 look = "crate"
 
-[node name="Crate4" parent="Objects" instance=ExtResource("14_crate")]
+[node name="Crate4" parent="Objects" instance=ExtResource("17_crate")]
 position = Vector2(27065, 464)
 coins = 1
 milk = false
@@ -466,7 +466,7 @@ position = Vector2(28865, 100)
 [node name="GoldenYarn" parent="Objects" instance=ExtResource("4_yarn")]
 position = Vector2(28875, 60)
 
-[node name="Heart1" parent="Objects" instance=ExtResource("18_heart")]
+[node name="Heart1" parent="Objects" instance=ExtResource("15_heart")]
 position = Vector2(28615, 100)
 
 [node name="Saucer6" parent="Objects" instance=ExtResource("32_saucer")]
@@ -551,7 +551,7 @@ position = Vector2(35345, 840)
 position = Vector2(35895, 900)
 link = 3
 
-[node name="Gate3" parent="Objects" instance=ExtResource("23_gate")]
+[node name="Gate3" parent="Objects" instance=ExtResource("24_gate")]
 position = Vector2(38395, 900)
 link = 3
 open_time = 8.2

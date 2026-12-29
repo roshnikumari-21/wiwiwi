@@ -670,7 +670,7 @@ def level_10():
     L.mushroom_up(380, 900, coins=(300, 600))
     L.down(190, 500)
     L.down(190, 900)
-    L.guardian_arena(hits=5, pace=0.85, heart=True)       # the final guardian: tougher
+    L.guardian_arena(pace=0.85, heart=True)       # the final guardian: quicker (3 hits, owners 29 Dec)
     L.gap(240)
     L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # then the walk home as the sun comes up
     return L

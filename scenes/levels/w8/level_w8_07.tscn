@@ -12,21 +12,21 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/moving_platform.tscn" id="10_plank"]
 [ext_resource type="PackedScene" path="res://scenes/objects/water.tscn" id="11_water"]
 [ext_resource type="PackedScene" path="res://scenes/objects/mushroom.tscn" id="12_mushroom"]
-[ext_resource type="PackedScene" path="res://scenes/objects/pinecone.tscn" id="13_cone"]
-[ext_resource type="PackedScene" path="res://scenes/objects/bump_crate.tscn" id="14_crate"]
-[ext_resource type="PackedScene" path="res://scenes/objects/crumble_tile.tscn" id="15_crumble"]
-[ext_resource type="PackedScene" path="res://scenes/objects/firefly_swarm.tscn" id="16_fireflies"]
-[ext_resource type="PackedScene" path="res://scenes/objects/dark_zone.tscn" id="17_dark"]
-[ext_resource type="PackedScene" path="res://scenes/objects/heart_pickup.tscn" id="18_heart"]
-[ext_resource type="PackedScene" path="res://scenes/objects/yarn_ball_pickup.tscn" id="19_yarnball"]
-[ext_resource type="PackedScene" path="res://scenes/objects/falling_platform.tscn" id="20_falling"]
-[ext_resource type="PackedScene" path="res://scenes/objects/wind_zone.tscn" id="21_wind"]
-[ext_resource type="PackedScene" path="res://scenes/objects/crusher.tscn" id="22_crusher"]
-[ext_resource type="PackedScene" path="res://scenes/objects/gate.tscn" id="23_gate"]
-[ext_resource type="PackedScene" path="res://scenes/objects/conveyor.tscn" id="24_conveyor"]
-[ext_resource type="PackedScene" path="res://scenes/objects/rising_liquid.tscn" id="25_chase"]
-[ext_resource type="PackedScene" path="res://scenes/objects/auto_scroll.tscn" id="26_scroll"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/guardian.tscn" id="27_guardian"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/guardian.tscn" id="13_guardian"]
+[ext_resource type="PackedScene" path="res://scenes/objects/yarn_ball_pickup.tscn" id="14_yarnball"]
+[ext_resource type="PackedScene" path="res://scenes/objects/heart_pickup.tscn" id="15_heart"]
+[ext_resource type="PackedScene" path="res://scenes/objects/pinecone.tscn" id="16_cone"]
+[ext_resource type="PackedScene" path="res://scenes/objects/bump_crate.tscn" id="17_crate"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crumble_tile.tscn" id="18_crumble"]
+[ext_resource type="PackedScene" path="res://scenes/objects/firefly_swarm.tscn" id="19_fireflies"]
+[ext_resource type="PackedScene" path="res://scenes/objects/dark_zone.tscn" id="20_dark"]
+[ext_resource type="PackedScene" path="res://scenes/objects/falling_platform.tscn" id="21_falling"]
+[ext_resource type="PackedScene" path="res://scenes/objects/wind_zone.tscn" id="22_wind"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crusher.tscn" id="23_crusher"]
+[ext_resource type="PackedScene" path="res://scenes/objects/gate.tscn" id="24_gate"]
+[ext_resource type="PackedScene" path="res://scenes/objects/conveyor.tscn" id="25_conveyor"]
+[ext_resource type="PackedScene" path="res://scenes/objects/rising_liquid.tscn" id="26_chase"]
+[ext_resource type="PackedScene" path="res://scenes/objects/auto_scroll.tscn" id="27_scroll"]
 [ext_resource type="PackedScene" path="res://scenes/objects/shooting_star.tscn" id="28_star"]
 [ext_resource type="PackedScene" path="res://scenes/objects/bat_flock.tscn" id="29_flock"]
 [ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="30_switch"]
@@ -207,7 +207,7 @@ position = Vector2(48595, -200)
 size = Vector2(128, 1500)
 theme = "space"
 
-[node name="Crate1" parent="Objects" instance=ExtResource("14_crate")]
+[node name="Crate1" parent="Objects" instance=ExtResource("17_crate")]
 position = Vector2(800, 640)
 coins = 2
 milk = false
@@ -288,7 +288,7 @@ position = Vector2(6980, 1000)
 width = 1580.0
 theme = "space"
 
-[node name="Falling1" parent="Objects" instance=ExtResource("20_falling")]
+[node name="Falling1" parent="Objects" instance=ExtResource("21_falling")]
 position = Vector2(7310, 900)
 width = 260.0
 theme = "space"
@@ -296,7 +296,7 @@ theme = "space"
 [node name="Coin14" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(7310, 790)
 
-[node name="Falling2" parent="Objects" instance=ExtResource("20_falling")]
+[node name="Falling2" parent="Objects" instance=ExtResource("21_falling")]
 position = Vector2(7770, 900)
 width = 260.0
 theme = "space"
@@ -304,7 +304,7 @@ theme = "space"
 [node name="Coin15" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(7770, 790)
 
-[node name="Falling3" parent="Objects" instance=ExtResource("20_falling")]
+[node name="Falling3" parent="Objects" instance=ExtResource("21_falling")]
 position = Vector2(8230, 900)
 width = 260.0
 theme = "space"
@@ -347,28 +347,28 @@ position = Vector2(11210, 1000)
 width = 1380.0
 theme = "space"
 
-[node name="Crumble1" parent="Objects" instance=ExtResource("15_crumble")]
+[node name="Crumble1" parent="Objects" instance=ExtResource("18_crumble")]
 position = Vector2(11480, 900)
 look = "ice"
 
 [node name="Coin24" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(11480, 790)
 
-[node name="Crumble2" parent="Objects" instance=ExtResource("15_crumble")]
+[node name="Crumble2" parent="Objects" instance=ExtResource("18_crumble")]
 position = Vector2(11900, 900)
 look = "ice"
 
 [node name="Coin25" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(11900, 790)
 
-[node name="Crumble3" parent="Objects" instance=ExtResource("15_crumble")]
+[node name="Crumble3" parent="Objects" instance=ExtResource("18_crumble")]
 position = Vector2(12320, 900)
 look = "ice"
 
 [node name="Coin26" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(12320, 790)
 
-[node name="Yarnball1" parent="Objects" instance=ExtResource("19_yarnball")]
+[node name="Yarnball1" parent="Objects" instance=ExtResource("14_yarnball")]
 position = Vector2(12730, 830)
 
 [node name="Slime3" parent="Objects" instance=ExtResource("9_slime")]
@@ -384,7 +384,7 @@ position = Vector2(12990, 840)
 [node name="Coin29" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(13490, 840)
 
-[node name="Scroll1" parent="Objects" instance=ExtResource("26_scroll")]
+[node name="Scroll1" parent="Objects" instance=ExtResource("27_scroll")]
 position = Vector2(4680, 900)
 width = 9310.0
 speed = 300.0
@@ -469,7 +469,7 @@ theme = "space"
 [node name="Coin39" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(22855, 780)
 
-[node name="Crate2" parent="Objects" instance=ExtResource("14_crate")]
+[node name="Crate2" parent="Objects" instance=ExtResource("17_crate")]
 position = Vector2(24075, 640)
 coins = 3
 milk = false
@@ -478,13 +478,13 @@ look = "crate"
 [node name="Checkpoint3" parent="Objects" instance=ExtResource("5_flag")]
 position = Vector2(23425, 900)
 
-[node name="Crate3" parent="Objects" instance=ExtResource("14_crate")]
+[node name="Crate3" parent="Objects" instance=ExtResource("17_crate")]
 position = Vector2(25195, 644)
 coins = 1
 milk = false
 look = "crate"
 
-[node name="Crate4" parent="Objects" instance=ExtResource("14_crate")]
+[node name="Crate4" parent="Objects" instance=ExtResource("17_crate")]
 position = Vector2(25395, 464)
 coins = 1
 milk = false
@@ -514,10 +514,10 @@ position = Vector2(27195, 100)
 [node name="GoldenYarn" parent="Objects" instance=ExtResource("4_yarn")]
 position = Vector2(27205, 60)
 
-[node name="Heart1" parent="Objects" instance=ExtResource("18_heart")]
+[node name="Heart1" parent="Objects" instance=ExtResource("15_heart")]
 position = Vector2(26945, 100)
 
-[node name="Yarnball2" parent="Objects" instance=ExtResource("19_yarnball")]
+[node name="Yarnball2" parent="Objects" instance=ExtResource("14_yarnball")]
 position = Vector2(24815, 830)
 
 [node name="Saucer3" parent="Objects" instance=ExtResource("32_saucer")]
@@ -551,7 +551,7 @@ position = Vector2(29975, 1000)
 width = 2040.0
 theme = "space"
 
-[node name="Falling4" parent="Objects" instance=ExtResource("20_falling")]
+[node name="Falling4" parent="Objects" instance=ExtResource("21_falling")]
 position = Vector2(30305, 900)
 width = 260.0
 theme = "space"
@@ -559,7 +559,7 @@ theme = "space"
 [node name="Coin50" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(30305, 790)
 
-[node name="Falling5" parent="Objects" instance=ExtResource("20_falling")]
+[node name="Falling5" parent="Objects" instance=ExtResource("21_falling")]
 position = Vector2(30765, 900)
 width = 260.0
 theme = "space"
@@ -567,7 +567,7 @@ theme = "space"
 [node name="Coin51" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(30765, 790)
 
-[node name="Falling6" parent="Objects" instance=ExtResource("20_falling")]
+[node name="Falling6" parent="Objects" instance=ExtResource("21_falling")]
 position = Vector2(31225, 900)
 width = 260.0
 theme = "space"
@@ -575,7 +575,7 @@ theme = "space"
 [node name="Coin52" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(31225, 790)
 
-[node name="Falling7" parent="Objects" instance=ExtResource("20_falling")]
+[node name="Falling7" parent="Objects" instance=ExtResource("21_falling")]
 position = Vector2(31685, 900)
 width = 260.0
 theme = "space"
@@ -639,7 +639,7 @@ position = Vector2(36235, 1000)
 width = 1580.0
 theme = "space"
 
-[node name="Falling8" parent="Objects" instance=ExtResource("20_falling")]
+[node name="Falling8" parent="Objects" instance=ExtResource("21_falling")]
 position = Vector2(36565, 900)
 width = 260.0
 theme = "space"
@@ -647,7 +647,7 @@ theme = "space"
 [node name="Coin65" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(36565, 790)
 
-[node name="Falling9" parent="Objects" instance=ExtResource("20_falling")]
+[node name="Falling9" parent="Objects" instance=ExtResource("21_falling")]
 position = Vector2(37025, 900)
 width = 260.0
 theme = "space"
@@ -655,7 +655,7 @@ theme = "space"
 [node name="Coin66" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(37025, 790)
 
-[node name="Falling10" parent="Objects" instance=ExtResource("20_falling")]
+[node name="Falling10" parent="Objects" instance=ExtResource("21_falling")]
 position = Vector2(37485, 900)
 width = 260.0
 theme = "space"
@@ -671,21 +671,21 @@ position = Vector2(38615, 1000)
 width = 1380.0
 theme = "space"
 
-[node name="Crumble4" parent="Objects" instance=ExtResource("15_crumble")]
+[node name="Crumble4" parent="Objects" instance=ExtResource("18_crumble")]
 position = Vector2(38885, 900)
 look = "ice"
 
 [node name="Coin69" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(38885, 790)
 
-[node name="Crumble5" parent="Objects" instance=ExtResource("15_crumble")]
+[node name="Crumble5" parent="Objects" instance=ExtResource("18_crumble")]
 position = Vector2(39305, 900)
 look = "ice"
 
 [node name="Coin70" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(39305, 790)
 
-[node name="Crumble6" parent="Objects" instance=ExtResource("15_crumble")]
+[node name="Crumble6" parent="Objects" instance=ExtResource("18_crumble")]
 position = Vector2(39725, 900)
 look = "ice"
 
@@ -695,7 +695,7 @@ position = Vector2(39725, 790)
 [node name="Coin72" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(40445, 840)
 
-[node name="Scroll2" parent="Objects" instance=ExtResource("26_scroll")]
+[node name="Scroll2" parent="Objects" instance=ExtResource("27_scroll")]
 position = Vector2(28975, 900)
 width = 11920.0
 speed = 330.0

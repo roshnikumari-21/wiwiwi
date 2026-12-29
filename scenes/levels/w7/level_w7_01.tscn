@@ -12,23 +12,23 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/moving_platform.tscn" id="10_plank"]
 [ext_resource type="PackedScene" path="res://scenes/objects/water.tscn" id="11_water"]
 [ext_resource type="PackedScene" path="res://scenes/objects/mushroom.tscn" id="12_mushroom"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/hedgehog.tscn" id="13_hedgehog"]
-[ext_resource type="PackedScene" path="res://scenes/objects/pinecone.tscn" id="14_cone"]
-[ext_resource type="PackedScene" path="res://scenes/objects/bump_crate.tscn" id="15_crate"]
-[ext_resource type="PackedScene" path="res://scenes/objects/crumble_tile.tscn" id="16_crumble"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/bat.tscn" id="17_bat"]
-[ext_resource type="PackedScene" path="res://scenes/objects/firefly_swarm.tscn" id="18_fireflies"]
-[ext_resource type="PackedScene" path="res://scenes/objects/dark_zone.tscn" id="19_dark"]
-[ext_resource type="PackedScene" path="res://scenes/objects/heart_pickup.tscn" id="20_heart"]
-[ext_resource type="PackedScene" path="res://scenes/objects/yarn_ball_pickup.tscn" id="21_yarnball"]
-[ext_resource type="PackedScene" path="res://scenes/objects/falling_platform.tscn" id="22_falling"]
-[ext_resource type="PackedScene" path="res://scenes/objects/wind_zone.tscn" id="23_wind"]
-[ext_resource type="PackedScene" path="res://scenes/objects/crusher.tscn" id="24_crusher"]
-[ext_resource type="PackedScene" path="res://scenes/objects/gate.tscn" id="25_gate"]
-[ext_resource type="PackedScene" path="res://scenes/objects/conveyor.tscn" id="26_conveyor"]
-[ext_resource type="PackedScene" path="res://scenes/objects/rising_liquid.tscn" id="27_chase"]
-[ext_resource type="PackedScene" path="res://scenes/objects/auto_scroll.tscn" id="28_scroll"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/guardian.tscn" id="29_guardian"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/guardian.tscn" id="13_guardian"]
+[ext_resource type="PackedScene" path="res://scenes/objects/yarn_ball_pickup.tscn" id="14_yarnball"]
+[ext_resource type="PackedScene" path="res://scenes/objects/heart_pickup.tscn" id="15_heart"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/hedgehog.tscn" id="16_hedgehog"]
+[ext_resource type="PackedScene" path="res://scenes/objects/pinecone.tscn" id="17_cone"]
+[ext_resource type="PackedScene" path="res://scenes/objects/bump_crate.tscn" id="18_crate"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crumble_tile.tscn" id="19_crumble"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/bat.tscn" id="20_bat"]
+[ext_resource type="PackedScene" path="res://scenes/objects/firefly_swarm.tscn" id="21_fireflies"]
+[ext_resource type="PackedScene" path="res://scenes/objects/dark_zone.tscn" id="22_dark"]
+[ext_resource type="PackedScene" path="res://scenes/objects/falling_platform.tscn" id="23_falling"]
+[ext_resource type="PackedScene" path="res://scenes/objects/wind_zone.tscn" id="24_wind"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crusher.tscn" id="25_crusher"]
+[ext_resource type="PackedScene" path="res://scenes/objects/gate.tscn" id="26_gate"]
+[ext_resource type="PackedScene" path="res://scenes/objects/conveyor.tscn" id="27_conveyor"]
+[ext_resource type="PackedScene" path="res://scenes/objects/rising_liquid.tscn" id="28_chase"]
+[ext_resource type="PackedScene" path="res://scenes/objects/auto_scroll.tscn" id="29_scroll"]
 [ext_resource type="PackedScene" path="res://scenes/objects/shooting_star.tscn" id="30_star"]
 [ext_resource type="PackedScene" path="res://scenes/objects/bat_flock.tscn" id="31_flock"]
 [ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="32_switch"]
@@ -197,7 +197,7 @@ position = Vector2(36255, -200)
 size = Vector2(128, 1500)
 theme = "volcano"
 
-[node name="Crate1" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate1" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(700, 700)
 coins = 2
 milk = false
@@ -237,7 +237,7 @@ offset = 0.0
 [node name="Coin7" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(2520, 570)
 
-[node name="Bat1" parent="Objects" instance=ExtResource("17_bat")]
+[node name="Bat1" parent="Objects" instance=ExtResource("20_bat")]
 position = Vector2(3820, 680)
 patrol_range = 300.0
 patrol_time = 2.4
@@ -281,7 +281,7 @@ position = Vector2(6125, 1000)
 width = 1300.0
 theme = "volcano"
 
-[node name="Falling1" parent="Objects" instance=ExtResource("22_falling")]
+[node name="Falling1" parent="Objects" instance=ExtResource("23_falling")]
 position = Vector2(6385, 900)
 width = 260.0
 theme = "volcano"
@@ -289,7 +289,7 @@ theme = "volcano"
 [node name="Coin12" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(6385, 790)
 
-[node name="Falling2" parent="Objects" instance=ExtResource("22_falling")]
+[node name="Falling2" parent="Objects" instance=ExtResource("23_falling")]
 position = Vector2(6775, 900)
 width = 260.0
 theme = "volcano"
@@ -297,7 +297,7 @@ theme = "volcano"
 [node name="Coin13" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(6775, 790)
 
-[node name="Falling3" parent="Objects" instance=ExtResource("22_falling")]
+[node name="Falling3" parent="Objects" instance=ExtResource("23_falling")]
 position = Vector2(7165, 900)
 width = 260.0
 theme = "volcano"
@@ -305,7 +305,7 @@ theme = "volcano"
 [node name="Coin14" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(7165, 790)
 
-[node name="Crate2" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate2" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(8225, 700)
 coins = 3
 milk = false
@@ -359,10 +359,10 @@ offset = 0.0
 [node name="Coin21" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(13205, 270)
 
-[node name="Yarnball1" parent="Objects" instance=ExtResource("21_yarnball")]
+[node name="Yarnball1" parent="Objects" instance=ExtResource("14_yarnball")]
 position = Vector2(14565, 830)
 
-[node name="Hedgehog1" parent="Objects" instance=ExtResource("13_hedgehog")]
+[node name="Hedgehog1" parent="Objects" instance=ExtResource("16_hedgehog")]
 position = Vector2(15125, 900)
 patrol_distance = 120.0
 
@@ -447,13 +447,13 @@ position = Vector2(21150, 620)
 [node name="Coin33" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(21150, 480)
 
-[node name="Crate3" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate3" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(21970, 644)
 coins = 1
 milk = false
 look = "crate"
 
-[node name="Crate4" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate4" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(22170, 464)
 coins = 1
 milk = false
@@ -483,7 +483,7 @@ position = Vector2(23970, 100)
 [node name="GoldenYarn" parent="Objects" instance=ExtResource("4_yarn")]
 position = Vector2(23980, 60)
 
-[node name="Heart1" parent="Objects" instance=ExtResource("20_heart")]
+[node name="Heart1" parent="Objects" instance=ExtResource("15_heart")]
 position = Vector2(23720, 100)
 
 [node name="Vent8" parent="Objects" instance=ExtResource("33_vent")]
@@ -566,7 +566,7 @@ theme = "volcano"
 [node name="Coin49" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(28955, 780)
 
-[node name="Crate5" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate5" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(29775, 700)
 coins = 2
 milk = false
@@ -587,14 +587,14 @@ position = Vector2(30675, 1000)
 width = 960.0
 theme = "volcano"
 
-[node name="Crumble1" parent="Objects" instance=ExtResource("16_crumble")]
+[node name="Crumble1" parent="Objects" instance=ExtResource("19_crumble")]
 position = Vector2(30945, 900)
 look = "basalt"
 
 [node name="Coin52" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(30945, 790)
 
-[node name="Crumble2" parent="Objects" instance=ExtResource("16_crumble")]
+[node name="Crumble2" parent="Objects" instance=ExtResource("19_crumble")]
 position = Vector2(31365, 900)
 look = "basalt"
 
@@ -608,7 +608,7 @@ offset = -0.5
 [node name="Coin54" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(32285, 570)
 
-[node name="Fireflies1" parent="Objects" instance=ExtResource("18_fireflies")]
+[node name="Fireflies1" parent="Objects" instance=ExtResource("21_fireflies")]
 position = Vector2(31935, 600)
 
 [node name="Coin55" parent="Objects" instance=ExtResource("3_coin")]
@@ -643,13 +643,13 @@ position = Vector2(34605, 840)
 [node name="GoalGirl" parent="Objects" instance=ExtResource("6_girl")]
 position = Vector2(35055, 900)
 
-[node name="Bat2" parent="Objects" instance=ExtResource("17_bat")]
+[node name="Bat2" parent="Objects" instance=ExtResource("20_bat")]
 position = Vector2(1610, 650)
 patrol_range = 380.0
 patrol_time = 3.0
 ember = true
 
-[node name="Bat3" parent="Objects" instance=ExtResource("17_bat")]
+[node name="Bat3" parent="Objects" instance=ExtResource("20_bat")]
 position = Vector2(34045, 650)
 patrol_range = 380.0
 patrol_time = 3.0

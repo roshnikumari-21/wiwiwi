@@ -387,7 +387,7 @@ def level_10():
     L.thin_ice(4)
     L.flat(1200, penguins=[(700, 150)])
     L.flat(1100, flag=150, milk=600)
-    L.guardian_arena(hits=5, pace=0.85, heart=True)      # the final guardian: tougher
+    L.guardian_arena(pace=0.85, heart=True)      # the final guardian: quicker (3 hits, owners 29 Dec)
     L.gap(240)
     L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # then the walk home to the cabin
     return L

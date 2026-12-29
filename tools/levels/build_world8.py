@@ -582,7 +582,7 @@ def level_10():
     L.ring_gap(2800, path=((500, 460), (1200, 260), (1900, 440)))
     L.flat(1400, coins=(800,), _busy=[1400])
     L.flat(2400, wind=(2400, 250), saucers=[(1200, 250, 0)], coins=(600, 1800))
-    L.guardian_arena(hits=5, pace=0.85, heart=True)       # the final guardian: tougher
+    L.guardian_arena(pace=0.85, heart=True)       # the final guardian: quicker (3 hits, owners 29 Dec)
     L.gap(300)
     L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # then the walk home to the observatory
     return L

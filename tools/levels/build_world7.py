@@ -511,7 +511,7 @@ def level_10():
     L.scroll_end()
     L.flat(1800, crushers=[600, 1200], coins=(900,))
     L.flat(1400, flag=150, milk=900)
-    L.guardian_arena(hits=5, pace=0.85, heart=True)       # the final guardian: tougher
+    L.guardian_arena(pace=0.85, heart=True)       # the final guardian: quicker (3 hits, owners 29 Dec)
     L.lava_pit(220, offset=1.5)
     L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # then the walk home to the hot spring
     return L

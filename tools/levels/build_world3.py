@@ -275,7 +275,7 @@ def level_10():
     L.flat(1500, spikes=[(600, True)], milk=1200)
     L.gap(260)
     L.flat(1000, flag=150, coins=(500,))
-    L.guardian_arena(hits=5, pace=0.85, heart=True)      # the final guardian: tougher
+    L.guardian_arena(pace=0.85, heart=True)      # the final guardian: quicker (3 hits, owners 29 Dec)
     L.gap(240)
     L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # then the walk home through the forest
     return L
