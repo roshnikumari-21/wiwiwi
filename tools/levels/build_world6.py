@@ -630,28 +630,50 @@ def level_9():
 
 
 def level_10():
-    L = NightLevel(10, "Dawn Home", 0.8)   # calm finale as the sky turns pink: each idea once, gently, then home
+    # owners, 28 Dec 2026: the finale is the world's FINAL EXAM — the hardest and longest, everything at full
+    # strength, two guardians (the final one tougher), and still the dawn walk home and the hug at the end
+    L = NightLevel(10, "Dawn Home", 0.7)
     L.level_props["sky"] = "dawn"
-    L.flat(1300, crates=[(600, 200, 3, False)], coins=(330,), fireflies=[(1000, 300)])
-    L.moonbeams(3)                                       # the moonbeams, one last time
-    L.flat(1300, slimes=[(700, 80)], flag=150)
-    L.bat_bridge(2400, bats=[1200], low={"coins": (500, 1900)})   # one sleepy bat
-    L.flat(1200, milk=300, crates=[(700, 200, 1, False), (804, 200, 2, False), (908, 200, 1, False)])
-    L.mushroom_up(380, 900, coins=(300, 600))           # one big bounce
-    L.down(190, 500)
-    L.down(190, 900, cones=[(600, 0, 0)])                # one pinecone, dropping once
-    L.flat(1300, flag=150, dark=2600, fireflies=[(700, 300)])   # one last little dark wood, fireflies leading home
-    L.flat(1300, hedgehogs=[(700, 100)], fireflies=[(300, 280), (1000, 280)])
-    L.moonbeam_stairs(2, yarn=True)                      # the last secret: the yarn over a little staircase
-    L.flat(1000, milk=400)
-    L.crumble_bridge(2)
-    L.flat(1000, crates=[(400, 200, 2, False)], flag=800)
-    L.planks(2)
-    L.flat(800)
+    L.flat(1500, crates=[(700, 200, 3, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.moonbeam_stairs(2)
+    L.flat(1400, slimes=[(800, 80)])
+    L.bat_bridge(3000, bats=[800, 2200], low={"coins": (300, 1500, 2700)})
+    L.moonbeams(4, wave=0.5)
+    L.flat(1300, cones=[(450, 2.2, 0), (950, 2.2, 1.1)])
+    L.falling_row(4)
+    L.flat(1400, flag=150, milk=900)
+    L.tree_climb(540, 900, coins=(300, 600))              # a tall owl tree
+    L.flat(1000, cones=[(500, 2.4, 0.3)])
+    L.down(180, 450)
+    L.down(180, 450)
+    L.down(180, 900, hedgehogs=[(500, 80)])
+    L.gate_run(2600, slimes=[(1300, 80)])                 # race the gate past a slime
+    L.flat(1400, flag=150, milk=600)
+    L.guardian_arena()                                    # the first guardian, halfway
+    L.flat(2400, wind=(2400, -260), slimes=[(1200, 80)], coins=(600, 1800))   # a headwind
+    L.flat(1400, flag=150, dark=8800, fireflies=[(900, 300)])   # the last dark hour before dawn
+    L.moonbeam_stairs(4)
+    L.flat(1300, hedgehogs=[(700, 120)], fireflies=[(300, 300), (1100, 280)])
+    L.bat_bridge(4200, bats=[700, 2100, 3500], coins=8,
+                 low={"yarn": (2800, 150), "coins": (1400, 3950), "fireflies": [(1400, 260), (2800, 300)]})   # the last Golden Yarn
+    L.flat(1300, milk=600)                                # out of the dark
+    L.crumble_bridge(3)
+    L.flat(1300, flag=150, slimes=[(900, 70)])
+    L.flat(1000, flag=150, coins=(500, 750))
+    L.flock_begin()                                       # a last bat flock: run!
+    L.flat(900, coins=(300, 600))
+    L.crumble_bridge(3)
+    L.flat(1300, slimes=[(650, 70)], coins=(300, 1000))
     L.gap(220)
-    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # a calm walk home to her at sunrise
+    L.flat(1100, coins=(400, 700))
+    L.flock_end()
+    L.mushroom_up(380, 900, coins=(300, 600))
+    L.down(190, 500)
+    L.down(190, 900)
+    L.guardian_arena(hits=5, pace=0.85, heart=True)       # the final guardian: tougher
+    L.gap(240)
+    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # then the walk home as the sun comes up
     return L
-
 
 LEVELS = [level_1, level_2, level_3, level_4, level_5, level_6, level_7, level_8, level_9, level_10]
 
