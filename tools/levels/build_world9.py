@@ -21,6 +21,7 @@ class OceanLevel(NightLevel):
         "swim": ("PackedScene", "res://scenes/objects/swim_zone.tscn"),
         "airbubble": ("PackedScene", "res://scenes/objects/air_bubble.tscn"),
         "jelly": ("PackedScene", "res://scenes/objects/jellyfish.tscn"),
+        "puffer": ("PackedScene", "res://scenes/actors/enemies/pufferfish.tscn"),
     }
 
     def __init__(self, number, name, energy):
@@ -39,7 +40,7 @@ class OceanLevel(NightLevel):
 
     SURFACE = 60   # px below the shore's top where the water starts (jump out from there)
 
-    def swim_basin(self, length, depth=520, bubbles=(), coins=(), mid=None, jellies=()):
+    def swim_basin(self, length, depth=520, bubbles=(), coins=(), mid=None, jellies=(), puffers=()):
         """A reef basin of SEA WATER between two shores, `depth` px deep: dive in, swim across (tap jump to
         rise, sink slowly), jump out at the far shore. bubbles: x of AIR BUBBLES (at mid-depth);
         coins: (x, how deep) inside; mid: an optional raised reef in the middle (x, width, how deep its top)."""
@@ -55,6 +56,8 @@ class OceanLevel(NightLevel):
         for jx, joff in jellies:   # JELLYFISH drifting up and down in the middle of the water
             water = depth - self.SURFACE
             self._obj("jelly", x + jx, h + self.SURFACE + water // 2, rise=float(water - 260), offset=float(joff))
+        for px, reach in puffers:   # PUFFERFISH swimming back and forth in the upper water
+            self._obj("puffer", x + px, h + self.SURFACE + 150, patrol_range=float(reach))
         for bx in bubbles:
             self._obj("airbubble", x + bx, h + self.SURFACE + (depth - self.SURFACE) // 2)
         for cx, down in coins:
@@ -83,6 +86,8 @@ def demo():
     L.flat(800)
     L.swim_basin(1800, coins=((500, 250), (900, 350), (1300, 250)), jellies=((900, 0),))   # into the water: swim across, a jellyfish
     L.flat(1200, coins=(600,))
+    L.swim_basin(2400, puffers=((1200, 250),), coins=((600, 250), (1800, 250)))   # a pufferfish
+    L.flat(1200)
     L.swim_basin(3600, depth=560, bubbles=(1800,), coins=((900, 300), (1800, 400), (2700, 300)), mid=(1500, 600, 300))
     L.flat(900)
     L.falling_row(3)

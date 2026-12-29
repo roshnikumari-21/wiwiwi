@@ -425,6 +425,7 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 	Input.action_press("move_right")
 	var bubbles: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("air_bubble.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
 	var jellies: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("jellyfish.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
+	var puffers: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("pufferfish.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
 	var tap := 0
 	for i in 3600:
 		await physics_frame
@@ -434,6 +435,11 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 			var jy: float = jf.global_position.y + jf.drift() - 10.0
 			if dx > -90.0 and dx < 300.0 and absf(player.global_position.y - 55.0 - jy) < 190.0:
 				wait = true
+		for pf in puffers:   # a pufferfish just ahead that's shivering or puffed up: wait for it to shrink
+			if is_instance_valid(pf) and pf.state in [1, 2]:
+				var pdx: float = pf.global_position.x - player.global_position.x
+				if pdx > -120.0 and pdx < 340.0 and absf(player.global_position.y - 55.0 - pf.global_position.y) < 200.0:
+					wait = true
 		if wait and player.swimming:
 			Input.action_release("move_right")
 		else:
