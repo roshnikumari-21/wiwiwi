@@ -54,6 +54,12 @@ class OceanLevel(NightLevel):
             mx, mw, mtop = mid
             self._block(x + mx, h + mtop, mw, floor - (h + mtop))
         self._obj("swim", x, h + self.SURFACE, width=float(length), depth=float(depth - self.SURFACE))
+        last = getattr(self, "_last_obstacle", None)
+        if last and last[1] >= x - 10 and jellies:   # (room to wait in open water after an arch or a wall)
+            shift = max(0, last[1] - x + 560 - min(j[0] for j in jellies))
+            jellies = [(jx + shift, off) for jx, off in jellies]
+        xs = sorted(j[0] for j in jellies)
+        assert all(b - a >= 500 for a, b in zip(xs, xs[1:])), "jellyfish need 500 px between them (room to wait)"
         for jx, joff in jellies:   # JELLYFISH drifting up and down in the middle of the water
             water = depth - self.SURFACE
             self._obj("jelly", x + jx, h + self.SURFACE + water // 2, rise=float(water - 260), offset=float(joff))
@@ -70,7 +76,7 @@ class OceanLevel(NightLevel):
     # --- THE SEA (owners, 29 Dec 2026): from the first island to the last she stays IN the water — one sea
     # across the whole level, its floor of many shapes underneath; she dives in from a start island and
     # jumps up onto the home island at the end to meet the girl / boy.
-    FLAG_UP = 230      # px under the surface: the top of the little rock a flag stands on
+    FLAG_UP = 190      # px under the surface: the top of the little rock a flag stands on (its pole reaches the surface)
     AIR_EVERY = 2000   # px: an air bubble at least this often (fairness allows 3,600 for a tired swimmer)
 
     def sea_begin(self):
@@ -96,15 +102,31 @@ class OceanLevel(NightLevel):
         water = floor - surface
         for cx, down in coins:
             self.coins((x + cx, surface + down))
+        last = getattr(self, "_last_obstacle", None)
+        if last and last[1] >= x - 10 and jellies:   # (room to wait in open water after an arch or a wall)
+            shift = max(0, last[1] - x + 560 - min(jx for jx, _ in jellies))
+            jellies = [(jx + shift, off) for jx, off in jellies]
+        xs = sorted(jx for jx, _ in jellies)
+        assert all(b - a >= 500 for a, b in zip(xs, xs[1:])), "jellyfish need 500 px between them (room to wait)"
         for jx, joff in jellies:
-            self._obj("jelly", x + jx, surface + water // 2, rise=float(max(water - 260, 80)), offset=float(joff))
+            self._obj("jelly", x + jx, surface + water // 2, rise=float(min(max(water - 320, 80), 220)), offset=float(joff))
+        ps = sorted(px for px, _ in puffers)
+        assert all(b - a >= 650 for a, b in zip(ps, ps[1:])), "pufferfish need 650 px between them"
+        assert not (last and last[1] >= x - 10 and ps and ps[0] < 650), "room before a pufferfish after an arch / a wall"
         for px, reach in puffers:
             self._obj("puffer", x + px, surface + 150, patrol_range=float(reach))
-        for sx in streams:
+        last = getattr(self, "_last_obstacle", None)
+        streams = [max(sx, last[1] - x + 300) if last and last[1] >= x - 10 else sx for sx in streams]
+        for sx in streams:   # (never right after an arch or a wall: she'd be pushed up against it)
             self._obj("stream", x + sx, floor, height=float(water))
         air = list(bubbles)
         if not air and x + length // 2 - self._last_air > self.AIR_EVERY:   # (an air bubble if it has been a while,
             air = [max(200, min(length // 2, self._last_air + self.AIR_EVERY - x))]   # no later than AIR_EVERY on)
+        jx = [j[0] for j in jellies] + [p[0] for p in puffers]
+        for n, bx in enumerate(air):   # (never right next to a jellyfish or a pufferfish: move it before them)
+            while any(abs(bx - j) < 260 for j in jx) and bx > 120:
+                bx -= 60
+            air[n] = bx
         for bx in air:
             self._obj("airbubble", x + bx, surface + min(water // 2, 260))
             self._last_air = x + bx
@@ -166,7 +188,7 @@ class OceanLevel(NightLevel):
     def sea_end(self):
         """The water over everything since sea_begin(); then the home island (a jump up from the surface)."""
         x0, h0 = self._sea
-        self._obj("swim", x0, h0 + self.SURFACE, width=float(self.x - x0), depth=float(self._sea_floor - h0 - self.SURFACE))
+        self._obj("swim", x0, h0 + self.SURFACE, width=float(self.x - x0), depth=float(self._sea_floor - h0 - self.SURFACE + 300))
         self._sea = None
 
     def _flyer(self, *a, **kw):
@@ -337,7 +359,83 @@ def level_3():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3}
+def level_4():
+    L = OceanLevel(4, "Jelly Garden", 0.75)   # a garden of jellyfish drifting up and down: wait for the gap
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.sea_begin()
+    L.sea(1600, depth=520, coins=((400, 250), (1200, 250)))
+    L.sea(1500, depth=560, jellies=((800, 0),), coins=((400, 300), (1200, 300)))   # TWIST: the first jellyfish
+    L.sea_wall(300, gap=240)
+    L.sea(1600, depth=600, jellies=((600, 0), (1100, 1.7)), coins=((850, 350),))   # two, out of step
+    L.sea(1400, depth=520, flag=300, coins=((900, 250),))
+    L.sea_arch(400, under=240)
+    L.sea(1800, depth=620, jellies=((350, 0), (900, 1.1), (1450, 2.2)), streams=(100,))   # a row of three
+    L.sea_lift(1500, up=300, coins=3)
+    L.sea(1500, depth=560, milk=1200, coins=((500, 280),))
+    L.sea(1700, depth=640, jellies=((600, 0.6), (1200, 2.3)), coins=((300, 400), (900, 400), (1500, 400)))
+    L.sea_wall(300, gap=250)
+    L.sea(1500, depth=520, flag=300, coins=((1000, 250),))
+    L.sea(2400, depth=600, jellies=((450, 0), (1000, 1.1), (1550, 2.2), (2100, 0.5)), streams=(100,))   # the jelly garden
+    L.sea_lift(1500, up=340, yarn=True)                   # the Golden Yarn up on a reef
+    L.sea(1400, depth=680, coins=((700, 560),), streams=(1150,))
+    L.sea_arch(500, under=260, depth=660)
+    L.sea(1600, depth=580, jellies=((700, 0.8), (1200, 2.0)), coins=((300, 300),))
+    L.sea(1500, depth=520, flag=300, milk=1100)
+    L.sea_wall(300, gap=240)
+    L.sea(1900, depth=620, jellies=((400, 0), (950, 1.7), (1500, 0.6)), coins=((675, 380), (1225, 380)))
+    L.sea_lift(1500, up=300, coins=4)
+    L.sea(1500, depth=560, coins=((500, 300), (1000, 300)), streams=(1300,))
+    L.sea_arch(400, under=240)
+    L.sea(1600, depth=600, flag=300, jellies=((1000, 1.2),), coins=((600, 350),))
+    L.sea(1900, depth=640, jellies=((400, 0), (950, 1.1), (1500, 2.2)))
+    L.sea(1400, depth=500, coins=((500, 220), (1000, 220)))
+    L.sea_lift(1500, up=320, coins=4)
+    L.sea(1700, depth=620, flag=300, jellies=((1100, 0.7),), coins=((700, 380), (1500, 380)))
+    L.sea_wall(300, gap=250)
+    L.sea(1900, depth=600, jellies=((400, 0), (950, 1.1), (1500, 2.2)), coins=((150, 300), (1750, 300)))
+    L.sea(1500, depth=540, milk=900, coins=((400, 280), (1200, 280)), streams=(1350,))
+    L.sea(1400, depth=500, coins=((400, 200), (800, 260), (1200, 200)))
+    L.sea_end()
+    L.finish(1400)
+    return L
+
+
+def level_5():
+    L = OceanLevel(5, "Puffer Cove", 0.75)   # the pufferfish's cove: they puff up when she comes near — wait, then pass
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.sea_begin()
+    L.sea(1600, depth=520, coins=((400, 250), (800, 300), (1200, 250)))
+    L.sea(1800, depth=560, puffers=((1000, 150),), coins=((400, 300), (1500, 300)))   # TWIST: the first pufferfish
+    L.sea_wall(300, gap=250)
+    L.sea(1500, depth=600, flag=500, coins=((900, 380), (1200, 380)))
+    L.sea(2200, depth=580, puffers=((700, 150), (1600, 150)), coins=((1150, 350),))   # two
+    L.sea_arch(400, under=240)
+    L.sea(1500, depth=660, coins=((500, 520), (900, 560)), streams=(1200,))
+    L.sea_lift(1500, up=300, coins=4)
+    L.sea(1800, depth=560, puffers=((1100, 200),), milk=500, coins=((800, 300), (1500, 300)))
+    L.sea(1500, depth=540, flag=500, coins=((1000, 280),))
+    L.sea(2000, depth=600, jellies=((600, 0),), puffers=((1500, 150),), coins=((1050, 350),))   # a jellyfish, then a pufferfish
+    L.sea_wall(400, gap=240)
+    L.sea(1500, depth=700, coins=((500, 580), (800, 620), (1100, 580)), streams=(1300,))
+    L.sea_lift(1500, up=340, yarn=True)                   # the Golden Yarn up on a reef
+    L.sea(3000, depth=600, puffers=((700, 150), (1500, 150), (2300, 150)), coins=((1100, 350), (1900, 350)))   # the cove: three in a row
+    L.sea(1500, depth=540, flag=500, milk=1100, coins=((800, 280),))
+    L.sea_arch(500, under=260, depth=660)
+    L.sea(1700, depth=600, coins=((500, 380), (900, 420), (1300, 380)))
+    L.sea_wall(300, gap=250)
+    L.sea_wall(300, gap=240, depth=600)
+    L.sea(1900, depth=580, puffers=((1000, 200),), coins=((500, 320), (1500, 320)))
+    L.sea_lift(1500, up=300, coins=4)
+    L.sea(1500, depth=560, flag=500, coins=((900, 300), (1200, 300)))
+    L.sea(2400, depth=620, jellies=((1200, 0.8),), puffers=((500, 100), (1900, 150)), coins=((850, 380), (1550, 380)))
+    L.sea(1500, depth=640, milk=700, coins=((400, 480), (1100, 480)), streams=(1300,))
+    L.sea(1500, depth=500, coins=((400, 220), (800, 280), (1200, 220)))
+    L.sea_end()
+    L.finish(1400)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

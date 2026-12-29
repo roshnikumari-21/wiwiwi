@@ -429,21 +429,42 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 	var arches: Array = level.get_node("Terrain").get_children().filter(func(b): return b is GroundBlock and not b.one_way \
 		and b.global_position.y < surface and b.global_position.y + b.size.y > surface + 40.0 and b.global_position.x > x0 and b.global_position.x < x1)
 	if OS.has_environment("DBG"):
-		root.get_node("Events").player_hurt.connect(func(): print("DBG HURT at ", player.global_position, " air ", player.air, " swim ", player.swimming))
+		root.get_node("Events").player_hurt.connect(func():
+			print("DBG HURT at ", player.global_position, " air ", player.air, " swim ", player.swimming, " v ", player.velocity)
+			for jf in level.get_tree().get_nodes_in_group("jellyfish"):
+				if absf(jf.global_position.x - player.global_position.x) < 200.0:
+					print("DBG   jelly ", jf.global_position, " drift ", jf.drift(), " t ", jf._t, " rise ", jf.rise))
+		root.get_node("Events").checkpoint_reached.connect(func(p): print("DBG FLAG at ", p))
 	var tap := 0
-	for i in int(z.width / 300.0 * 60.0) + 2400:   # (a whole-level sea is long)
+	for i in int(z.width / 300.0 * 60.0) * 2 + 3600:   # (a whole-level sea is long, with waits)
 		await physics_frame
 		var wait := false   # a jellyfish just ahead, its stinging part level with her: wait for the gap
-		for jf in jellies:
-			var dx: float = jf.global_position.x - player.global_position.x
-			var jy: float = jf.global_position.y + jf.drift() - 10.0
-			if dx > -90.0 and dx < 300.0 and absf(player.global_position.y - 55.0 - jy) < 190.0:
+		var lane_aim := -1.0   # a jellyfish just ahead: like a player, pick the lane (top or bottom) it will stay clear of
+		# jellyfish and pufferfish: sink and swim along the sea floor under them, first waiting out of their
+		# reach until she's low enough (the safe way a careful player always has)
+		for foe in jellies + puffers:
+			if not is_instance_valid(foe):
+				continue
+			var dx: float = foe.global_position.x - player.global_position.x
+			if dx < -170.0 or dx > 560.0:
+				continue
+			lane_aim = INF   # no strokes: down to the floor
+			var reach: float = foe.rise * 0.5 + 90.0 if foe in jellies else 125.0   # how low it can hurt her
+			if dx > 130.0 and dx < 380.0 and player.global_position.y - 55.0 < foe.global_position.y + reach:
 				wait = true
-		for pf in puffers:   # a pufferfish just ahead that's shivering or puffed up: wait for it to shrink
-			if is_instance_valid(pf) and pf.state in [1, 2]:
-				var pdx: float = pf.global_position.x - player.global_position.x
-				if pdx > -120.0 and pdx < 340.0 and absf(player.global_position.y - 55.0 - pf.global_position.y) < 200.0:
-					wait = true
+		var fetch: Node2D = null   # short of air with a bubble just ahead: up to it first (they're never right beside a foe)
+		if player.air < 0.6:
+			for bb in bubbles:
+				var bx: float = bb.global_position.x - player.global_position.x
+				if bb._gone <= 0.0 and bx > -20.0 and bx < 420.0:
+					fetch = bb
+		if fetch and not (jellies + puffers).any(func(f): return is_instance_valid(f) and f.global_position.x - player.global_position.x > -150.0 and f.global_position.x < fetch.global_position.x):
+			lane_aim = fetch.global_position.y + 40.0
+			wait = fetch.global_position.x - player.global_position.x < 30.0   # rise beside it if she's still below
+		if player.is_on_wall() and not wait:
+			lane_aim = -1.0   # a step in the floor: up and over it
+		if OS.has_environment("TRACE") and i % 10 == 0 and player.global_position.x > float(OS.get_environment("TRACE")) and player.global_position.x < float(OS.get_environment("TRACE")) + 900.0:
+			print("DBG ", i, " ", player.global_position.round(), " v ", player.velocity.round(), " wait ", wait, " lane ", lane_aim, " sf ", player._speed_factor())
 		if wait and player.swimming:
 			Input.action_release("move_right")
 		else:
@@ -454,17 +475,20 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 				Input.action_release("jump")
 		if player.swimming:
 			var mid_y: float = player.global_position.y - 60.0
-			var aim: float = surface + 90.0
-			for bb in bubbles:   # dip down to a bubble just ahead
-				if is_instance_valid(bb) and bb.global_position.x - player.global_position.x > 0.0 and bb.global_position.x - player.global_position.x < 500.0:
+			var aim: float = surface + 120.0   # (not so near the top that a stroke leaps her out)
+			for bb in bubbles:   # dip down to a bubble just ahead (not while waiting for a jellyfish)
+				if not wait and is_instance_valid(bb) and bb._gone <= 0.0 and player.air < 0.85 \
+						and bb.global_position.x - player.global_position.x > 0.0 and bb.global_position.x - player.global_position.x < 500.0:
 					aim = bb.global_position.y
 			for ar in arches:   # a coral arch just ahead (or over her): dive under it
 				var adx: float = ar.global_position.x - player.global_position.x
 				if adx < 450.0 and adx + ar.size.x > -60.0:
 					aim = maxf(aim, ar.global_position.y + ar.size.y + 110.0)
+			if lane_aim >= 0.0:
+				aim = lane_aim
 			if player.global_position.x > x1 - 260.0:
 				aim = surface + 40.0   # up to the top at the end...
-				if mid_y - surface < 90.0 and tap == 0:
+				if tap == 0 and (mid_y - surface < 90.0 or player.velocity.y > -50.0):
 					Input.action_press("jump")   # ...and out
 					tap = 4
 			elif mid_y > aim and tap == 0 and player.velocity.y > -50.0:
