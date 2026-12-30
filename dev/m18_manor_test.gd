@@ -6,6 +6,8 @@ extends SceneTree
 ## Pumpkin slimes: hop along their path; squashed (stomp or yarn) they split into two little ones that jump
 ## apart and can't hurt at first; three coins in all; none of them ever hops off an edge; a play-through
 ## (stomp it on the run and carry on, fresh and tired) loses no heart.
+## Spiders: asleep and shaking harmless, the thread shakes before the drop, touching it when it's down
+## hurts, a stomp or yarn bonks it; play-throughs: wait and walk under, run straight under, jump on it.
 ## Run: godot --headless --path . --fixed-fps 60 --script res://dev/m18_manor_test.gd
 
 var _fails := 0
@@ -65,6 +67,7 @@ func _run() -> void:
 		_check(t + ": falling in the soup costs a heart", soups[0] == s0 + 1, soups[0] - s0)
 		await create_timer(2.0).timeout
 	await _pumpkins(hurts)
+	await _spiders(hurts)
 	DirAccess.remove_absolute("user://manor_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)
@@ -182,6 +185,100 @@ func _pumpkins(hurts: Array) -> void:
 			if hurts[0] == h0 and cat.global_position.x > goal:
 				clean += 1
 		_check("pumpkin: play-through past it, %s: 6 of 6 clean" % ("tired" if tired else "fresh"), clean == 6, clean)
+
+func _spiders(hurts: Array) -> void:
+	var stomps := [0]
+	root.get_node("Events").enemy_stomped.connect(func(): stomps[0] += 1)
+	var S = load("res://scenes/actors/enemies/spider.gd").Mode
+	# she stands right under it: asleep -> shakes (harmless) -> drops (hurts) -> climbs -> asleep
+	var level = await _fresh()
+	var cat = level.player
+	var s = _all("spider.tscn")[0]
+	var seen := []
+	await _frames(150)
+	_check("spider: far away it sleeps", s.mode == S.SLEEP, s.mode)
+	var h0: int = hurts[0]
+	cat.global_position = s.global_position + Vector2(10, -2)
+	cat.velocity = Vector2.ZERO
+	var warned := 0
+	var early := false
+	for i in 330:
+		await physics_frame
+		if seen.is_empty() or seen[-1] != s.mode:
+			seen.append(s.mode)
+		if s.mode == S.SHAKE:
+			warned += 1
+			early = early or hurts[0] > h0
+	_check("spider: sleeps, shakes, drops, dangles, climbs, sleeps", seen.slice(seen.find(S.SHAKE), seen.find(S.SHAKE) + 5) == [S.SHAKE, S.DROP, S.LOW, S.CLIMB, S.SLEEP], seen)
+	_check("spider: its thread shakes 0.7 s first, harmless", warned >= 42 and not early, [warned, early])
+	_check("spider: standing under it hurts", hurts[0] > h0, hurts[0] - h0)
+	# yarn
+	var n: int = stomps[0]
+	_check("spider: yarn bonks it", s.hit_by_yarn() and stomps[0] == n + 1, stomps[0] - n)
+	await _frames(80)
+	_check("spider: and it's gone", _all("spider.tscn").size() == 1, _all("spider.tscn").size())
+	# jumping up while it drops on her still hurts
+	level = await _fresh()
+	cat = level.player
+	s = _all("spider.tscn")[0]
+	await _frames(150)
+	cat.global_position = s.global_position + Vector2(0, -2)
+	cat.velocity = Vector2.ZERO
+	h0 = hurts[0]
+	for i in 120:
+		await physics_frame
+		if s.mode == S.DROP and cat.is_on_floor():
+			Input.action_press("jump")
+	Input.action_release("jump")
+	_check("spider: jumping up into it as it drops hurts", hurts[0] > h0, hurts[0] - h0)
+	# play-throughs, each from six different places (so the moments differ)
+	for how in ["wait, then walk under", "wait, tired", "jump on it while it dangles"]:
+		var clean := 0
+		for k in 6:
+			level = await _fresh()
+			cat = level.player
+			root.get_node("GameState").hearts = 3
+			s = _all("spider.tscn")[0]
+			_all("spider.tscn")[1].queue_free()
+			cat.global_position = Vector2(s.global_position.x - 420.0 - k * 7.0, s.global_position.y - 2.0)
+			cat.velocity = Vector2.ZERO
+			if how == "wait, tired":
+				cat.energy = 0.02
+			await _frames(140)
+			h0 = hurts[0]
+			n = stomps[0]
+			var gone := false
+			var goal: float = s.global_position.x + 260.0
+			for i in 1200:
+				await physics_frame
+				gone = not is_instance_valid(s) or s.mode == S.BONKED
+				var ahead: float = 0.0 if gone else s.global_position.x - cat.global_position.x
+				var go := true
+				if not gone and ahead > 100.0:
+					if how.begins_with("jump"):
+						go = ahead > 190.0 or s.mode == S.LOW or not cat.is_on_floor()
+					else:   # stop when it shakes; go once it has climbed over her head
+						go = s.mode == S.SLEEP or (s.mode == S.CLIMB and s._y < -230.0)
+				if how.begins_with("jump") and not gone and not cat.is_on_floor():
+					go = ahead > 25.0   # steer in the air to come down on it
+				if go:
+					Input.action_press("move_right")
+				else:
+					Input.action_release("move_right")
+				if how.begins_with("jump") and not gone and cat.is_on_floor() and ahead < 190.0 and s.mode == S.LOW:
+					Input.action_press("jump")
+				elif cat.velocity.y > 0.0:
+					Input.action_release("jump")
+				if cat.global_position.x > goal or hurts[0] > h0:
+					break
+			Input.action_release("move_right")
+			Input.action_release("jump")
+			await _frames(3)
+			if hurts[0] > h0 or cat.global_position.x <= goal or (stomps[0] == n and how.begins_with("jump")):
+				print("      %s %d: hurt %d, stomps %d, x %d of %d" % [how, k, hurts[0] - h0, stomps[0] - n, cat.global_position.x, goal])
+			if hurts[0] == h0 and cat.global_position.x > goal and (stomps[0] > n or not how.begins_with("jump")):
+				clean += 1
+		_check("spider: play-through, %s: 6 of 6 clean" % how, clean == 6, clean)
 
 func _fresh():
 	change_scene_to_file("res://dev/garden_demo.tscn")

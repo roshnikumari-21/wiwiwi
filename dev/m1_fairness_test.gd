@@ -97,6 +97,16 @@ func _audit(level: Node) -> Array[String]:
 			span = Vector2(obj.global_position.x - 80.0, obj.global_position.x + 80.0)
 			after = SLIME_AFTER_LANDING
 			before = SLIME_BEFORE_EDGE
+		elif obj.scene_file_path.ends_with("spider.tscn"):   # World 10: drops straight down on its thread
+			span = Vector2(obj.global_position.x - 80.0, obj.global_position.x + 80.0)
+			after = SLIME_AFTER_LANDING
+			before = SLIME_BEFORE_EDGE
+			if obj.rise < 320.0:   # asleep it must be out of her way
+				problems.append("%s at x %d sleeps only %d px up (min 320)" % [obj.name, int(obj.global_position.x), int(obj.rise)])
+			for b in level.get_node("Terrain").get_children():   # nothing in the way of its drop
+				if b is GroundBlock and b.global_position.y < obj.global_position.y - 4.0 and b.global_position.y > obj.global_position.y - obj.rise - 60.0 \
+						and b.global_position.x < obj.global_position.x + 90.0 and b.global_position.x + b.size.x > obj.global_position.x - 90.0:
+					problems.append("%s at x %d drops through %s" % [obj.name, int(obj.global_position.x), b.name])
 		elif obj.scene_file_path.ends_with("pumpkin_slime.tscn"):   # World 10: hops, and splits in two when squashed
 			var hops: float = obj.patrol_distance + obj.hop_length + 60.0
 			span = Vector2(obj.global_position.x - hops, obj.global_position.x + hops)

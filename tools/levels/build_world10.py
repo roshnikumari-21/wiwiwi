@@ -21,6 +21,8 @@ class ManorLevel(NightLevel):
            if k not in ("moonbeam", "bat", "flock", "fireflies", "dark")}   # each world its own: World 6 keeps these
     RES["pumpkin"] = ("PackedScene", "res://scenes/actors/enemies/pumpkin_slime.tscn")   # (plain slimes: soup-green)
 
+    RES["spider"] = ("PackedScene", "res://scenes/actors/enemies/spider.tscn")
+
     SPLIT_ROOM = 500   # px of flat floor each side of a pumpkin slime, for its two halves
 
     def __init__(self, number, name, energy, outdoors=False):
@@ -28,19 +30,23 @@ class ManorLevel(NightLevel):
         self.world, self.theme = 10, "garden" if outdoors else "manor"
         self._no_flyer = True   # no bats over the pits here
 
-    def flat(self, length, pumpkins=(), _busy=(), **kw):
-        """pumpkins: (x, patrol) PUMPKIN SLIMES: hop along their path, split in two when squashed."""
+    def flat(self, length, pumpkins=(), spiders=(), _busy=(), **kw):
+        """pumpkins: (x, patrol) PUMPKIN SLIMES: hop along their path, split in two when squashed.
+        spiders: x of SPIDERS: asleep up on their thread; when she's near it shakes, then they drop."""
         kw.pop("dark", None)   # the darker stretches belong to World 6 only
         x, h = self.x, self.h
         for px, patrol in pumpkins:
             assert px >= self.SPLIT_ROOM and length - px >= self.SPLIT_ROOM, "a pumpkin needs 500 px of floor each side"
             self._obj("pumpkin", x + px, h, patrol_distance=float(patrol))
             self.coins((x + px, h - 260))
-        if pumpkins and not getattr(self, "_finishing", False):   # yarn to throw, like the other enemies' stretches
+        for sx in spiders:
+            self._obj("spider", x + sx, h)
+            self.coins((x + sx - 130, h - 60), (x + sx + 130, h - 60))   # worth a careful look
+        if (pumpkins or spiders) and not getattr(self, "_finishing", False):   # yarn to throw, like the other enemies' stretches
             self._pumpkins = getattr(self, "_pumpkins", 0) + 1
             if self._pumpkins % 2 == 0:
                 self._obj("yarnball", x + 140, h - 70)
-        super().flat(length, _busy=list(_busy) + [px for px, _ in pumpkins], **kw)
+        super().flat(length, _busy=list(_busy) + [px for px, _ in pumpkins] + list(spiders), **kw)
 
     def _obj(self, kind, x, y, **props):
         if kind == "spikes":
@@ -68,6 +74,7 @@ def demo(outdoors):
     L.flat(500)
     L.hill(2, 150, 1000, coins=(300, 600))
     L.flat(1700, pumpkins=[(900, 100)])
+    L.flat(1500, spiders=[450, 1000])
     L.falling_row(3)
     L.flat(1200, mushroom=600)
     L.sky_route(3000, coins=7)
