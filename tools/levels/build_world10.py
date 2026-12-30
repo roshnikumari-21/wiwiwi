@@ -99,6 +99,19 @@ class ManorLevel(NightLevel):
             self.coins((cx, self.h - up - 110))
         self.x += width
 
+    def book_stairs(self, tops):
+        """A soup pit crossed on wobbly STACKS OF BOOKS (falling platforms) of different heights. tops: how high
+        each one is over the shore, the first and last 0, e.g. (0, 120, 220, 120, 0)."""
+        assert self.h == BASE and tops[0] == tops[-1] == 0 and all(abs(a - b) <= 130 for a, b in zip(tops, tops[1:]))
+        w, gap = 260, 130
+        width = gap + len(tops) * (w + gap)
+        self._obj("water", self.x, self.h + 100, width=float(width))
+        for i, up in enumerate(tops):
+            cx = self.x + gap + w // 2 + i * (w + gap)
+            self._obj("falling", cx, self.h - up, width=float(w), theme=self.theme, books=2 if up else 1)
+            self.coins((cx, self.h - up - 110))
+        self.x += width
+
     def chase_begin(self):
         """THE GIANT GHOST CHASE: from here to chase_end() a huge ghost floats after her. A flag at most
         900 px before; only pieces she can keep running through, tired too (gaps, falling rows, slimes; NO spikes: a cat with
@@ -141,6 +154,8 @@ class ManorLevel(NightLevel):
             props.setdefault("look", "vines")   # thorny vines, in the garden and indoors (candles are only decoration)
         if kind == "mushroom":
             props.setdefault("look", "cushion")   # a plump cushion to bounce on (owners, 30 Dec 2026)
+        if kind == "falling":
+            props.setdefault("books", 1)   # falling platforms are wobbly stacks of books here
         super()._obj(kind, x, y, **props)
 
     def _flyer(self, *a, **kw):
@@ -240,7 +255,47 @@ def level_1():
     return L
 
 
-LEVELS = {1: level_1}
+def level_2():
+    L = ManorLevel(2, "Creaky Porch", 0.8, outdoors=True)   # up to the front door: meet the SPIDER; wobbly stacks of books
+    L.opening()
+    L.flat(1500, spiders=[800])                             # the first one, alone, nothing else around
+    L.falling_row(3)                                        # and the first stacks of books
+    L.flat(1700, spiders=[600, 1150], flag=150)
+    L.up(160, 1400, pumpkins=[(750, 100)])                  # the porch's steps
+    L.up(160, 1300, spiders=[700])
+    L.up(160, 900, crates=[(450, 200, 3, False)], milk=700)
+    L.down(260, 1200, slimes=[(700, 120)])
+    L.down(220, 900, spikes=[(500, False)])
+    L.book_stairs((0, 120, 220, 120, 0))                    # over the hill of books
+    L.flat(1900, spiders=[600, 1300], coins=(950,), flag=150)
+    L.planks(2)
+    L.flat(1600, spiders=[1000], spikes=[(550, False)], milk=200)
+    L.tree_climb(560, 1600, spiders=[600, 1150])            # up the ivy to the porch's roof
+    L.down(280, 1300, slimes=[(700, 120)])
+    L.down(280, 800, flag=300)
+    L.falling_row(5)                                        # a long row: don't stop
+    L.flat(2300, pumpkins=[(700, 80)], spiders=[1500])      # both at once, room between
+    L.mushroom_up(400, 1500, spiders=[800])
+    L.down(200, 900, crates=[(450, 200, 3, False)])
+    L.down(200, 1000, flag=300, milk=600)
+    L.bobbers(3)
+    L.flat(2300, spiders=[600, 1160, 1720])                 # the spiders' corner: three in a row
+    L.gap(240)
+    L.hill(2, 160, 1500, pumpkins=[(750, 150)])
+    L.book_stairs((0, 110, 220, 220, 110, 0))
+    L.sky_route(3100, low={"pumpkins": [(1000, 150)], "slimes": [(2100, 150)]}, coins=7, yarn=True)
+    L.flat(1000, flag=200, spikes=[(620, False)])
+    L.gap(260)
+    L.flat(2500, spiders=[600, 1900], slimes=[(1250, 60)])  # the last stretch to the front door
+    L.falling_row(3)
+    L.flat(600, coins=(250, 370))
+    L.up(180, 1300, pumpkins=[(700, 100)])
+    L.down(180, 700)
+    L.finish(1000)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

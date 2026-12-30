@@ -457,6 +457,7 @@ theme = "garden"
 position = Vector2(18065, 900)
 width = 260.0
 theme = "garden"
+books = 1
 
 [node name="Coin22" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(18065, 790)
@@ -465,6 +466,7 @@ position = Vector2(18065, 790)
 position = Vector2(18455, 900)
 width = 260.0
 theme = "garden"
+books = 1
 
 [node name="Coin23" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(18455, 790)
@@ -473,6 +475,7 @@ position = Vector2(18455, 790)
 position = Vector2(18845, 900)
 width = 260.0
 theme = "garden"
+books = 1
 
 [node name="Coin24" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(18845, 790)
@@ -731,6 +734,7 @@ theme = "garden"
 position = Vector2(40560, 900)
 width = 260.0
 theme = "garden"
+books = 1
 
 [node name="Coin64" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(40560, 790)
@@ -739,6 +743,7 @@ position = Vector2(40560, 790)
 position = Vector2(40950, 900)
 width = 260.0
 theme = "garden"
+books = 1
 
 [node name="Coin65" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(40950, 790)
@@ -747,6 +752,7 @@ position = Vector2(40950, 790)
 position = Vector2(41340, 900)
 width = 260.0
 theme = "garden"
+books = 1
 
 [node name="Coin66" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(41340, 790)
@@ -755,6 +761,7 @@ position = Vector2(41340, 790)
 position = Vector2(41730, 900)
 width = 260.0
 theme = "garden"
+books = 1
 
 [node name="Coin67" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(41730, 790)
