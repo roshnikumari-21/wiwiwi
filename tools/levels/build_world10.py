@@ -335,7 +335,47 @@ def level_3():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3}
+def level_4():
+    L = ManorLevel(4, "Portrait Gallery", 0.8)              # meet the SHY GHOST: look at it and it hides, turn away and it follows
+    L.opening()
+    L.flat(2000, ghosts=[1000])                             # the first one, alone in a long, quiet gallery
+    L.gap(240)
+    L.flat(1500, slimes=[(800, 150)], flag=150)
+    L.up(180, 1900, ghosts=[900])                           # one up on the first balcony
+    L.down(180, 1300, spikes=[(650, True)], milk=300)
+    L.falling_row(3)
+    L.flat(2300, ghosts=[800, 1600])                        # two of them: which one do you look at?
+    L.chandeliers(2)
+    L.flat(1500, spiders=[800], flag=150)
+    L.mushroom_up(400, 1900, ghosts=[1000])                 # the upper gallery
+    L.up(150, 900, crates=[(450, 200, 3, False)])
+    L.down(280, 900, spikes=[(500, False)])
+    L.down(270, 1100, slimes=[(650, 100)])
+    L.gap(260)
+    L.flat(2200, ghosts=[1700], pumpkins=[(850, 100)])      # squish the pumpkin while the ghost watches
+    L.book_stairs((0, 120, 230, 120, 0))
+    L.flat(1000, flag=250, milk=600)
+    L.canopy(2600, low={"ghosts": [1300]}, coins=6)         # along the picture rail, or past the ghost
+    L.gap(240)
+    L.flat(2200, spiders=[600], ghosts=[1300])              # wait for the spider, but don't turn your back
+    L.tree_climb(560, 1500, pumpkins=[(850, 120)])
+    L.down(280, 1000, spikes=[(550, False)])
+    L.down(280, 900, flag=300)
+    L.chandeliers(3, period=4.4)
+    L.sky_route(3200, low={"ghosts": [900, 2100]}, coins=7, yarn=True)
+    L.flat(1000, flag=250, milk=600)
+    L.falling_row(4)
+    L.flat(2800, ghosts=[700, 1450, 2200])                  # the great gallery: three at once
+    L.gap(260)
+    L.up(180, 1300, spiders=[700])
+    L.down(180, 800)
+    L.planks(1)
+    L.flat(1500, slimes=[(800, 150)])
+    L.finish(1100)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

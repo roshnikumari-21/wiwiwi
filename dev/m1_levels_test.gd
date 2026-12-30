@@ -254,6 +254,12 @@ func _crossings(data) -> void:
 		await _ice_crossing(id, level.get_node("Terrain/" + ice_name), level.get_node("Player"))
 		level.queue_free()
 		await _frames(2)
+	# World 10 shy ghosts: run past each one like a player, fresh and tired
+	var ghprobe = load(data.scene_path).instantiate()
+	var ghosts: Array = ghprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("shy_ghost.tscn")).map(func(o): return String(o.name))
+	ghprobe.free()
+	for ghost_name in ghosts:
+		await _ghost_pass(id, data.scene_path, ghost_name)
 	for quick_name in quick_names:
 		var level = await _load(data.scene_path)
 		await _frames(80)
@@ -388,7 +394,7 @@ func _wind_run(id: String, path: String, name: String) -> void:
 	var x0: float = zone.global_position.x
 	var x1: float = x0 + zone.width
 	for o in level.get_node("Objects").get_children():
-		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) or o.scene_file_path.ends_with("bat.tscn")) \
+		if (o.scene_file_path.ends_with("slime.tscn") or _haunts(o) or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) or o.scene_file_path.ends_with("bat.tscn")) \
 				and o.global_position.x > x0 - 300.0 and o.global_position.x < x1 + 300.0:
 			o.queue_free()
 	await _frames(80)
@@ -608,7 +614,7 @@ func _saucer_pass(id: String, path: String, name: String) -> void:
 	var x0: float = sc._home.x
 	var reach: float = sc.patrol_range
 	for o in level.get_node("Objects").get_children():
-		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) \
+		if (o.scene_file_path.ends_with("slime.tscn") or _haunts(o) or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) \
 				or o.scene_file_path.ends_with("gate.tscn")) and absf(o.global_position.x - x0) < reach + 700.0:
 			o.queue_free()   # (enemies and gates in its stretch have their own checks)
 	await _frames(80)
@@ -647,7 +653,7 @@ func _hole_pass(id: String, path: String, name: String) -> void:
 	var bh = level.get_node("Objects/" + name)
 	var x0: float = bh.global_position.x
 	for o in level.get_node("Objects").get_children():   # the stretch's other enemies have their own checks
-		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn"))) and absf(o.global_position.x - x0) < 700.0:
+		if (o.scene_file_path.ends_with("slime.tscn") or _haunts(o) or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn"))) and absf(o.global_position.x - x0) < 700.0:
 			o.queue_free()
 	await _frames(80)
 	gs.hearts = 3
@@ -671,7 +677,7 @@ func _crusher_pass(id: String, path: String, name: String) -> void:
 	var C = load("res://scenes/objects/crusher.gd")
 	var x0: float = cr.global_position.x
 	for o in level.get_node("Objects").get_children():   # the stretch's other enemies have their own checks
-		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) or o.scene_file_path.ends_with("bat.tscn")) \
+		if (o.scene_file_path.ends_with("slime.tscn") or _haunts(o) or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) or o.scene_file_path.ends_with("bat.tscn")) \
 				and absf(o.global_position.x - x0) < 700.0:
 			o.queue_free()
 	await _frames(80)
@@ -741,7 +747,7 @@ func _belt_run(id: String, path: String, name: String) -> void:
 	var x0: float = belt.global_position.x
 	var x1: float = x0 + belt.width
 	for o in level.get_node("Objects").get_children():
-		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) or o.scene_file_path.ends_with("bat.tscn") \
+		if (o.scene_file_path.ends_with("slime.tscn") or _haunts(o) or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) or o.scene_file_path.ends_with("bat.tscn") \
 				or o.scene_file_path.ends_with("spikes.tscn") or o.scene_file_path.ends_with("pinecone.tscn")) and o.global_position.x > x0 - 300.0 and o.global_position.x < x1 + 300.0:
 			o.queue_free()
 	await _frames(80)
@@ -770,7 +776,7 @@ func _chase_run(id: String, path: String, name: String) -> void:
 	var x0: float = liq.global_position.x
 	var x1: float = x0 + liq.width
 	for o in level.get_node("Objects").get_children():   # its enemies / rocks have their own checks
-		if (o.scene_file_path.ends_with("slime.tscn") or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) or o.scene_file_path.ends_with("bat.tscn") \
+		if (o.scene_file_path.ends_with("slime.tscn") or _haunts(o) or (o.scene_file_path.ends_with("hedgehog.tscn") or o.scene_file_path.ends_with("crystal_alien.tscn")) or o.scene_file_path.ends_with("bat.tscn") \
 				or o.scene_file_path.ends_with("pinecone.tscn") or o.scene_file_path.ends_with("fire_vent.tscn")) and o.global_position.x > x0 and o.global_position.x < x1:
 			o.queue_free()
 	await _frames(80)
@@ -1628,3 +1634,55 @@ func _check(name: String, ok: bool, got) -> void:
 	if not ok:
 		_fails += 1
 	print("%s  %s  (%s)" % ["PASS" if ok else "FAIL", name, str(got) if not ok else ""])
+
+## World 10's spiders, shy ghosts and haunted books (its pumpkins and hoppers are "…slime" scenes):
+## taken away with the other enemies where a bot checks something else.
+func _haunts(o: Node) -> bool:
+	return ["spider", "shy_ghost", "haunted_book"].has(o.scene_file_path.get_file().get_basename())
+
+## World 10: past a shy ghost like a player, fresh and tired: run up to it (it hides), jump over it, run on
+## to the end of its room (it follows), then turn and look at it: no heart lost. Any other ghosts on its
+## floor stay and are jumped too; the other enemies have their own checks.
+func _ghost_pass(id: String, path: String, name: String) -> void:
+	var fails := []
+	for tired in [false, true]:
+		var level = await _load(path)
+		await _frames(60)
+		var player = level.get_node("Player")
+		var g = level.get_node("Objects/" + name)
+		var gs = root.get_node("GameState")
+		gs.hearts = 3
+		var goal: float = g.global_position.x + g.room_right - 60.0
+		var start: float = g.global_position.x - minf(640.0, g.room_left + 100.0)
+		for o in level.get_node("Objects").get_children():
+			if (o.scene_file_path.ends_with("slime.tscn") or o.scene_file_path.ends_with("spider.tscn") or o.scene_file_path.ends_with("spikes.tscn")) \
+					and o.global_position.x > start - 400.0 and o.global_position.x < goal + 500.0:
+				o.queue_free()
+		await _place(player, Vector2(start, g.global_position.y - 5.0))
+		if tired:
+			player.energy = 0.02
+		var room: Array = level.get_tree().get_nodes_in_group("ghosts").filter(func(o): return absf(o.global_position.y - g.global_position.y) < 4.0)
+		Input.action_press("move_right")
+		for i in 900:
+			await physics_frame
+			var close: bool = room.any(func(o):
+				var ahead: float = o.global_position.x + o._x - player.global_position.x
+				return ahead > 0.0 and ahead < (175.0 if tired else 230.0))
+			if player.is_on_floor() and close:
+				Input.action_press("jump")
+			elif player.velocity.y > 0.0:
+				Input.action_release("jump")
+			if player.global_position.x >= goal:
+				break
+		Input.action_release("move_right")
+		Input.action_release("jump")
+		await _frames(20)
+		Input.action_press("move_left")   # turn round and look at it
+		await _frames(3)
+		Input.action_release("move_left")
+		await _frames(120)
+		if gs.hearts < 3 or player.global_position.x < goal - 120.0:
+			fails.append(["tired" if tired else "fresh", gs.hearts, int(player.global_position.x), int(goal)])
+		level.queue_free()
+		await _frames(2)
+	_check("%s: past %s, fresh and tired, no heart lost" % [id, name], fails.is_empty(), fails)
