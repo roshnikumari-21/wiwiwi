@@ -10,6 +10,8 @@ extends SceneTree
 ## hurts, a stomp or yarn bonks it; play-throughs: wait and walk under, run straight under, jump on it.
 ## Chandeliers: swing on a steady rhythm and carry her standing still; neighbours meet; play-through across
 ## three of them, fresh and tired, from six different moments of the swing.
+## Shy ghosts: freeze and hide while she looks, follow (slowly, after a peek) while she looks away, never
+## leave their room, go home; yarn makes them vanish and come back; play-through: over it and on, 6 moments.
 ## Run: godot --headless --path . --fixed-fps 60 --script res://dev/m18_manor_test.gd
 
 var _fails := 0
@@ -71,6 +73,7 @@ func _run() -> void:
 	await _pumpkins(hurts)
 	await _spiders(hurts)
 	await _chandeliers(hurts, soups)
+	await _ghosts(hurts)
 	DirAccess.remove_absolute("user://manor_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)
@@ -368,6 +371,96 @@ func _steer(cat, x: float) -> void:
 	else:
 		Input.action_release("move_right")
 		Input.action_release("move_left")
+
+func _ghosts(hurts: Array) -> void:
+	var stomps := [0]
+	root.get_node("Events").enemy_stomped.connect(func(): stomps[0] += 1)
+	var level = await _fresh("manor")
+	var cat = level.player
+	var g = _all("shy_ghost.tscn")[0]
+	await _frames(90)
+	# she looks at it: it hides, and doesn't come
+	cat.global_position = g.global_position + Vector2(-300, -2)
+	cat.velocity = Vector2.ZERO
+	cat.sprite.flip_h = false
+	await _frames(240)
+	_check("ghost: looked at, it hides its face and stays", g.mode == g.Mode.HIDE and absf(g._x) < 30.0, [g.mode, g._x])
+	# she turns her back: it peeks first, then follows, slower than a tired cat, and gets her
+	cat.sprite.flip_h = true
+	var h0: int = hurts[0]
+	var x0: float = g._x
+	await _frames(20)
+	_check("ghost: it waits a moment before it dares", absf(g._x - x0) < 1.0, g._x - x0)
+	var fastest := 0.0
+	for i in 200:
+		var was: float = g._x
+		await physics_frame
+		fastest = maxf(fastest, absf(g._x - was) * 60.0)
+		if hurts[0] > h0:
+			break
+	_check("ghost: looked away from, it follows her and its touch hurts", hurts[0] > h0, g._x)
+	_check("ghost: always slower than a tired cat", fastest > 150.0 and fastest < cat.run_speed * cat.tired_speed - 80.0, fastest)
+	# out of its room: it stops at the end, then floats home once she has gone
+	level = await _fresh("manor")
+	cat = level.player
+	g = _all("shy_ghost.tscn")[0]
+	await _frames(90)
+	cat.global_position = g.global_position + Vector2(g.room_right + 220.0, -2)
+	cat.velocity = Vector2.ZERO
+	cat.sprite.flip_h = false
+	h0 = hurts[0]
+	await _frames(420)
+	_check("ghost: it never leaves its room", absf(g._x - g.room_right) < 5.0 and hurts[0] == h0, [g._x, g.room_right])
+	cat.global_position = Vector2(600, 890)
+	await _frames(360)
+	_check("ghost: it floats home when she's gone", absf(g._x) < 5.0, g._x)
+	# yarn
+	var n: int = stomps[0]
+	_check("ghost: yarn makes it giggle and go (a coin)", g.hit_by_yarn() and not g.hit_by_yarn() and stomps[0] == n + 1, stomps[0] - n)
+	await _frames(90)
+	cat.global_position = g.global_position + Vector2(-40, -2)
+	h0 = hurts[0]
+	await _frames(420)
+	_check("ghost: gone, it can't hurt, and it won't come back on top of her", hurts[0] == h0 and g.mode == g.Mode.GONE, [hurts[0] - h0, g.mode])
+	cat.global_position = Vector2(600, 890)
+	await _frames(120)
+	_check("ghost: then it's back", g.mode != g.Mode.GONE and g._sprite.modulate.a > 0.8, g.mode)
+	# play-through: run up, jump over it, run on (it follows), stop at the end and turn to look at it
+	for tired in [false, true]:
+		var clean := 0
+		for k in 6:
+			level = await _fresh("manor")
+			cat = level.player
+			root.get_node("GameState").hearts = 3
+			g = _all("shy_ghost.tscn")[0]
+			cat.global_position = g.global_position + Vector2(-640.0 - k * 9.0, -2)
+			cat.velocity = Vector2.ZERO
+			if tired:
+				cat.energy = 0.02
+			await _frames(100 + k * 23)
+			h0 = hurts[0]
+			var goal: float = g.global_position.x + g.room_right - 60.0
+			Input.action_press("move_right")
+			for i in 900:
+				await physics_frame
+				var ahead: float = g.global_position.x + g._x - cat.global_position.x
+				if cat.is_on_floor() and ahead > 0.0 and ahead < (175.0 if tired else 230.0):
+					Input.action_press("jump")
+				elif cat.velocity.y > 0.0:
+					Input.action_release("jump")
+				if cat.global_position.x > goal or hurts[0] > h0:
+					break
+			Input.action_release("move_right")
+			Input.action_release("jump")
+			Input.action_press("move_left")
+			await _frames(3)
+			Input.action_release("move_left")
+			await _frames(150)
+			if hurts[0] == h0 and cat.global_position.x > goal - 120.0:
+				clean += 1
+			else:
+				print("      ghost, tired %s, %d: hurt %d, x %d of %d" % [tired, k, hurts[0] - h0, cat.global_position.x, goal])
+		_check("ghost: play-through over it, on, then turn and look, %s: 6 of 6 clean" % ("tired" if tired else "fresh"), clean == 6, clean)
 
 func _fresh(look := "garden"):
 	change_scene_to_file("res://dev/%s_demo.tscn" % look)

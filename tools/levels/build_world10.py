@@ -24,6 +24,7 @@ class ManorLevel(NightLevel):
 
     RES["spider"] = ("PackedScene", "res://scenes/actors/enemies/spider.tscn")
     RES["chandelier"] = ("PackedScene", "res://scenes/objects/chandelier.tscn")
+    RES["ghost"] = ("PackedScene", "res://scenes/actors/enemies/shy_ghost.tscn")
 
     SPLIT_ROOM = 500   # px of flat floor each side of a pumpkin slime, for its two halves
 
@@ -32,9 +33,11 @@ class ManorLevel(NightLevel):
         self.world, self.theme = 10, "garden" if outdoors else "manor"
         self._no_flyer = True   # no bats over the pits here
 
-    def flat(self, length, pumpkins=(), spiders=(), _busy=(), **kw):
+    def flat(self, length, pumpkins=(), spiders=(), ghosts=(), _busy=(), **kw):
         """pumpkins: (x, patrol) PUMPKIN SLIMES: hop along their path, split in two when squashed.
-        spiders: x of SPIDERS: asleep up on their thread; when she's near it shakes, then they drop."""
+        spiders: x of SPIDERS: asleep up on their thread; when she's near it shakes, then they drop.
+        ghosts: x of SHY GHOSTS: follow her while she looks away, hide their face while she looks. Each one's
+        room is this whole flat piece, but for 250 px at each end."""
         kw.pop("dark", None)   # the darker stretches belong to World 6 only
         x, h = self.x, self.h
         for px, patrol in pumpkins:
@@ -44,11 +47,15 @@ class ManorLevel(NightLevel):
         for sx in spiders:
             self._obj("spider", x + sx, h)
             self.coins((x + sx - 130, h - 60), (x + sx + 130, h - 60))   # worth a careful look
-        if (pumpkins or spiders) and not getattr(self, "_finishing", False):   # yarn to throw, like the other enemies' stretches
+        for gx in ghosts:
+            assert gx >= 600 and length - gx >= 450, "a ghost starts 600 px after a landing"
+            self._obj("ghost", x + gx, h, room_left=float(gx - 250), room_right=float(length - 250 - gx))
+            self.coins((x + gx - 70, h - 270), (x + gx + 70, h - 270))   # over its head
+        if (pumpkins or spiders or ghosts) and not getattr(self, "_finishing", False):   # yarn to throw, like the other enemies' stretches
             self._pumpkins = getattr(self, "_pumpkins", 0) + 1
             if self._pumpkins % 2 == 0:
                 self._obj("yarnball", x + 140, h - 70)
-        super().flat(length, _busy=list(_busy) + [px for px, _ in pumpkins] + list(spiders), **kw)
+        super().flat(length, _busy=list(_busy) + [px for px, _ in pumpkins] + list(spiders) + list(ghosts), **kw)
 
     def chandeliers(self, n, period=4.8):
         """A wide soup pit crossed on n CHANDELIERS swinging against each other: the first comes in close to
@@ -96,6 +103,8 @@ def demo(outdoors):
     if not outdoors:
         L.flat(900)
         L.chandeliers(3)
+        L.flat(1900, ghosts=[800])
+        L.gap(240)
     L.flat(1200, mushroom=600)
     L.sky_route(3000, coins=7)
     L.finish(900)

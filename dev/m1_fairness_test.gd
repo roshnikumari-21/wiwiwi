@@ -107,6 +107,15 @@ func _audit(level: Node) -> Array[String]:
 				if b is GroundBlock and b.global_position.y < obj.global_position.y - 4.0 and b.global_position.y > obj.global_position.y - obj.rise - 60.0 \
 						and b.global_position.x < obj.global_position.x + 90.0 and b.global_position.x + b.size.x > obj.global_position.x - 90.0:
 					problems.append("%s at x %d drops through %s" % [obj.name, int(obj.global_position.x), b.name])
+		elif obj.scene_file_path.ends_with("shy_ghost.tscn"):   # World 10: its spot; it follows her inside its room only
+			span = Vector2(obj.global_position.x - 60.0, obj.global_position.x + 60.0)
+			after = 540.0
+			before = SLIME_BEFORE_EDGE
+			if obj.speed > 260.0:
+				problems.append("%s at x %d floats %d px/s (max 260: a tired cat walks 338)" % [obj.name, int(obj.global_position.x), int(obj.speed)])
+			if not ground.any(func(b): return absf(b.global_position.y - obj.global_position.y) < 4.0 \
+					and b.global_position.x <= obj.global_position.x - obj.room_left - 200.0 and b.global_position.x + b.size.x >= obj.global_position.x + obj.room_right + 200.0):
+				problems.append("%s at x %d: its room must end 200 px before the ends of its floor" % [obj.name, int(obj.global_position.x)])
 		elif obj.scene_file_path.ends_with("pumpkin_slime.tscn"):   # World 10: hops, and splits in two when squashed
 			var hops: float = obj.patrol_distance + obj.hop_length + 60.0
 			span = Vector2(obj.global_position.x - hops, obj.global_position.x + hops)
