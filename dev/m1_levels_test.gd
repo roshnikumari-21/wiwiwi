@@ -453,7 +453,7 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 				continue
 			in_trench = true
 			var to: Vector2 = pts[n] - player.global_position
-			if absf(to.x) < 45.0 and (to.y > -60.0 if n == pts.size() - 1 else to.y < 30.0):
+			if absf(to.x) < 45.0 and (to.y > -60.0 if n == pts.size() - 1 else absf(to.y) < 60.0 if n == 0 else to.y < 30.0):
 				leg[tr] = n + 1
 			Input.action_release("move_left")
 			Input.action_release("move_right")
@@ -503,6 +503,8 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 				wait = pdx < 20.0
 		var gate_x := INF   # a ride's next gate of sea urchins: steer for the biggest gap in its column
 		for ur in level.get_tree().get_nodes_in_group("urchins"):
+			if level.get_tree().get_nodes_in_group("trenches").any(func(tr): return ur.global_position.x > tr.global_position.x and ur.global_position.x < tr.global_position.x + tr.length()):
+				continue   # (a trench has its own route)
 			if ur.global_position.x - player.global_position.x > -70.0 and ur.global_position.x - player.global_position.x < 1250.0:
 				gate_x = minf(gate_x, ur.global_position.x)
 		if gate_x < INF:

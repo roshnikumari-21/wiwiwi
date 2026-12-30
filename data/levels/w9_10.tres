@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/level_data.gd" id="1_bkbbi"]
+
+[resource]
+script = ExtResource("1_bkbbi")
+id = "w9_10"
+world = 9
+index = 10
+title_key = "LEVEL_W9_10_TITLE"
+scene_path = "res://scenes/levels/w9/level_w9_10.tscn"
+is_reunion = true

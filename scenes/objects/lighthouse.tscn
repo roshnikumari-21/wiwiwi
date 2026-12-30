@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/objects/lighthouse.png" id="1_art"]
+
+[node name="Lighthouse" type="Sprite2D"]
+z_index = -2
+texture = ExtResource("1_art")
+centered = false
+offset = Vector2(-276, -618)

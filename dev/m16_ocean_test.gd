@@ -141,7 +141,7 @@ func _run() -> void:
 	_check("…and fills her air", cat.air > 0.55, cat.air)
 	# a bubble stream out of the water: up to a high reef — the Golden Yarn on it can be reached, in each
 	# World 9 level so far
-	for path in ["res://scenes/levels/w9/level_w9_01.tscn", "res://scenes/levels/w9/level_w9_02.tscn", "res://scenes/levels/w9/level_w9_03.tscn", "res://scenes/levels/w9/level_w9_04.tscn", "res://scenes/levels/w9/level_w9_05.tscn", "res://scenes/levels/w9/level_w9_07.tscn", "res://scenes/levels/w9/level_w9_08.tscn", "res://scenes/levels/w9/level_w9_09.tscn", "res://scenes/levels/w9/level_w9_06.tscn"]:
+	for path in ["res://scenes/levels/w9/level_w9_01.tscn", "res://scenes/levels/w9/level_w9_02.tscn", "res://scenes/levels/w9/level_w9_03.tscn", "res://scenes/levels/w9/level_w9_04.tscn", "res://scenes/levels/w9/level_w9_05.tscn", "res://scenes/levels/w9/level_w9_07.tscn", "res://scenes/levels/w9/level_w9_08.tscn", "res://scenes/levels/w9/level_w9_09.tscn", "res://scenes/levels/w9/level_w9_10.tscn", "res://scenes/levels/w9/level_w9_06.tscn"]:
 		change_scene_to_file(path)
 		for i in 10:
 			await process_frame

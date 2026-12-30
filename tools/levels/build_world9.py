@@ -31,6 +31,7 @@ class OceanLevel(NightLevel):
         "raft": ("PackedScene", "res://scenes/objects/driftwood.tscn"),
         "urchin": ("PackedScene", "res://scenes/objects/urchin.tscn"),
         "trench": ("PackedScene", "res://scenes/objects/trench.tscn"),
+        "lighthouse": ("PackedScene", "res://scenes/objects/lighthouse.tscn"),
         "ship": ("PackedScene", "res://scenes/objects/shipwreck.tscn"),
     }
 
@@ -252,7 +253,7 @@ class OceanLevel(NightLevel):
             self.coins((gx, surface + mid))
             if n:                                      # a coin on the way there, to show the line
                 self.coins((gx - (step // 2), surface + (mid + before) // 2))
-            if n % 2 == 1:                             # air right behind every other gap, in its line
+            if n:                                      # air right behind every gap, in its line
                 self._obj("airbubble", gx + 80, surface + mid + 20)
                 self._last_air = gx + 80
             before = mid
@@ -729,7 +730,48 @@ def level_9():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8, 9: level_9}
+def level_10():
+    # the world's FINAL EXAM (owners, 28 Dec 2026): everything she met in the sea at full strength, two Pearl
+    # Slimes (the last one quicker, 3 hits), then up onto the island, home to the lighthouse and the hug
+    L = OceanLevel(10, "Lighthouse Home", 0.65)
+    L.DEEP = 2700
+    T, M, W = "top", "mid", "low"
+    L.flat(1500, crates=[(700, 200, 3, False)], coins=(330, 450))
+    L.sea_begin()
+    L.sea(1500, depth=560, coins=((400, 250), (800, 300), (1200, 250)))
+    L.sea(2400, depth=600, jellies=((700, 0), (1250, 1.4), (1800, 0.7)), kelp=500, coins=((980, 350), (1520, 350)))
+    L.sea_wall(300, gap=240)
+    L.sea(1900, depth=600, puffers=((750, 150), (1450, 150)), coins=((1100, 330),))
+    L.sea(1400, depth=600, flag=400, milk=800, bubbles=(1100,), coins=((1000, 300),))
+    L.sea_ride([(0, M), (1000, T), (1300, W), (1000, M), (1000, T), (1300, W)], flow=370)     # a current ride
+    L.sea(2700, depth=620, anchors=(700, 1400, 2100), kelp=600, coins=((1050, 380), (1750, 380)), rafts=(2500,))   # the anchor yard
+    L.sea(1400, depth=560, flag=500, milk=900, bubbles=(1200,), coins=((1050, 300),))
+    L.sea_clam(run=1000, coins=((300, 400), (600, 440)))
+    L.sea_lift(1500, up=340, yarn=True)                   # the last Golden Yarn up on a reef
+    L.sea(2000, depth=600, jellies=((700, 0.7), (1400, 0)), bubbles=(1050,), coins=((1050, 350),))
+    L.sea_guardian()                                      # the first Pearl Slime, halfway
+    L.sea(1500, depth=560, flag=500, milk=900, coins=((700, 250), (1200, 300)))
+    L.sea(2300, depth=640, kelp=350, currents=((500, 1000, 0, 330, -150),), coins=((700, 480), (1000, 480), (1300, 480)), puffers=((1900, 150),), bubbles=(1600,))   # kelp and a headwater
+    L.sea_arch(400, under=260)
+    L.sea(1500, depth=600, flag=500, milk=900, bubbles=(1200,), coins=((1100, 300),))
+    L.sea_trench(run=1300, depth=1450)                    # one more trench
+    L.sea(1700, depth=600, ships=(800,), anchors=(900,), bubbles=(400,), coins=((500, 330), (1300, 330)))
+    L.sea_lift(1500, up=300, coins=4)
+    L.sea(1500, depth=600, flag=500, milk=900, coins=((1100, 300),))
+    L.sea_ride([(0, T), (1000, M), (1000, W), (1100, T), (1000, M), (900, T), (1300, W)], flow=390)   # the last ride, the fastest
+    L.sea_clam(run=900, coins=((300, 400), (600, 440)))
+    L.sea(1500, depth=600, puffers=((900, 150),), coins=((400, 320), (1300, 320)))
+    L.sea_guardian(pace=0.85, heart=True)                 # the final one: quicker
+    L.sea(1500, depth=500, flag=400, coins=((700, 220), (900, 280), (1100, 220)))
+    L.sea_end()
+    L.finish(1800, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # up onto the island, the walk home
+    gx = next(o[1] for o in L.objects if o[0] == "girl")
+    L._obj("lighthouse", gx + 420, L.h + 45)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8, 9: level_9,
+          10: level_10}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:
