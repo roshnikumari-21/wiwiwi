@@ -744,6 +744,7 @@ position = Vector2(39625, 670)
 
 [node name="Mushroom1" parent="Objects" instance=ExtResource("12_mushroom")]
 position = Vector2(39625, 900)
+look = "cushion"
 
 [node name="Coin72" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(39625, 620)

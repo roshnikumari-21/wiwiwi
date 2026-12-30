@@ -139,6 +139,8 @@ class ManorLevel(NightLevel):
     def _obj(self, kind, x, y, **props):
         if kind == "spikes":
             props.setdefault("look", "vines")   # thorny vines, in the garden and indoors (candles are only decoration)
+        if kind == "mushroom":
+            props.setdefault("look", "cushion")   # a plump cushion to bounce on (owners, 30 Dec 2026)
         super()._obj(kind, x, y, **props)
 
     def _flyer(self, *a, **kw):

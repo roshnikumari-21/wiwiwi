@@ -225,7 +225,7 @@ var _last_first := -100.0
 func _first_key(node: Node) -> String:
 	var scene := node.scene_file_path.get_file().get_basename()
 	match scene:
-		"mushroom": return "FIRST_MUSHROOM"
+		"mushroom": return "FIRST_CUSHION" if node.get("look") == "cushion" else "FIRST_MUSHROOM"
 		"crumble_tile": return "FIRST_CRUMBLE"
 		"hopper_slime": return "FIRST_HOPPER"
 		"bump_crate": return "FIRST_CRATE"
