@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/level_data.gd" id="1_m57r6"]
+
+[resource]
+script = ExtResource("1_m57r6")
+id = "w9_09"
+world = 9
+index = 9
+title_key = "LEVEL_W9_09_TITLE"
+scene_path = "res://scenes/levels/w9/level_w9_09.tscn"

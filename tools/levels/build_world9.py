@@ -30,6 +30,7 @@ class OceanLevel(NightLevel):
         "pearl": ("PackedScene", "res://scenes/objects/pearl.tscn"),
         "raft": ("PackedScene", "res://scenes/objects/driftwood.tscn"),
         "urchin": ("PackedScene", "res://scenes/objects/urchin.tscn"),
+        "trench": ("PackedScene", "res://scenes/objects/trench.tscn"),
         "ship": ("PackedScene", "res://scenes/objects/shipwreck.tscn"),
     }
 
@@ -256,6 +257,50 @@ class OceanLevel(NightLevel):
                 self._last_air = gx + 80
             before = mid
         self._kelp(x, floor, water, length, kelp, ((0, length, 0, water, flow),), None)
+        self.x += length
+
+    def sea_trench(self, shaft=900, run=1000, climb=800, depth=1400):
+        """A TRENCH: down a deep shaft past two rows of sea urchins (the gap on the left, then on the right),
+        through a passage under a great rock (its top too high to leap), and up a bubble stream. Air at the
+        top, at the bottom and in the passage. trench.gd's route() is the same way through."""
+        self._room("arch")
+        surface = self.h + self.SURFACE
+        deep = depth - self.SURFACE
+        assert self.DEEP >= self.h + depth + 300, "this level's ground must reach deeper: set DEEP"
+        x, floor = self._floor(shaft + run + climb, depth)
+        self._obj("trench", x, surface, shaft=float(shaft), run=float(run), climb=float(climb), deep=float(deep))
+        self._block(x + shaft, surface - 320, run, 320 + deep - 330)     # the great rock, 330 px of passage under it
+        for ux in range(480, shaft - 20, 78):                            # first row: the gap is on the left
+            self._obj("urchin", x + ux, surface + 380)
+        for ux in range(40, 460, 78):                                    # second row: the gap is on the right
+            self._obj("urchin", x + ux, surface + 950)   # (570 px apart: room for a whole stroke between them)
+        self.coins((x + 200, surface + 380), (x + 200, surface + 560), (x + 450, surface + 660), (x + 690, surface + 800),
+                   (x + 690, surface + 1020), (x + shaft + run // 2 - 150, surface + deep - 130), (x + shaft + run // 2 + 150, surface + deep - 130))
+        self._obj("airbubble", x + 200, surface + 180)
+        self._obj("airbubble", x + 700, surface + deep - 170)
+        self._obj("airbubble", x + shaft + run - 150, surface + deep - 150)
+        self._obj("stream", x + shaft + run + climb // 2, floor, height=float(deep))
+        for up in (300, 520, 740):
+            self.coins((x + shaft + run + climb // 2, surface + up))
+        self._last_air = x + shaft + run + climb // 2
+        self.x += shaft + run + climb
+        self._last_obstacle = ("arch", self.x)
+
+    def sea_guardian(self, hits=3, pace=1.0, heart=False):
+        """The PEARL SLIME's arena on the sea floor: a flag and three yarn balls, then the arena (curtains
+        close behind her) with a bubble of air at either side; beat it (hits while it's dizzy: sink onto it)."""
+        surface = self.h + self.SURFACE
+        self.sea(1500, depth=640, flag=400, milk=700, bubbles=(1150,))
+        for i in range(3):
+            self._obj("yarnball", self.x - 650 + i * 130, surface + 330)
+        if heart:
+            self._obj("heart", self.x - 200, surface + 330)
+        arena, length = 2200, 2600
+        x, floor = self._floor(length, 640)
+        self._obj("guardian", x + length // 2, floor, arena=float(arena), hits_needed=hits, pace=float(pace), look="pearl")
+        for side in (-880, 880):
+            self._obj("airbubble", x + length // 2 + side, surface + 230)
+        self._last_air = x + length // 2 + 880
         self.x += length
 
     def sea_clam(self, run=900, depth=640, coins=()):
@@ -649,7 +694,42 @@ def level_8():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8}
+def level_9():
+    L = OceanLevel(9, "Deep Trench", 0.65)   # the hardest swim: three trenches, the Pearl Slime waiting at the end
+    L.DEEP = 2800
+    T, M, W = "top", "mid", "low"
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.sea_begin()
+    L.sea(1600, depth=560, coins=((400, 250), (800, 300), (1200, 250)))
+    L.sea(1900, depth=600, jellies=((700, 0), (1300, 1.4)), kelp=500, coins=((1000, 350),))
+    L.sea(1300, depth=600, flag=400, coins=((800, 300), (1050, 300)))
+    L.sea_trench()                                        # TWIST: the first trench
+    L.sea(1500, depth=560, milk=800, bubbles=(1100,), coins=((500, 280), (1100, 280)))
+    L.sea(1900, depth=600, puffers=((750, 150), (1450, 150)), bubbles=(1100,), coins=((1100, 330),))
+    L.sea_wall(300, gap=250)
+    L.sea(2100, depth=620, anchors=(750, 1500), kelp=600, coins=((1120, 380),))
+    L.sea_lift(1500, up=340, yarn=True)                   # the Golden Yarn up on a reef
+    L.sea(1300, depth=600, flag=400, milk=800, coins=((1000, 300),))
+    L.sea_trench(run=1500)                                # a longer passage under the rock
+    L.sea(1700, depth=600, jellies=((900, 0.7),), bubbles=(400,), coins=((400, 300), (1300, 300)))
+    L.sea_clam(run=900, coins=((300, 400), (600, 440)))
+    L.sea(1500, depth=560, flag=500, milk=900, coins=((1100, 300),))
+    L.sea_ride([(0, M), (1000, T), (1300, W), (1000, M), (1000, T)], flow=370)                # a current ride
+    L.sea(1900, depth=600, puffers=((900, 150),), coins=((500, 320), (1500, 320)))
+    L.sea_arch(400, under=250)
+    L.sea(2000, depth=600, jellies=((700, 0), (1400, 1.0)), coins=((1050, 350),))
+    L.sea_lift(1500, up=300, coins=4)
+    L.sea(1300, depth=600, flag=400, milk=800, coins=((1000, 300),))
+    L.sea_trench(shaft=900, run=1200, depth=1550)         # the deepest
+    L.sea(1500, depth=560, milk=800, coins=((500, 280), (1100, 280)))
+    L.sea_guardian()                                      # the Pearl Slime
+    L.sea(1500, depth=560, flag=400, coins=((700, 250), (900, 300), (1100, 250)))
+    L.sea_end()
+    L.finish(1400)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8, 9: level_9}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

@@ -7,18 +7,20 @@ extends Node2D
 ##   the moment to hit it — land on it, or throw a yarn ball) -> STAND ...
 ## Touching it any other time (except while it's dizzy) hurts; landing on it when it isn't dizzy just bounces her off. Three hits and
 ## it's beaten: it pops in a burst of coins and the way on opens. Each hit makes it a little quicker.
-## Origin = on the arena floor, in its middle. `look`: "moon" (World 6), "magma" (World 7) or "star" (World 8).
+## Origin = on the arena floor, in its middle. `look`: "moon" (World 6), "magma" (World 7), "star" (World 8)…
+## "pearl" (World 9) fights UNDERWATER: the same rhythm, slower like her swimming, dizzy for longer, a lower
+## jump, and its wave is a tall wall of bubbles rolling along the sea floor: swim up over it.
 
 enum State { WAIT, STAND, CROUCH, JUMP, LAND, DIZZY, HURT, BEATEN }
 
-@export_enum("moon", "magma", "star", "meadow", "town", "forest", "snow", "desert") var look: String = "magma"   ## one per world (1-5: meadow … desert; 6 moon, 7 magma, 8 star)
+@export_enum("moon", "magma", "star", "meadow", "town", "forest", "snow", "desert", "pearl") var look: String = "magma"   ## one per world (1-5: meadow … desert; 6 moon, 7 magma, 8 star)
 @export var arena: float = 2200.0       ## px wide (centred on the origin)
 @export var hits_needed: int = 3
 @export var pace: float = 1.0           ## < 1: quicker from the start (a level 10's final guardian: 0.85)
 
 const ART := "res://assets/art/enemies/guardian/%s_%s.png"
-const BOTTOM := {"moon": 280.0, "magma": 262.0, "star": 273.0, "meadow": 278.0, "town": 273.0, "forest": 267.0, "snow": 275.0, "desert": 294.0}   ## the body's bottom row in its pictures (make_guardian.py)
-const CENTRE := {"moon": 200.0, "magma": 197.0, "star": 175.0, "meadow": 175.0, "town": 173.0, "forest": 172.0, "snow": 169.0, "desert": 172.0}
+const BOTTOM := {"moon": 280.0, "magma": 262.0, "star": 273.0, "meadow": 278.0, "town": 273.0, "forest": 267.0, "snow": 275.0, "desert": 294.0, "pearl": 273.0}   ## the body's bottom row in its pictures (make_guardian.py)
+const CENTRE := {"moon": 200.0, "magma": 197.0, "star": 175.0, "meadow": 175.0, "town": 173.0, "forest": 172.0, "snow": 169.0, "desert": 172.0, "pearl": 171.0}
 const HALF := 120.0       ## px: half its body's width
 const HEIGHT := 200.0     ## px: its body's height
 const SPOT := 520.0       ## px from the middle: where it lands, left and right in turn
@@ -27,7 +29,15 @@ const WAVE_SPEED := 650.0
 const WAVE_REACH := 900.0
 const DIZZY_TIME := 2.6   ## s it sits dizzy after each landing (the same every round)
 
+const SEA_DIZZY := 6.0        ## (underwater: time to swim over from the far side and sink onto it)
+const SEA_JUMP_HIGH := 300.0
+const SEA_SPOT := 380.0
+const SEA_WAVE_SPEED := 430.0
+const SEA_WAVE_HIGH := 230.0  ## px: the bubble wall's height
+const SEA_SLOW := 1.5         ## its crouch and jump take this much longer
+
 var state := State.WAIT
+var _sea := false
 var hits := 0
 var _t := 0.0
 var _from := Vector2.ZERO
@@ -44,6 +54,7 @@ func _ready() -> void:
 	add_to_group("guardians")
 	add_to_group("yarn_targets")
 	z_index = 2
+	_sea = look == "pearl"
 	for pose in ["stand", "crouch", "air", "land", "dizzy"]:
 		_tex[pose] = load(ART % [look, pose])
 	_sprite = Sprite2D.new()
@@ -80,7 +91,10 @@ func _set_walls(on: bool) -> void:
 
 ## s of dizziness left (0 when it isn't dizzy).
 func dizzy_left() -> float:
-	return maxf(DIZZY_TIME - _t, 0.0) if state == State.DIZZY else 0.0
+	return maxf(_dizzy_time() - _t, 0.0) if state == State.DIZZY else 0.0
+
+func _dizzy_time() -> float:
+	return SEA_DIZZY if _sea else DIZZY_TIME
 
 func _speedup() -> float:
 	return maxf(0.55, 1.0 - 0.15 * hits) * pace   # each hit: a little quicker (never too quick to read)
@@ -93,7 +107,7 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	match state:
 		State.WAIT:
-			if absf(rel.x) < arena * 0.5 - 120.0 and absf(rel.y) < 400.0:
+			if absf(rel.x) < arena * 0.5 - 120.0 and absf(rel.y) < (900.0 if _sea else 400.0):
 				state = State.STAND
 				_t = 0.0
 				_set_walls(true)
@@ -105,17 +119,17 @@ func _physics_process(delta: float) -> void:
 				_show("crouch")
 		State.CROUCH:
 			_sprite.position = _body + Vector2(sin(_t * 60.0) * 3.0, 0)
-			if _t >= 0.6 * _speedup():
+			if _t >= 0.6 * _speedup() * (SEA_SLOW if _sea else 1.0):
 				state = State.JUMP
 				_t = 0.0
 				_side = -1.0 if _body.x > 0.0 else 1.0   # to the other side, every time
 				_from = _body
-				_to = Vector2(_side * SPOT, 0)
+				_to = Vector2(_side * (SEA_SPOT if _sea else SPOT), 0)
 				_show("air")
 				AudioManager.play_sfx_at("sfx_boing", global_position + _body, 0.6)
 		State.JUMP:
-			var k := minf(_t / (1.1 * _speedup()), 1.0)
-			_body = _from.lerp(_to, k) + Vector2(0, -JUMP_HIGH * 4.0 * k * (1.0 - k))
+			var k := minf(_t / (1.1 * _speedup() * (SEA_SLOW if _sea else 1.0)), 1.0)
+			_body = _from.lerp(_to, k) + Vector2(0, -(SEA_JUMP_HIGH if _sea else JUMP_HIGH) * 4.0 * k * (1.0 - k))
 			_sprite.position = _body
 			if k >= 1.0:
 				state = State.LAND
@@ -131,9 +145,9 @@ func _physics_process(delta: float) -> void:
 				_t = 0.0
 				_show("dizzy")
 		State.DIZZY:
-			var left := DIZZY_TIME - _t
+			var left := _dizzy_time() - _t
 			_sprite.modulate.a = 0.55 if left < 0.6 and int(_t * 14.0) % 2 == 0 else 1.0   # blinking: it's coming round
-			if _t >= DIZZY_TIME:
+			if _t >= _dizzy_time():
 				_sprite.modulate.a = 1.0
 				state = State.STAND
 				_t = 0.0
@@ -167,13 +181,14 @@ func _reset() -> void:
 func _move_waves(delta: float, cat: Player, rel: Vector2) -> void:
 	if _waves.is_empty():
 		return
-	_waves[0] += WAVE_SPEED * delta
+	_waves[0] += (SEA_WAVE_SPEED if _sea else WAVE_SPEED) * delta
 	var front: float = _waves[0]
 	if front > WAVE_REACH:
 		_waves.clear()
 		return
 	# the wave hurts her if she's on the ground where a front is (both ways from where it landed)
-	if cat.is_on_floor() and absf(rel.y) < 30.0 and cat.can_be_hurt() and not cat.frozen:
+	var low: bool = rel.y > -SEA_WAVE_HIGH if _sea else cat.is_on_floor() and absf(rel.y) < 30.0
+	if low and cat.can_be_hurt() and not cat.frozen:
 		for x in [_wave_at - front, _wave_at + front]:
 			if absf(rel.x - x) < 45.0:
 				Events.player_hurt.emit()
@@ -228,7 +243,7 @@ func yarn_target() -> Vector2:
 func _draw() -> void:
 	var c: Color = {"moon": Color(0.85, 0.88, 1.0, 0.9), "star": Color(1.0, 0.9, 0.5, 0.95), "meadow": Color(0.95, 0.92, 0.75, 0.9),
 		"town": Color(0.95, 0.85, 0.7, 0.9), "forest": Color(0.6, 0.8, 0.4, 0.9), "snow": Color(0.95, 0.98, 1.0, 0.95),
-		"desert": Color(0.98, 0.85, 0.5, 0.9)}.get(look, Color(1.0, 0.55, 0.15, 0.95))
+		"desert": Color(0.98, 0.85, 0.5, 0.9), "pearl": Color(0.85, 0.98, 1.0, 0.95)}.get(look, Color(1.0, 0.55, 0.15, 0.95))
 	if _closed:   # the arena's walls: shimmering curtains, so she sees why she can't leave
 		for x in [-arena * 0.5, arena * 0.5]:
 			for k in 3:
@@ -236,6 +251,18 @@ func _draw() -> void:
 	if _waves.is_empty():
 		return
 	var front: float = _waves[0]
+	if _sea:   # a wall of bubbles
+		for x in [_wave_at - front, _wave_at + front]:
+			var back := -signf(x - _wave_at)
+			for k in 9:
+				var y := -14.0 - k * 26.0
+				var r := 24.0 - k * 1.2
+				var at := Vector2(x + sin(_t * 9.0 + k * 1.7) * 9.0, y)
+				draw_circle(at + Vector2(back * 26.0, 8.0), r * 0.7, Color(0.55, 0.85, 1.0, 0.45))
+				draw_circle(at, r, Color(0.7, 0.93, 1.0, 0.75))
+				draw_arc(at, r, 0.0, TAU, 20, Color(1, 1, 1, 0.95), 3.0)
+				draw_circle(at + Vector2(-r, -r) * 0.35, r * 0.22, Color.WHITE)
+		return
 	for x in [_wave_at - front, _wave_at + front]:
 		for k in 4:
 			draw_circle(Vector2(x - signf(x - _wave_at) * k * 22.0, -18.0 + k * 4.0), 26.0 - k * 5.0, Color(c.r, c.g, c.b, c.a * (1.0 - k * 0.22)))

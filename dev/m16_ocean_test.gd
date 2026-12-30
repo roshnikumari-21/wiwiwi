@@ -141,7 +141,7 @@ func _run() -> void:
 	_check("…and fills her air", cat.air > 0.55, cat.air)
 	# a bubble stream out of the water: up to a high reef — the Golden Yarn on it can be reached, in each
 	# World 9 level so far
-	for path in ["res://scenes/levels/w9/level_w9_01.tscn", "res://scenes/levels/w9/level_w9_02.tscn", "res://scenes/levels/w9/level_w9_03.tscn", "res://scenes/levels/w9/level_w9_04.tscn", "res://scenes/levels/w9/level_w9_05.tscn", "res://scenes/levels/w9/level_w9_07.tscn", "res://scenes/levels/w9/level_w9_08.tscn", "res://scenes/levels/w9/level_w9_06.tscn"]:
+	for path in ["res://scenes/levels/w9/level_w9_01.tscn", "res://scenes/levels/w9/level_w9_02.tscn", "res://scenes/levels/w9/level_w9_03.tscn", "res://scenes/levels/w9/level_w9_04.tscn", "res://scenes/levels/w9/level_w9_05.tscn", "res://scenes/levels/w9/level_w9_07.tscn", "res://scenes/levels/w9/level_w9_08.tscn", "res://scenes/levels/w9/level_w9_09.tscn", "res://scenes/levels/w9/level_w9_06.tscn"]:
 		change_scene_to_file(path)
 		for i in 10:
 			await process_frame
@@ -176,6 +176,36 @@ func _run() -> void:
 		await create_timer(0.5).timeout
 		_check("a current (%d px/s) carries her its way" % int(w.speed), (c3.global_position.x - cx0) * s > 30.0, c3.global_position.x - cx0)
 	_check("a tired cat still gets ahead against it", 380.0 * c3.tired_speed + cur[-1.0].speed > 80.0, c3.tired_speed)
+	# 9-9: the Pearl Slime underwater: its bubble wall hurts low down but not above it; sinking onto it while dizzy counts
+	change_scene_to_file("res://scenes/levels/w9/level_w9_09.tscn")
+	await _frames(10)
+	root.get_node("GameState").hearts = 9
+	var pg = get_first_node_in_group("guardians")
+	var c5 = current_scene.player
+	var GS = load("res://scenes/actors/enemies/guardian.gd").State
+	await _place(c5, pg.global_position + Vector2(-700, -500))
+	await _frames(5)
+	_check("the Pearl Slime wakes and the arena closes, even with her high up in the water", pg.state != GS.WAIT and pg._closed, pg.state)
+	pg.state = GS.DIZZY
+	pg._t = 0.0
+	pg._show("dizzy")
+	var h5: int = hurts[0]
+	pg._wave_at = pg._body.x
+	c5.global_position = pg.global_position + pg._body + Vector2(-500, -400)
+	pg._waves.assign([480.0])
+	await _frames(8)
+	_check("above its bubble wall she's safe", hurts[0] == h5, hurts[0])
+	c5.global_position = pg.global_position + pg._body + Vector2(0, -260)
+	c5.velocity = Vector2.ZERO
+	pg._waves.clear()
+	await _frames(60)
+	_check("sinking onto it while it's dizzy counts as a hit", pg.hits == 1 and hurts[0] == h5, [pg.hits, hurts[0]])
+	pg.state = GS.DIZZY
+	pg._t = 0.0
+	c5.global_position = pg.global_position + pg._body + Vector2(-500, -100)
+	pg._waves.assign([480.0])
+	await _frames(8)
+	_check("low down its bubble wall hurts", hurts[0] == h5 + 1, hurts[0])
 	# 9-8's ride: the sea carries her along with no key pressed, even while she pushes back; urchins hurt
 	change_scene_to_file("res://scenes/levels/w9/level_w9_08.tscn")
 	await _frames(10)

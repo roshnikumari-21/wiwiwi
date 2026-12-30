@@ -436,9 +436,38 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 				if absf(jf.global_position.x - player.global_position.x) < 200.0:
 					print("DBG   jelly ", jf.global_position, " drift ", jf.drift(), " t ", jf._t, " rise ", jf.rise))
 		root.get_node("Events").checkpoint_reached.connect(func(p): print("DBG FLAG at ", p))
+	for g in level.get_tree().get_nodes_in_group("guardians"):
+		g.queue_free()   # (the fight has its own check)
+	var leg := {}   # trench -> the point of its route she's swimming to
 	var tap := 0
 	for i in int(z.width / 300.0 * 60.0) * 2 + 3600:   # (a whole-level sea is long, with waits)
 		await physics_frame
+		var in_trench := false   # a trench: follow its route down, under the rock, and up the bubble stream
+		for tr in level.get_tree().get_nodes_in_group("trenches"):
+			var pts: Array = tr.route()
+			var n: int = leg.get(tr, 0)
+			var tx: float = player.global_position.x - tr.global_position.x
+			if tx < 60.0:
+				leg.erase(tr)
+			if tx < 60.0 or tx > tr.length() or n >= pts.size() or not player.swimming:
+				continue
+			in_trench = true
+			var to: Vector2 = pts[n] - player.global_position
+			if absf(to.x) < 45.0 and (to.y > -60.0 if n == pts.size() - 1 else to.y < 30.0):
+				leg[tr] = n + 1
+			Input.action_release("move_left")
+			Input.action_release("move_right")
+			if absf(to.x) > 25.0:
+				Input.action_press("move_right" if to.x > 0.0 else "move_left")
+			tap = maxi(tap - 1, 0)
+			if tap == 0:
+				Input.action_release("jump")
+				if to.y < -10.0 and player.velocity.y > -50.0:
+					Input.action_press("jump")
+					tap = 4
+		if in_trench:
+			continue
+		Input.action_release("move_left")
 		var wait := false   # a jellyfish just ahead, its stinging part level with her: wait for the gap
 		var lane_aim := -1.0   # a jellyfish just ahead: like a player, pick the lane (top or bottom) it will stay clear of
 		# jellyfish and pufferfish: sink and swim along the sea floor under them, first waiting out of their
@@ -861,6 +890,9 @@ func _guardian_fight(id: String, path: String, name: String) -> void:
 	var G = load("res://scenes/actors/enemies/guardian.gd")
 	await _frames(80)
 	gs.hearts = 3
+	if g.look == "pearl":
+		await _pearl_fight(id, level, player, g)
+		return
 	await _place(player, g.global_position + Vector2(-250, -5))
 	if OS.has_environment("DBG"):
 		root.get_node("Events").player_hurt.connect(func(): print("DBG HURT state=%d rel=%d y=%d vy=%d body=%s waves=%s at=%s" % [g.state, player.global_position.x - g.global_position.x, player.global_position.y - g.global_position.y, player.velocity.y, str(g._body), str(g._waves), str(g._wave_at)]))
@@ -908,6 +940,43 @@ func _guardian_fight(id: String, path: String, name: String) -> void:
 	Input.action_release("jump")
 	var ok: bool = g.state == G.State.BEATEN and gs.hearts == 3
 	_check("%s: beat the %s guardian (%d hits), no heart lost" % [id, g.look, g.hits], ok, [g.state, g.hits, gs.hearts])
+	level.queue_free()
+	await _frames(2)
+
+## World 9's Pearl Slime, underwater: like a player, keep up over its bubble waves out at the side it's on,
+## and when it's dizzy swim over it and sink onto its head.
+func _pearl_fight(id: String, level, player, g) -> void:
+	var gs = root.get_node("GameState")
+	var G = load("res://scenes/actors/enemies/guardian.gd")
+	await _place(player, g.global_position + Vector2(-900, -350))
+	if OS.has_environment("DBG"):
+		root.get_node("Events").player_hurt.connect(func(): print("DBG HURT state=%d t=%.2f hits=%d cat=%s body=%s waves=%s air=%.2f" % [g.state, g._t, g.hits, str(player.global_position - g.global_position), str(g._body), str(g._waves), player.air]))
+	var tap := 0
+	for i in 7000:
+		await physics_frame
+		if g.state == G.State.BEATEN:
+			break
+		var rel: Vector2 = player.global_position - g.global_position
+		var over := false
+		var to_x: float = (signf(g._body.x) if g._body.x != 0.0 else -1.0) * 780.0
+		if g.state == G.State.LAND or g.state == G.State.DIZZY and g.dizzy_left() > 0.5:
+			to_x = g._body.x
+			over = g.state == G.State.DIZZY and absf(rel.x - to_x) < 70.0
+		elif g.state == G.State.JUMP:
+			to_x = signf(rel.x) * 780.0
+		Input.action_release("move_left")
+		Input.action_release("move_right")
+		if absf(rel.x - to_x) > 20.0:
+			Input.action_press("move_right" if rel.x < to_x else "move_left")
+		tap -= 1
+		if tap <= 0:
+			Input.action_release("jump")
+			if not over and rel.y > -290.0 and player.velocity.y > -50.0:
+				Input.action_press("jump")
+				tap = 4
+	for a in ["move_left", "move_right", "jump"]:
+		Input.action_release(a)
+	_check("%s: beat the pearl guardian underwater (%d hits), no heart lost" % [id, g.hits], g.state == G.State.BEATEN and gs.hearts == 3, [g.state, g.hits, gs.hearts])
 	level.queue_free()
 	await _frames(2)
 

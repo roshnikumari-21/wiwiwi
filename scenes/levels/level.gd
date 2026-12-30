@@ -246,6 +246,8 @@ func _first_key(node: Node) -> String:
 		"bubble_stream": return "FIRST_STREAM"
 		"water_current": return "FIRST_RIDE" if node.get("ride") else "FIRST_CURRENT"
 		"urchin": return "FIRST_URCHIN"
+		"trench": return "FIRST_TRENCH"
+		"guardian": return "FIRST_PEARL_SLIME" if node.get("look") == "pearl" else ""
 		"sea_anchor": return "FIRST_ANCHOR"
 		"pearl": return "FIRST_PEARL"
 		"driftwood": return "FIRST_RAFT"
