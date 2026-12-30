@@ -25,6 +25,11 @@ class OceanLevel(NightLevel):
         "stream": ("PackedScene", "res://scenes/objects/bubble_stream.tscn"),
         "current": ("PackedScene", "res://scenes/objects/water_current.tscn"),
         "kelp": ("PackedScene", "res://scenes/objects/kelp.tscn"),
+        "anchor": ("PackedScene", "res://scenes/objects/sea_anchor.tscn"),
+        "clam": ("PackedScene", "res://scenes/objects/giant_clam.tscn"),
+        "pearl": ("PackedScene", "res://scenes/objects/pearl.tscn"),
+        "raft": ("PackedScene", "res://scenes/objects/driftwood.tscn"),
+        "ship": ("PackedScene", "res://scenes/objects/shipwreck.tscn"),
     }
 
     def __init__(self, number, name, energy):
@@ -95,7 +100,8 @@ class OceanLevel(NightLevel):
         self._sea_floor = max(self._sea_floor, top)
         return x, top
 
-    def sea(self, length, depth=520, coins=(), bubbles=(), jellies=(), puffers=(), streams=(), milk=None, flag=None, currents=(), kelp=0):
+    def sea(self, length, depth=520, coins=(), bubbles=(), jellies=(), puffers=(), streams=(), milk=None, flag=None, currents=(), kelp=0,
+            anchors=(), rafts=(), ships=()):
         """A stretch of the sea, its floor `depth` px below the shore line (420…760): coins (x, px below
         the surface), air bubbles at x, jellyfish (x, offset), pufferfish (x, reach), bubble streams from the
         floor at x, a milk bowl / a flag on the floor."""
@@ -106,6 +112,17 @@ class OceanLevel(NightLevel):
             self.coins((x + cx, surface + down))
         self._currents(x, surface, water, length, currents, [j[0] for j in jellies] + [p[0] for p in puffers])
         self._kelp(x, floor, water, length, kelp, currents, flag)
+        for sx in ships:                               # the sunken ship behind her (only for the look)
+            self._obj("ship", x + sx, floor + 10)
+        foes = sorted(list(anchors) + [j[0] for j in jellies] + [p[0] for p in puffers])
+        assert not anchors or all(b - a >= 650 for a, b in zip(foes, foes[1:])), "an anchor needs 650 px to itself"
+        for ax in anchors:                             # it hangs with its tip 150 px under the surface
+            assert 450 <= ax <= length - 300
+            self._obj("anchor", x + ax, floor, rise=float(water - 150))
+        for rx in rafts:                               # a raft, and three coins only a leap from it reaches
+            self._obj("raft", x + rx, surface - 6)
+            for i in (-1, 0, 1):
+                self.coins((x + rx + i * 90, surface - 250 - (30 if i == 0 else 0)))
         last = getattr(self, "_last_obstacle", None)
         if last and last[1] >= x - 10 and jellies:   # (room to wait in open water after an arch or a wall)
             shift = max(0, last[1] - x + 560 - min(jx for jx, _ in jellies))
@@ -127,7 +144,7 @@ class OceanLevel(NightLevel):
         end = min(streams) if streams else length      # (up to the next air: a stream gives air too)
         if not air and end > 500 and x + end - self._last_air > self.AIR_EVERY - 200:
             air = [max(200, min(end - 200, self._last_air + self.AIR_EVERY - x))]   # it has been a while: a bubble
-        jx = [j[0] for j in jellies] + [p[0] for p in puffers]
+        jx = [j[0] for j in jellies] + [p[0] for p in puffers] + list(anchors)
         for n, bx in enumerate(air):   # (never right next to a jellyfish or a pufferfish: move it before them)
             while any(abs(bx - j) < 260 for j in jx) and bx > 120:
                 bx -= 60
@@ -198,6 +215,30 @@ class OceanLevel(NightLevel):
         assert floor - (surface + under) >= 240   # room to swim under it
         self._block(x, surface - 140, width, 140 + under)
         self.x += width
+        self._last_obstacle = ("arch", self.x)
+
+    def sea_clam(self, run=900, depth=640, coins=()):
+        """A CLAM GATE: a pearl on a little coral rock, then `run` px on a coral deck with a passage under it,
+        shut by a giant clam. Open long enough for a tired cat to swim there, with 1.5 s to spare."""
+        self._room("arch")
+        self._links = getattr(self, "_links", 0) + 1
+        surface = self.h + self.SURFACE
+        water = self.h + depth - surface
+        passage = 300
+        x, floor = self._floor(500 + run, depth)
+        if x + 300 - self._last_air > 600:             # (air at the start: she may have to try twice)
+            self._obj("airbubble", x + 200, surface + 200)
+            self._last_air = x + 200
+        top = floor - 170                              # the pearl's rock
+        self._block(x + 500 - 80, top, 160, 170)
+        self._obj("pearl", x + 500, top, link=self._links)
+        for cx, down in coins:
+            self.coins((x + 500 + cx, surface + down))
+        self.x += 500 + run
+        dx, floor = self._floor(600, depth)            # the deck (too high to leap over) and the clam under it
+        self._block(dx, surface - 320, 600, 320 + water - passage)
+        self._obj("clam", dx + 300, floor, link=self._links, open_time=round((run + 300) / 247.0 + 1.5, 1), tall=float(passage))
+        self.x += 600
         self._last_obstacle = ("arch", self.x)
 
     def sea_lift(self, length=1500, depth=560, up=320, yarn=False, coins=3):
@@ -503,7 +544,39 @@ def level_6():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6}
+def level_7():
+    L = OceanLevel(7, "Shipwreck", 0.75)   # the sunken ship: falling anchors, clam gates and driftwood
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.sea_begin()
+    L.sea(1700, depth=600, rafts=(1000,), coins=((400, 250), (700, 350)))                    # TWIST: the first raft
+    L.sea(2000, depth=640, ships=(1000,), coins=((600, 400), (1000, 470), (1400, 400)))       # the ship comes into view
+    L.sea(1700, depth=620, anchors=(900,), coins=((500, 300), (1300, 300)))                   # TWIST: the first anchor
+    L.sea(1500, depth=600, flag=500, kelp=400, coins=((900, 380), (1200, 380)))
+    L.sea_clam(run=700, coins=((300, 400), (500, 440)))                                       # TWIST: the first clam gate
+    L.sea(1800, depth=600, jellies=((1000, 0),), coins=((600, 300), (1500, 300)))
+    L.sea_lift(1500, up=300, coins=4)
+    L.sea(2400, depth=660, anchors=(700, 1700), ships=(1200,), milk=2200, coins=((1200, 480),))   # two anchors by the wreck
+    L.sea(1500, depth=560, flag=500, rafts=(1150,))
+    L.sea_wall(300, gap=250)
+    L.sea(1900, depth=600, puffers=((1000, 150),), currents=((1500, 400, 200, 200, 260),), coins=((500, 320), (1700, 300)))
+    L.sea_clam(run=1100, coins=((350, 300), (600, 420), (850, 300)))
+    L.sea(1500, depth=700, kelp=300, coins=((500, 580), (800, 620), (1100, 580)), streams=(1300,))
+    L.sea_lift(1500, up=340, yarn=True)                   # the Golden Yarn up on a reef
+    L.sea(1500, depth=560, flag=500, milk=1100, coins=((800, 280),))
+    L.sea(3000, depth=660, anchors=(700, 1500, 2300), ships=(1500,), coins=((1100, 450), (1900, 450)))   # the anchor yard: three in a row
+    L.sea(1800, depth=600, rafts=(500, 1100), coins=((1500, 300),))
+    L.sea_wall(300, gap=250)
+    L.sea(2000, depth=600, jellies=((700, 0.8),), anchors=(1400,), coins=((1050, 350),))
+    L.sea(1500, depth=560, flag=500, kelp=400, coins=((900, 300), (1200, 300)))
+    L.sea_clam(run=1300, depth=660, coins=((400, 300), (700, 450), (1000, 300)))              # the long dash to the last clam
+    L.sea(1700, depth=600, milk=700, puffers=((1100, 150),), coins=((400, 350),))
+    L.sea(1500, depth=500, coins=((400, 220), (800, 280), (1200, 220)))
+    L.sea_end()
+    L.finish(1400)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

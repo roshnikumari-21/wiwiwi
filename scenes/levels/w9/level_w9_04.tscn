@@ -38,6 +38,11 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/bubble_stream.tscn" id="36_stream"]
 [ext_resource type="PackedScene" path="res://scenes/objects/water_current.tscn" id="37_current"]
 [ext_resource type="PackedScene" path="res://scenes/objects/kelp.tscn" id="38_kelp"]
+[ext_resource type="PackedScene" path="res://scenes/objects/sea_anchor.tscn" id="39_anchor"]
+[ext_resource type="PackedScene" path="res://scenes/objects/giant_clam.tscn" id="40_clam"]
+[ext_resource type="PackedScene" path="res://scenes/objects/pearl.tscn" id="41_pearl"]
+[ext_resource type="PackedScene" path="res://scenes/objects/driftwood.tscn" id="42_raft"]
+[ext_resource type="PackedScene" path="res://scenes/objects/shipwreck.tscn" id="43_ship"]
 
 [node name="LevelW9_04" instance=ExtResource("1_base")]
 level_id = "w9_04"

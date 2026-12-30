@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/objects/shipwreck.png" id="1_ship"]
+
+[node name="Shipwreck" type="Sprite2D"]
+z_index = -2
+texture = ExtResource("1_ship")
+centered = false
+offset = Vector2(-593, -683)

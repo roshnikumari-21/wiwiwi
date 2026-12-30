@@ -98,6 +98,7 @@ const LEVELS := [
 	["w9_04", 9, 4, "res://scenes/levels/w9/level_w9_04.tscn"],
 	["w9_05", 9, 5, "res://scenes/levels/w9/level_w9_05.tscn"],
 	["w9_06", 9, 6, "res://scenes/levels/w9/level_w9_06.tscn"],
+	["w9_07", 9, 7, "res://scenes/levels/w9/level_w9_07.tscn"],
 ]
 
 func _initialize() -> void:

@@ -1,4 +1,5 @@
 extends SceneTree
+const SeaAnchorState := {"SHAKE": 1, "FALL": 2}
 ## Plays every level in the catalog:
 ##  - it loads, counts its coins, has a checkpoint and the girl, can be finished at her
 ##    (Next level button, or a "World complete" card on each world's last level)
@@ -461,6 +462,16 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 		if fetch and not (jellies + puffers).any(func(f): return is_instance_valid(f) and f.global_position.x - player.global_position.x > -150.0 and f.global_position.x < fetch.global_position.x):
 			lane_aim = fetch.global_position.y + 40.0
 			wait = fetch.global_position.x - player.global_position.x < 30.0   # rise beside it if she's still below
+		for an in level.get_tree().get_nodes_in_group("sea_anchors"):   # an anchor: it shakes / falls just ahead: wait for the drop
+			var adx: float = an.global_position.x - player.global_position.x
+			if adx > 125.0 and adx < 330.0 and an.state in [SeaAnchorState.SHAKE, SeaAnchorState.FALL]:
+				wait = true
+				lane_aim = surface + 260.0   # (deep enough that a stroke doesn't pop her out of the water)
+		for pe in level.get_tree().get_nodes_in_group("pearls"):   # a clam's pearl: swim into it
+			var pdx: float = pe.global_position.x - player.global_position.x
+			if not pe.is_on and pdx > -60.0 and pdx < 600.0:
+				lane_aim = pe.global_position.y - 30.0
+				wait = pdx < 20.0
 		if player.is_on_wall() and not wait:
 			lane_aim = -1.0   # a step in the floor: up and over it
 		if OS.has_environment("TRACE") and i % 10 == 0 and player.global_position.x > float(OS.get_environment("TRACE")) and player.global_position.x < float(OS.get_environment("TRACE")) + 900.0:

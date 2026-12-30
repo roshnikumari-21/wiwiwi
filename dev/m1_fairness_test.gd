@@ -254,6 +254,12 @@ func _path(level: Node) -> Array[String]:
 			if edge >= zx - 5.0 and edge <= zx + z.width + 5.0 and b.global_position.x <= zx + z.width + 5.0 \
 					and b.global_position.y >= z.global_position.y - 220.0:
 				helped = true
+			# a deck too high to leap over (9-7): fine if there's a passage of 240 px or more to swim under it
+			elif edge >= zx - 5.0 and b.global_position.x + b.size.x <= zx + z.width + 5.0:
+				for under in ground:
+					if under != b and under.global_position.x <= b.global_position.x + 1.0 and under.global_position.x + under.size.x >= b.global_position.x + b.size.x - 1.0 \
+							and under.global_position.y - (b.global_position.y + b.size.y) >= 240.0:
+						helped = true
 		# Boost rings (World 8): the first one a jump above the edge, each aiming at the next, the last
 		# sending her over the far ground with plenty of it left to land and stop on.
 		for r0 in rings:
