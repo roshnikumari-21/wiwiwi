@@ -174,45 +174,55 @@ theme = "manor"
 
 [node name="Ground26" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(35525, 900)
+size = Vector2(900, 400)
+theme = "manor"
+
+[node name="Ground27" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(36425, 900)
+size = Vector2(2600, 400)
+theme = "manor"
+
+[node name="Ground28" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(39025, 900)
 size = Vector2(1200, 400)
 theme = "manor"
 
 [node name="Sky1_Step" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(36875, 720)
+position = Vector2(40375, 720)
 size = Vector2(220, 40)
 one_way = true
 theme = "manor"
 
 [node name="Sky1_Walk1" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(37625, 180)
+position = Vector2(41125, 180)
 size = Vector2(460, 40)
 one_way = true
 theme = "manor"
 
 [node name="Sky1_Walk2" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(38225, 180)
+position = Vector2(41725, 180)
 size = Vector2(460, 40)
 one_way = true
 theme = "manor"
 
 [node name="Sky1_Walk3" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(38825, 180)
+position = Vector2(42325, 180)
 size = Vector2(460, 40)
 one_way = true
 theme = "manor"
 
-[node name="Ground31" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(36725, 900)
+[node name="Ground33" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(40225, 900)
 size = Vector2(3000, 400)
 theme = "manor"
 
-[node name="Ground32" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(39725, 900)
+[node name="Ground34" parent="Terrain" instance=ExtResource("2_block")]
+position = Vector2(43225, 900)
 size = Vector2(1900, 400)
 theme = "manor"
 
 [node name="RightWall" parent="Terrain" instance=ExtResource("2_block")]
-position = Vector2(41625, -200)
+position = Vector2(45125, -200)
 size = Vector2(128, 1500)
 theme = "manor"
 
@@ -700,73 +710,95 @@ position = Vector2(28785, 900)
 width = 6740.0
 speed = 400.0
 
-[node name="Yarnball4" parent="Objects" instance=ExtResource("14_yarnball")]
-position = Vector2(35665, 830)
-
-[node name="Slime5" parent="Objects" instance=ExtResource("9_slime")]
-position = Vector2(36125, 900)
-patrol_distance = 200.0
+[node name="Checkpoint2" parent="Objects" instance=ExtResource("5_flag")]
+position = Vector2(35675, 900)
 
 [node name="Coin70" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(36125, 670)
+position = Vector2(35925, 840)
 
-[node name="Mushroom1" parent="Objects" instance=ExtResource("12_mushroom")]
-position = Vector2(36125, 900)
+[node name="Yarnball4" parent="Objects" instance=ExtResource("14_yarnball")]
+position = Vector2(35825, 830)
+
+[node name="Yarnball5" parent="Objects" instance=ExtResource("14_yarnball")]
+position = Vector2(35975, 830)
+
+[node name="Yarnball6" parent="Objects" instance=ExtResource("14_yarnball")]
+position = Vector2(36125, 830)
+
+[node name="Guardian1" parent="Objects" instance=ExtResource("13_guardian")]
+position = Vector2(37725, 900)
+arena = 2200.0
+hits_needed = 3
+pace = 1.0
+look = "king"
+
+[node name="Yarnball7" parent="Objects" instance=ExtResource("14_yarnball")]
+position = Vector2(39165, 830)
+
+[node name="Slime5" parent="Objects" instance=ExtResource("9_slime")]
+position = Vector2(39625, 900)
+patrol_distance = 200.0
 
 [node name="Coin71" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(36125, 620)
+position = Vector2(39625, 670)
+
+[node name="Mushroom1" parent="Objects" instance=ExtResource("12_mushroom")]
+position = Vector2(39625, 900)
 
 [node name="Coin72" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(36125, 480)
+position = Vector2(39625, 620)
+
+[node name="Coin73" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(39625, 480)
 
 [node name="Crate2" parent="Objects" instance=ExtResource("18_crate")]
-position = Vector2(37245, 644)
+position = Vector2(40745, 644)
 coins = 1
 milk = false
 look = "crate"
 
 [node name="Crate3" parent="Objects" instance=ExtResource("18_crate")]
-position = Vector2(37445, 464)
+position = Vector2(40945, 464)
 coins = 1
 milk = false
 look = "crate"
 
-[node name="Coin73" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(37745, 100)
-
 [node name="Coin74" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(37995, 100)
+position = Vector2(41245, 100)
 
 [node name="Coin75" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(38245, 100)
+position = Vector2(41495, 100)
 
 [node name="Coin76" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(38495, 100)
+position = Vector2(41745, 100)
 
 [node name="Coin77" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(38745, 100)
+position = Vector2(41995, 100)
 
 [node name="Coin78" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(38995, 100)
+position = Vector2(42245, 100)
 
 [node name="Coin79" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(39245, 100)
-
-[node name="Slime6" parent="Objects" instance=ExtResource("9_slime")]
-position = Vector2(38225, 900)
-patrol_distance = 250.0
+position = Vector2(42495, 100)
 
 [node name="Coin80" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(38225, 670)
+position = Vector2(42745, 100)
+
+[node name="Slime6" parent="Objects" instance=ExtResource("9_slime")]
+position = Vector2(41725, 900)
+patrol_distance = 250.0
 
 [node name="Coin81" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(39875, 840)
+position = Vector2(41725, 670)
 
 [node name="Coin82" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(40025, 840)
+position = Vector2(43375, 840)
 
 [node name="Coin83" parent="Objects" instance=ExtResource("3_coin")]
-position = Vector2(40175, 840)
+position = Vector2(43525, 840)
+
+[node name="Coin84" parent="Objects" instance=ExtResource("3_coin")]
+position = Vector2(43675, 840)
 
 [node name="GoalGirl" parent="Objects" instance=ExtResource("6_girl")]
-position = Vector2(40425, 900)
+position = Vector2(43925, 900)

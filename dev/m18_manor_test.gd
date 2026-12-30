@@ -20,8 +20,10 @@ extends SceneTree
 ## a moment; play-throughs across a row and up and down a stair of them, fresh and tired, 6 moments each.
 ## The giant ghost chase: peeks in first, reaches a cat who stands still, then waits again; slower when she's
 ## tired; yarn stops it for a moment; play-through of the whole hallway, fresh and tired; it waves and goes.
+## The Pumpkin King: two jumps (there and back), one wave at a time, then dizzy; harmless and hittable only then;
+## 3 hits; the arena shuts and opens; losing a heart starts the fight over; whole fights, fresh and tired.
 ## Run: godot --headless --path . --fixed-fps 60 --script res://dev/m18_manor_test.gd
-## (only some parts: add  -- looks pumpkins spiders chandeliers ghosts books mirrors boards chase ; dev/fast_manor.sh runs them side by side)
+## (only some parts: add  -- looks pumpkins spiders chandeliers ghosts books mirrors boards chase king ; dev/fast_manor.sh runs them side by side)
 
 var _fails := 0
 
@@ -94,6 +96,8 @@ func _run() -> void:
 		await _boards(hurts, soups)
 	if only.is_empty() or "chase" in only:
 		await _chase(hurts, soups)
+	if only.is_empty() or "king" in only:
+		await _king(hurts)
 	if only.is_empty() or "mirrors" in only:
 		await _mirrors(hurts)
 	DirAccess.remove_absolute("user://manor_test.cfg")
@@ -854,6 +858,111 @@ func _run_hall(cat, g, each: Callable) -> bool:
 	Input.action_release("move_right")
 	Input.action_release("jump")
 	return false
+
+func _king(hurts: Array) -> void:
+	var G = load("res://scenes/actors/enemies/guardian.gd")
+	var level = await _fresh("manor")
+	var cat = level.player
+	var g = _all("guardian.tscn")[0]
+	await _frames(90)
+	_check("king: he waits, the arena open", g.look == "king" and g.state == G.State.WAIT and not g._closed, g.state)
+	cat.global_position = g.global_position + Vector2(-900, -3)
+	cat.velocity = Vector2.ZERO
+	# watch one round, keeping her out of it (just put back in the far corner, safe)
+	var seen := []
+	var two_waves := false
+	var spots := []
+	for i in 900:
+		await physics_frame
+		cat._safe_left = 0.5
+		if seen.is_empty() or seen[-1] != g.state:
+			seen.append(g.state)
+			if g.state == G.State.LAND:
+				spots.append(signf(g._body.x))
+			if g.state == G.State.JUMP and not g._waves.is_empty() and g._waves[0] < 300.0:
+				two_waves = true
+		if g.state == G.State.DIZZY:
+			break
+	var S = G.State
+	_check("king: he stands, then jumps there and back, then he's dizzy", seen.slice(-8) == [S.STAND, S.CROUCH, S.JUMP, S.LAND, S.CROUCH, S.JUMP, S.LAND, S.DIZZY] and spots.size() == 2 and spots[0] != spots[1], [seen, spots])
+	_check("king: one wave is well away before the next jump", not two_waves, "")
+	_check("king: the arena is shut", g._closed, g._closed)
+	var h0: int = hurts[0]
+	cat._safe_left = 0.0
+	cat.global_position = g.global_position + g._body + Vector2(-60, -3)
+	await _frames(20)
+	_check("king: dizzy, touching him is harmless", hurts[0] == h0, hurts[0] - h0)
+	_check("king: yarn counts as a hit then", g.hit_by_yarn() and g.hits == 1, g.hits)
+	await _frames(70)
+	cat.global_position = g.global_position + g._body + Vector2(-60, -3)
+	cat._safe_left = 0.0
+	await _frames(20)
+	_check("king: any other time it hurts", hurts[0] == h0 + 1, hurts[0] - h0)
+	await _frames(150)
+	_check("king: back at the flag, the fight starts over, arena open", g.state == G.State.WAIT and g.hits == 0 and not g._closed, [g.state, g.hits])
+	for tired in [false, true]:
+		var clean := 0
+		var open := 0
+		for k in 6:   # from six places, at his two speeds (10-10's last fight: 0.85)
+			level = await _fresh("manor")
+			var player = level.player
+			g = _all("guardian.tscn")[0]
+			g.pace = 1.0 if k < 3 else 0.85
+			root.get_node("GameState").hearts = 3
+			await _frames(90)
+			h0 = hurts[0]
+			player.global_position = g.global_position + Vector2([-900, -500, -700, 400, -250, 800][k], -5)
+			player.velocity = Vector2.ZERO
+			player.energy = 0.0 if tired else 1.0
+			await _fight(player, g, G)
+			clean += int(g.state == G.State.BEATEN and hurts[0] == h0 and g.hits == 3)
+			await _frames(10)
+			open += int(not g._closed)
+		_check("king: whole fights won, %s: 6 of 6 with no heart lost" % ("tired" if tired else "fresh"), clean == 6, clean)
+		_check("king: and the way on is open", open == 6, open)
+
+## (the same bot as in m1_levels_test.gd's _guardian_fight)
+func _fight(player, g, G) -> void:
+	var jump_left := 0
+	for i in 7000:
+		await physics_frame
+		if g.state == G.State.BEATEN:
+			break
+		var rel: float = player.global_position.x - g.global_position.x
+		var bx: float = g._body.x
+		var move := 0.0
+		var jump := false
+		if g.state == G.State.DIZZY or g.state == G.State.LAND and (g.look != "king" or g._jumps == 1):   # (the king jumps twice)
+			move = signf(bx - rel) if absf(bx - rel) > 15.0 else 0.0   # run to it
+			if g.state == G.State.DIZZY and absf(bx - rel) < 230.0 and g.dizzy_left() > 0.5:
+				jump = true                                            # and hop on top
+		elif g.state == G.State.JUMP:
+			if absf(rel - g._to.x) < 260.0:
+				move = signf(rel - g._to.x)                            # out from under where it lands
+		elif absf(rel - bx) < 200.0:
+			move = signf(rel - bx) if rel != bx else 1.0               # don't stand against it
+		if not g._waves.is_empty() and player.is_on_floor():
+			var front: float = g._waves[0]
+			for wx in [g._wave_at - front, g._wave_at + front]:
+				var d: float = rel - wx
+				if ((wx < g._wave_at and d < 0.0) or (wx > g._wave_at and d > 0.0)) and absf(d) < 110.0:
+					jump = true                                        # hop the wave
+		if jump and player.is_on_floor() and jump_left <= 0:
+			jump_left = 22
+		Input.action_release("move_left")
+		Input.action_release("move_right")
+		if move > 0.0:
+			Input.action_press("move_right")
+		elif move < 0.0:
+			Input.action_press("move_left")
+		if jump_left > 0:
+			Input.action_press("jump")
+			jump_left -= 1
+		else:
+			Input.action_release("jump")
+	Input.action_release("move_left")
+	Input.action_release("move_right")
+	Input.action_release("jump")
 
 func _fresh(look := "garden"):
 	change_scene_to_file("res://dev/%s_demo.tscn" % look)

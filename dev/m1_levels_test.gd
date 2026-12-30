@@ -913,7 +913,7 @@ func _guardian_fight(id: String, path: String, name: String) -> void:
 			print("DBG i=%d state=%d hits=%d rel=%d y=%d vy=%d floor=%s body=%s waves=%s hearts=%d" % [i, g.state, g.hits, rel, player.global_position.y - g.global_position.y, player.velocity.y, player.is_on_floor(), str(g._body), str(g._waves), gs.hearts])
 		var move := 0.0
 		var jump := false
-		if g.state == G.State.DIZZY or g.state == G.State.LAND:
+		if g.state == G.State.DIZZY or g.state == G.State.LAND and (g.look != "king" or g._jumps == 1):   # (the king jumps twice)
 			move = signf(bx - rel) if absf(bx - rel) > 15.0 else 0.0   # run to it
 			if g.state == G.State.DIZZY and absf(bx - rel) < 230.0 and g.dizzy_left() > 0.5:
 				jump = true                                            # and hop on top

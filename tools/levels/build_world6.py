@@ -227,7 +227,7 @@ class NightLevel(SnowLevel):
         x, h = self.x, self.h
         length = arena + 400
         self._obj("guardian", x + length // 2, h, arena=float(arena), hits_needed=hits, pace=float(pace),
-                  look={7: "magma", 8: "star"}.get(self.world, "moon"))
+                  look={7: "magma", 8: "star", 10: "king"}.get(self.world, "moon"))
         self.flat(length, _busy=[length // 2])
 
     def scroll_begin(self):

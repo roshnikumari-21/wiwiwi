@@ -189,6 +189,7 @@ def demo(outdoors):
         L.gap(240)
         L.flat(700)
         L.chase_end()
+        L.guardian_arena()
     L.flat(1200, mushroom=600)
     L.sky_route(3000, coins=7)
     L.finish(900)

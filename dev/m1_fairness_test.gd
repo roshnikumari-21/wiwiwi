@@ -188,6 +188,14 @@ func _audit(level: Node) -> Array[String]:
 					and obj.global_position.x < b.global_position.x + b.size.x + 40.0 and absf(obj.global_position.y - b.global_position.y) < 5.0:
 				problems.append("spikes %s sit on quicksand %s" % [obj.name, b.name])
 	hazards.sort_custom(func(a, b): return a[0].x < b[0].x)
+	for obj in level.get_node("Objects").get_children():   # a guardian: a flag just before its arena, and nothing else dangerous in it
+		if obj.scene_file_path.ends_with("guardian.tscn"):
+			var gate: float = obj.global_position.x - obj.arena * 0.5
+			if not level.get_node("Objects").get_children().any(func(o): return o.scene_file_path.ends_with("checkpoint.tscn") and o.global_position.x < gate and o.global_position.x > gate - 1600.0):
+				problems.append("%s at x %d has no flag in the 1600 px before its arena" % [obj.name, int(obj.global_position.x)])
+			for hz in hazards:
+				if hz[0].y > gate and hz[0].x < gate + obj.arena:
+					problems.append("%s is inside the arena of %s" % [hz[2], obj.name])
 	for obj in level.get_node("Objects").get_children():   # the giant ghost chase: a flag just before, nothing in it that makes her wait
 		if obj.scene_file_path.ends_with("giant_ghost.tscn"):
 			var from: float = obj.global_position.x
