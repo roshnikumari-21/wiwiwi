@@ -20,6 +20,8 @@ const NIGHT := "res://assets/art/tiles/night/"
 const VOLCANO := "res://assets/art/tiles/volcano/"
 const SPACE := "res://assets/art/tiles/space/"
 const OCEAN := "res://assets/art/tiles/ocean/"
+const MANOR := "res://assets/art/tiles/manor/"
+const GARDEN := "res://assets/art/tiles/garden/"
 # Each kit's pieces and where the walkable line sits in them (printed by make_ground.py / make_town.py).
 const KITS := {
 	"meadow": {
@@ -196,6 +198,40 @@ const KITS := {
 		"deco_gap": Vector2(420, 820), "deco_sink": 6,
 		"outline": Color(0.62, 0.38, 0.28),
 	},
+	"manor": {   # World 10 indoors (tools/art_pipeline/make_manor.py): a wooden floor, purple carpet edge, old bricks
+		"top": preload(MANOR + "ground_top.png"), "fill": preload(MANOR + "ground_fill.png"),
+		"cap_left": preload(MANOR + "ground_cap_left.png"), "cap_right": preload(MANOR + "ground_cap_right.png"),
+		"thin_left": preload(MANOR + "thin_left.png"), "thin_mid": preload(MANOR + "thin_mid.png"),
+		"thin_right": preload(MANOR + "thin_right.png"),
+		"decos": [
+			preload(MANOR + "deco_candles.png"), preload(MANOR + "deco_books.png"),
+			preload(MANOR + "deco_teapot.png"), preload(MANOR + "deco_plant.png"),
+		],
+		"top_surface": 0, "cap_surface": 0,
+		"cap_inset_left": 7, "cap_inset_right": 6,
+		"thin_side_surface": 2, "thin_mid_surface": 0,
+		"fill_from": 78,
+		"deco_gap": Vector2(480, 900), "deco_sink": 4,
+		"outline": Color(0.24, 0.14, 0.28),
+		"side_left": preload(MANOR + "side_left.png"), "side_right": preload(MANOR + "side_right.png"),
+		"side_out": 3,
+	},
+	"garden": {   # World 10 outdoors (make_manor.py): olive grass over plum stones, pumpkins
+		"top": preload(GARDEN + "ground_top.png"), "fill": preload(GARDEN + "ground_fill.png"),
+		"cap_left": preload(GARDEN + "ground_cap_left.png"), "cap_right": preload(GARDEN + "ground_cap_right.png"),
+		"thin_left": preload(GARDEN + "thin_left.png"), "thin_mid": preload(GARDEN + "thin_mid.png"),
+		"thin_right": preload(GARDEN + "thin_right.png"),
+		"decos": [
+			preload(GARDEN + "deco_pumpkin.png"), preload(GARDEN + "deco_mushrooms.png"),
+			preload(GARDEN + "deco_pumpkin_smile.png"), preload(GARDEN + "deco_tuft.png"),
+		],
+		"top_surface": 23, "cap_surface": 25,
+		"cap_inset_left": 29, "cap_inset_right": 32,
+		"thin_side_surface": 11, "thin_mid_surface": 11,
+		"fill_from": 70,
+		"deco_gap": Vector2(420, 820), "deco_sink": 6,
+		"outline": Color(0.24, 0.14, 0.26),
+	},
 }
 const OUTLINE_FROM := 40
 const OUTLINE_WIDTH := 6.0
@@ -213,7 +249,7 @@ const OUTLINE_COLOR := Color(0.33, 0.2, 0.12)
 	set(value):
 		decorate = value
 		_rebuild()
-@export_enum("meadow", "town", "forest", "snow", "ice", "sand", "quicksand", "night", "volcano", "space", "ocean") var theme: String = "meadow":
+@export_enum("meadow", "town", "forest", "snow", "ice", "sand", "quicksand", "night", "volcano", "space", "ocean", "manor", "garden") var theme: String = "meadow":
 	set(value):
 		theme = value
 		_rebuild()

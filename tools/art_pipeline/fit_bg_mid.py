@@ -31,9 +31,11 @@ SOURCES = {
     "volcano": "Glowing Lava Pools and Crystals.png",   # World 7 (26 Dec 2026)
     "space": "Chibi Moonland with Crystal Rocket.png",   # World 8 (28 Dec 2026)
     "ocean": "Cartoon Underwater Treasure Reef.png",   # World 9 (29 Dec 2026)
+    "garden": "Whimsical Halloween Pumpkin Hills.png",   # World 10 outdoors (30 Dec 2026)
 }
+CROP = {"garden": 1290}   # rows to keep: this picture has black under its scenery too
 LIKE = {}   # a world without an old picture can take the size and height of one painted the same way
-HEIGHT = {"night": "meadow", "volcano": "meadow", "space": "meadow", "ocean": "meadow"}   # ...or just the height of a world's mid layer (World 6 sits over meadow-like hills)
+HEIGHT = {"night": "meadow", "volcano": "meadow", "space": "meadow", "ocean": "meadow", "garden": "meadow"}   # ...or just the height of a world's mid layer (World 6 sits over meadow-like hills)
 DARK = 34          # brighter than this (max channel) is scenery, not the black sky
 SOFT = 95          # sky edge pixels up to this brightness fade in (soft edge, no black halo)
 SEAM = 260         # px where the right edge overlaps the left one (joined along the best-matching path)
@@ -144,9 +146,16 @@ def seamless(img: np.ndarray, n: int) -> np.ndarray:
 def fit(world: str, check_dir: Path | None) -> None:
     src = Image.open(RAW / SOURCES[world]).convert("RGB")
     rgb = np.asarray(src).astype(np.float32)
+    rgb = rgb[: CROP.get(world, rgb.shape[0])]
     left, right = trim_sides(rgb)
     rgb = rgb[:, left:right]
     alpha = key_out_sky(rgb)
+    if world == "garden":   # the small lantern's glow was painted on black: a dark smudge around it, taken out
+        box = np.s_[750:900, 690:860]
+        br = rgb[box].max(axis=2)
+        labels, _ = ndimage.label((br < 62) | (alpha[box] < 128))
+        smudge = np.isin(labels, np.unique(labels[alpha[box] < 1]))
+        alpha[box] = np.where(smudge, 0, alpha[box])
     rgb = unblack(rgb, alpha)
     rgba = np.dstack([rgb, alpha])
 

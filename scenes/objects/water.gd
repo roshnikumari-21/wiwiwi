@@ -21,6 +21,8 @@ const TINTS := {
 	"space": [Color(0.22, 0.10, 0.42), Color(0.62, 0.42, 0.92), Color(1.0, 0.92, 1.0)],   # STARDUST pool: deep violet, glowing lilac, white sparkles
 	"ocean": [Color(0.04, 0.22, 0.48), Color(0.18, 0.52, 0.80), Color(0.9, 1.0, 1.0)],   # the deep sea: dark blue under the turquoise reef
 }
+## World 10's pits: glowing green PUMPKIN SOUP, the same in the garden and indoors.
+const SOUP := [Color(0.16, 0.38, 0.08), Color(0.52, 0.82, 0.22), Color(1.0, 1.0, 0.72)]
 const TINT_SHADER := preload("res://scenes/objects/water_tint.gdshader")
 
 @export var width: float = 300.0:
@@ -31,7 +33,7 @@ const TINT_SHADER := preload("res://scenes/objects/water_tint.gdshader")
 	set(value):
 		depth = value
 		_rebuild()
-@export_enum("meadow", "town", "forest", "snow", "sand", "night", "volcano", "space", "ocean") var theme: String = "meadow":
+@export_enum("meadow", "town", "forest", "snow", "sand", "night", "volcano", "space", "ocean", "manor", "garden") var theme: String = "meadow":
 	set(value):
 		theme = value
 		_rebuild()
@@ -71,7 +73,7 @@ func _rebuild() -> void:
 	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip.size = Vector2(width, depth)
 	add_child(clip)
-	var tint = TINTS[theme]
+	var tint = TINTS.get(theme, SOUP)
 	if tint != null:
 		var mat := ShaderMaterial.new()
 		mat.shader = TINT_SHADER

@@ -7,6 +7,7 @@ extends Area2D
 const LOOKS := {
 	"spikes": [preload("res://assets/art/objects/spikes_short.png"), preload("res://assets/art/objects/spikes_long.png")],
 	"cactus": [preload("res://assets/art/objects/spikes_cactus_short.png"), preload("res://assets/art/objects/spikes_cactus_long.png")],
+	"vines": [preload("res://assets/art/objects/spikes_vines_short.png"), preload("res://assets/art/objects/spikes_vines_long.png")],   # World 10: thorny vines
 }
 const SCALE := 0.26
 const SINK := 6.0            # sits this many px into the grass so it looks planted
@@ -16,7 +17,7 @@ const HURT_SHARE := Vector2(0.86, 0.75)   # hurt box: share of the art's width a
 	set(value):
 		long = value
 		_rebuild()
-@export_enum("spikes", "cactus") var look: String = "spikes":
+@export_enum("spikes", "cactus", "vines") var look: String = "spikes":
 	set(value):
 		look = value
 		_rebuild()

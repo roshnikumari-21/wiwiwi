@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/backgrounds/parallax_background.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/art/backgrounds/manor/bg_wall.png" id="2_wall"]
+
+[node name="ManorBackground" type="CanvasLayer"]
+layer = -10
+script = ExtResource("1_script")
+layers = {
+"Wall": [0.25, 0.04, -60.0]
+}
+
+[node name="Sky" type="ColorRect" parent="."]
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.36, 0.2, 0.42, 1)
+
+[node name="Wall" type="TextureRect" parent="."]
+modulate = Color(0.88, 0.86, 0.92, 1)
+texture = ExtResource("2_wall")

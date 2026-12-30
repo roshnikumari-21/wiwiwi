@@ -37,6 +37,7 @@ SOUNDS = {
     "mus_world7": ("Ember_Mountain.mp3", "loop", -20.0),
     "mus_world8": ("Starry_Space.mp3", "loop", -20.0),
     "mus_world9": ("Coral_Reef.mp3", "loop", -20.0),
+    "mus_world10": ("Spooky_Manor.mp3", "loop", -20.0),
     "mus_level_complete": ("Level_Complete", "jingle", -17.0),
     "mus_try_again": ("Short_soft", "jingle", -19.0),
     "sfx_coin": ("Bright_cute_coin", "sfx", -21.0),
