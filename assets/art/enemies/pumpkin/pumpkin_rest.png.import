@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://fjulh6y35d6n"
-path="res://.godot/imported/deco_pumpkin_smile.png-d7f3b818eda3da7fcb68d0a2d7dd1947.ctex"
+uid="uid://c8i2f8awa044g"
+path="res://.godot/imported/pumpkin_rest.png-2aa4931c414520d5a3cced363d0ad389.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/tiles/garden/deco_pumpkin_smile.png"
-dest_files=["res://.godot/imported/deco_pumpkin_smile.png-d7f3b818eda3da7fcb68d0a2d7dd1947.ctex"]
+source_file="res://assets/art/enemies/pumpkin/pumpkin_rest.png"
+dest_files=["res://.godot/imported/pumpkin_rest.png-2aa4931c414520d5a3cced363d0ad389.ctex"]
 
 [params]
 

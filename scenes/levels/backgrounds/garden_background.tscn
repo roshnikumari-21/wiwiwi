@@ -22,5 +22,5 @@ color = Color(0.4, 0.25, 0.46, 1)
 texture = ExtResource("2_far")
 
 [node name="Mid" type="TextureRect" parent="."]
-modulate = Color(0.86, 0.86, 0.9, 1)
+modulate = Color(0.72, 0.68, 0.8, 1)
 texture = ExtResource("3_mid")

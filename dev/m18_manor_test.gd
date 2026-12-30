@@ -3,6 +3,9 @@ extends SceneTree
 ## dev/manor_demo.tscn (indoors), built by tools/levels/build_world10.py demo.
 ## The look: each has its own background, World 10's music, its own ground kit; green pumpkin soup in the
 ## pits (falling in costs a heart); the thorny vines hurt; nothing from World 6 (no bats, no dark).
+## Pumpkin slimes: hop along their path; squashed (stomp or yarn) they split into two little ones that jump
+## apart and can't hurt at first; three coins in all; none of them ever hops off an edge; a play-through
+## (stomp it on the run and carry on, fresh and tired) loses no heart.
 ## Run: godot --headless --path . --fixed-fps 60 --script res://dev/m18_manor_test.gd
 
 var _fails := 0
@@ -61,9 +64,146 @@ func _run() -> void:
 		await _frames(30)
 		_check(t + ": falling in the soup costs a heart", soups[0] == s0 + 1, soups[0] - s0)
 		await create_timer(2.0).timeout
+	await _pumpkins(hurts)
 	DirAccess.remove_absolute("user://manor_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)
+
+func _pumpkins(hurts: Array) -> void:
+	var stomps := [0]
+	root.get_node("Events").enemy_stomped.connect(func(): stomps[0] += 1)
+	# it hops, and stays on its path
+	var level = await _fresh()
+	var cat = level.player
+	var p = _all("pumpkin_slime.tscn")[0]
+	var home: Vector2 = p.global_position
+	var top := home.y
+	var far := 0.0
+	for i in 600:
+		await physics_frame
+		top = minf(top, p.global_position.y)
+		far = maxf(far, absf(p.global_position.x - home.x))
+	_check("pumpkin: it hops", home.y - top > 120.0, home.y - top)
+	_check("pumpkin: it stays on its path", far > 80.0 and far < p.patrol_distance + p.hop_length + 5.0, far)
+	# stomped: two little ones jump apart; she lands between them, unhurt
+	var coins0: int = root.get_node("GameState").coin_total
+	var h0: int = hurts[0]
+	await _drop_on(cat, p, stomps)
+	_check("pumpkin: a stomp squashes it", stomps[0] == 1, stomps[0])
+	var mid: float = cat.global_position.x
+	await _frames(20)
+	var halves := _littles()
+	_check("pumpkin: it splits into two little ones", halves.size() == 2, halves.size())
+	var gap := 0.0
+	for i in 75:
+		await physics_frame
+		if i == 30:
+			gap = absf(halves[0].global_position.x - halves[1].global_position.x)
+	_check("pumpkin: they jump apart, either side of her", gap > 250.0 and (halves[0].global_position.x - mid) * (halves[1].global_position.x - mid) < 0.0, gap)
+	_check("pumpkin: she isn't hurt landing between them", hurts[0] == h0, hurts[0] - h0)
+	for half in halves:
+		await _drop_on(cat, half, stomps)
+	await _frames(40)
+	_check("pumpkin: the little ones are squashed for good", stomps[0] == 3 and _littles().filter(func(l): return not l._squashed).is_empty(), stomps[0])
+	_check("pumpkin: a coin for each: three", root.get_node("GameState").coin_total == coins0 + 3, root.get_node("GameState").coin_total - coins0)
+	# yarn splits it too, and a settled little one hurts when walked into
+	level = await _fresh()
+	cat = level.player
+	p = _all("pumpkin_slime.tscn")[0]
+	_check("pumpkin: yarn hits it", p.hit_by_yarn(), false)
+	await _frames(10)
+	halves = _littles()
+	_check("pumpkin: yarn splits it too", halves.size() == 2, halves.size())
+	_check("pumpkin: a fresh little one can't hurt or be hit yet", not halves[0].hit_by_yarn(), true)
+	await _frames(150)
+	h0 = hurts[0]
+	var hurt := false
+	for i in 200:   # walk into it on the ground
+		if halves[0].is_on_floor() and hurts[0] == h0:
+			cat.global_position = halves[0].global_position + Vector2(-30, -1)
+			cat.velocity = Vector2.ZERO
+		await physics_frame
+		hurt = hurt or hurts[0] > h0
+	_check("pumpkin: walking into a settled little one hurts", hurt, hurts[0] - h0)
+	# beside an edge: nobody hops into the soup
+	level = await _fresh()
+	level.player.global_position.x = 600.0
+	p = _all("pumpkin_slime.tscn")[0]
+	var ground = level.get_node("Terrain").get_children().filter(func(b): return not b.one_way and b.global_position.x < p.global_position.x and b.global_position.x + b.size.x > p.global_position.x)[0]
+	var edge: float = ground.global_position.x + ground.size.x
+	p.global_position.x = edge - 90.0
+	p._home_x = edge - 90.0
+	var lowest := 0.0
+	for i in 420:
+		await physics_frame
+		lowest = maxf(lowest, p.global_position.y)
+	_check("pumpkin: it never hops off an edge", lowest < ground.global_position.y + 5.0, lowest)
+	p.global_position = Vector2(edge - 70.0, ground.global_position.y - 2.0)
+	await _frames(3)
+	p.hit_by_yarn()
+	await _frames(8)
+	halves = _littles()
+	lowest = 0.0
+	for i in 600:
+		await physics_frame
+		for half in halves:
+			lowest = maxf(lowest, half.global_position.y)
+	_check("pumpkin: nor do its halves", lowest < ground.global_position.y + 5.0 and halves.size() == 2, lowest)
+	# play-through: run in, stomp it, carry on past the halves; six different moments of its hop
+	for tired in [false, true]:
+		var clean := 0
+		for k in 6:
+			level = await _fresh()
+			cat = level.player
+			root.get_node("GameState").hearts = 3
+			p = _all("pumpkin_slime.tscn")[0]
+			cat.global_position = Vector2(p.global_position.x - 750.0, p.global_position.y - 2.0)
+			cat.velocity = Vector2.ZERO
+			if tired:
+				cat.energy = 0.02
+			await _frames(140 + k * 13)
+			h0 = hurts[0]
+			var goal: float = p.global_position.x + 600.0
+			Input.action_press("move_right")
+			for i in 1500:
+				await physics_frame
+				if cat.global_position.x > goal or hurts[0] > h0:
+					break
+				var ahead := 9999.0
+				for o in _all("pumpkin_slime.tscn"):
+					if not o._squashed and o.global_position.x > cat.global_position.x - 20.0:
+						ahead = minf(ahead, o.global_position.x - cat.global_position.x)
+				if cat.is_on_floor() and ahead < (190.0 if tired else 260.0):
+					Input.action_press("jump")
+				elif not cat.is_on_floor() and cat.velocity.y > 0.0:
+					Input.action_release("jump")
+			Input.action_release("move_right")
+			Input.action_release("jump")
+			if hurts[0] == h0 and cat.global_position.x > goal:
+				clean += 1
+		_check("pumpkin: play-through past it, %s: 6 of 6 clean" % ("tired" if tired else "fresh"), clean == 6, clean)
+
+func _fresh():
+	change_scene_to_file("res://dev/garden_demo.tscn")
+	await _frames(10)
+	return current_scene
+
+func _all(ending: String) -> Array:
+	return current_scene.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with(ending) and not o.is_queued_for_deletion())
+
+func _littles() -> Array:
+	return _all("pumpkin_slime.tscn").filter(func(o): return o.little)
+
+func _drop_on(cat, target, stomps: Array) -> void:
+	var n: int = stomps[0]
+	await _frames(70)
+	cat.global_position = target.global_position + Vector2(0, -330)
+	cat.velocity = Vector2.ZERO
+	for i in 90:
+		if stomps[0] > n or not is_instance_valid(target):
+			return
+		cat.global_position.x = target.global_position.x
+		await physics_frame
 
 func _place(cat, at: Vector2) -> void:
 	cat.global_position = at

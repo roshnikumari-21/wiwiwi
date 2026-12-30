@@ -19,15 +19,28 @@ class ManorLevel(NightLevel):
     CRATE_LOOK = "crate"
     RES = {k: v for k, v in NightLevel.RES.items()
            if k not in ("moonbeam", "bat", "flock", "fireflies", "dark")}   # each world its own: World 6 keeps these
+    RES["pumpkin"] = ("PackedScene", "res://scenes/actors/enemies/pumpkin_slime.tscn")   # (plain slimes: soup-green)
+
+    SPLIT_ROOM = 500   # px of flat floor each side of a pumpkin slime, for its two halves
 
     def __init__(self, number, name, energy, outdoors=False):
         super().__init__(number, name, energy)
         self.world, self.theme = 10, "garden" if outdoors else "manor"
         self._no_flyer = True   # no bats over the pits here
 
-    def flat(self, length, _busy=(), **kw):
+    def flat(self, length, pumpkins=(), _busy=(), **kw):
+        """pumpkins: (x, patrol) PUMPKIN SLIMES: hop along their path, split in two when squashed."""
         kw.pop("dark", None)   # the darker stretches belong to World 6 only
-        super().flat(length, _busy=_busy, **kw)
+        x, h = self.x, self.h
+        for px, patrol in pumpkins:
+            assert px >= self.SPLIT_ROOM and length - px >= self.SPLIT_ROOM, "a pumpkin needs 500 px of floor each side"
+            self._obj("pumpkin", x + px, h, patrol_distance=float(patrol))
+            self.coins((x + px, h - 260))
+        if pumpkins and not getattr(self, "_finishing", False):   # yarn to throw, like the other enemies' stretches
+            self._pumpkins = getattr(self, "_pumpkins", 0) + 1
+            if self._pumpkins % 2 == 0:
+                self._obj("yarnball", x + 140, h - 70)
+        super().flat(length, _busy=list(_busy) + [px for px, _ in pumpkins], **kw)
 
     def _obj(self, kind, x, y, **props):
         if kind == "spikes":
@@ -50,10 +63,11 @@ def demo(outdoors):
     L.out_path = Path(__file__).resolve().parents[2] / "dev" / f"{L.theme}_demo.tscn"
     L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
     L.gap(240)
-    L.flat(1300, slimes=[(700, 80)], spikes=[(1100, False)])
+    L.flat(1600, slimes=[(450, 80)], spikes=[(1050, False)])
     L.planks(2)
+    L.flat(500)
     L.hill(2, 150, 1000, coins=(300, 600))
-    L.flat(800)
+    L.flat(1700, pumpkins=[(900, 100)])
     L.falling_row(3)
     L.flat(1200, mushroom=600)
     L.sky_route(3000, coins=7)

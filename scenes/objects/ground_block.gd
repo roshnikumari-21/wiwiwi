@@ -216,14 +216,14 @@ const KITS := {
 		"side_left": preload(MANOR + "side_left.png"), "side_right": preload(MANOR + "side_right.png"),
 		"side_out": 3,
 	},
-	"garden": {   # World 10 outdoors (make_manor.py): olive grass over plum stones, pumpkins
+	"garden": {   # World 10 outdoors (make_manor.py): olive grass over plum stones
 		"top": preload(GARDEN + "ground_top.png"), "fill": preload(GARDEN + "ground_fill.png"),
 		"cap_left": preload(GARDEN + "ground_cap_left.png"), "cap_right": preload(GARDEN + "ground_cap_right.png"),
 		"thin_left": preload(GARDEN + "thin_left.png"), "thin_mid": preload(GARDEN + "thin_mid.png"),
 		"thin_right": preload(GARDEN + "thin_right.png"),
 		"decos": [
-			preload(GARDEN + "deco_pumpkin.png"), preload(GARDEN + "deco_mushrooms.png"),
-			preload(GARDEN + "deco_pumpkin_smile.png"), preload(GARDEN + "deco_tuft.png"),
+			preload(GARDEN + "deco_flowers.png"), preload(GARDEN + "deco_mushrooms.png"),   # (no pumpkins: they'd look like the enemy)
+			preload(GARDEN + "deco_rock.png"), preload(GARDEN + "deco_tuft.png"),
 		],
 		"top_surface": 23, "cap_surface": 25,
 		"cap_inset_left": 29, "cap_inset_right": 32,

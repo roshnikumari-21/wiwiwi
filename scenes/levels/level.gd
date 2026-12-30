@@ -237,6 +237,7 @@ func _first_key(node: Node) -> String:
 		"moonbeam": return "FIRST_MOONBEAM"
 		"dark_zone": return "FIRST_DARK"
 		"fire_vent": return "FIRST_VENT"
+		"pumpkin_slime": return "FIRST_PUMPKIN"
 		"ember_hopper": return "FIRST_EMBER"
 		"black_hole": return "FIRST_BLACK_HOLE"
 		"saucer": return "FIRST_SAUCER"

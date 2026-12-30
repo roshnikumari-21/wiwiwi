@@ -5,7 +5,7 @@
   ground - tiles/manor (indoors): the wooden floor with the purple carpet edge over old bricks, the two
            ends, brick cliff sides over the pits, the floating shelf, decorations
          - tiles/garden (10-1, 10-2): World 6's grass and stones repainted (olive grass, orange flowers,
-           plum stones), the pumpkin decorations
+           plum stones; no pumpkin decorations: they would look like the enemy)
 Run:  python tools/art_pipeline/make_manor.py   (prints the numbers ground_block.gd uses)
 """
 import numpy as np
@@ -147,8 +147,6 @@ def main():
     pieces = dict(zip(names, [cut(decos, b) for r in rows for b in r]))
     for n in ("candles", "books", "teapot", "plant", "signpost"):
         numbers[n] = save(scaled(to_image(pieces[n]), DECO_SCALE), TILES / (n + ".png" if n == "signpost" else f"deco_{n}.png"))
-    for n in ("pumpkin", "pumpkin_smile"):
-        numbers[n] = save(scaled(to_image(pieces[n]), DECO_SCALE), GARDEN / f"deco_{n}.png")
 
     # the spikes of this world: thorny vines, as wide as the meadow's spikes (just as hard to jump)
     v = pieces["vines"].astype(np.float32)   # brighter and pinker than painted: a danger must stand out from the purple walls
@@ -169,7 +167,8 @@ def main():
 
     for n in ("ground_top", "ground_fill", "ground_cap_left", "ground_cap_right", "thin_left", "thin_mid", "thin_right"):
         numbers["garden " + n] = repaint(n + ".png")
-    repaint("deco_mushrooms.png"), repaint("deco_tuft.png")
+    for n in ("mushrooms", "tuft", "rock", "flowers"):   # no pumpkins on the grass: those would look like the pumpkin slime
+        repaint(f"deco_{n}.png")
 
     for k, v in numbers.items():
         print(f"  {k}: {v}")

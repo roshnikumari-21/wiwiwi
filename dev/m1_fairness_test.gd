@@ -20,6 +20,8 @@ func _run() -> void:
 	var catalog = root.get_node("GameState").catalog
 	var scenes: Array = catalog.levels.map(func(d): return [d.id, d.scene_path])
 	scenes.append(["forest_tools_demo", "res://dev/forest_tools_demo.tscn"])   # World 3's new pieces, before its levels exist
+	scenes.append(["garden_demo", "res://dev/garden_demo.tscn"])   # World 10's new pieces, before its levels exist
+	scenes.append(["manor_demo", "res://dev/manor_demo.tscn"])
 	for row in scenes:
 		var data := {"id": row[0]}
 		var level = load(row[1]).instantiate()
@@ -95,6 +97,14 @@ func _audit(level: Node) -> Array[String]:
 			span = Vector2(obj.global_position.x - 80.0, obj.global_position.x + 80.0)
 			after = SLIME_AFTER_LANDING
 			before = SLIME_BEFORE_EDGE
+		elif obj.scene_file_path.ends_with("pumpkin_slime.tscn"):   # World 10: hops, and splits in two when squashed
+			var hops: float = obj.patrol_distance + obj.hop_length + 60.0
+			span = Vector2(obj.global_position.x - hops, obj.global_position.x + hops)
+			after = SLIME_AFTER_LANDING
+			before = SLIME_BEFORE_EDGE
+			if not ground.any(func(b): return absf(b.global_position.y - obj.global_position.y) < 4.0 \
+					and b.global_position.x <= obj.global_position.x - 500.0 and b.global_position.x + b.size.x >= obj.global_position.x + 500.0):
+				problems.append("%s at x %d has less than 500 px of flat floor each side for its two halves" % [obj.name, int(obj.global_position.x)])
 		elif obj.scene_file_path.ends_with("hopper_slime.tscn"):   # World 2: can hop hop_length past its path
 			var reach: float = obj.patrol_distance + obj.hop_length + 50.0
 			span = Vector2(obj.global_position.x - reach, obj.global_position.x + reach)
