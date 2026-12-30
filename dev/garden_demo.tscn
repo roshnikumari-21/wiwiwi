@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/gate_switch.tscn" id="28_switch"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/pumpkin_slime.tscn" id="29_pumpkin"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/spider.tscn" id="30_spider"]
+[ext_resource type="PackedScene" path="res://scenes/objects/chandelier.tscn" id="31_chandelier"]
 
 [node name="LevelW10_00" instance=ExtResource("1_base")]
 level_id = "w10_00"

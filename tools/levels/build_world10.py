@@ -12,6 +12,7 @@ Run:  python tools/levels/build_world10.py   (python tools/levels/build_world10.
 """
 import sys
 
+from build_world1 import BASE
 from build_world6 import NightLevel
 
 
@@ -22,6 +23,7 @@ class ManorLevel(NightLevel):
     RES["pumpkin"] = ("PackedScene", "res://scenes/actors/enemies/pumpkin_slime.tscn")   # (plain slimes: soup-green)
 
     RES["spider"] = ("PackedScene", "res://scenes/actors/enemies/spider.tscn")
+    RES["chandelier"] = ("PackedScene", "res://scenes/objects/chandelier.tscn")
 
     SPLIT_ROOM = 500   # px of flat floor each side of a pumpkin slime, for its two halves
 
@@ -47,6 +49,21 @@ class ManorLevel(NightLevel):
             if self._pumpkins % 2 == 0:
                 self._obj("yarnball", x + 140, h - 70)
         super().flat(length, _busy=list(_busy) + [px for px, _ in pumpkins] + list(spiders), **kw)
+
+    def chandeliers(self, n, period=4.8):
+        """A wide soup pit crossed on n CHANDELIERS swinging against each other: the first comes in close to
+        the shore, neighbours meet (50 px apart), then swing away. Ride, and hop when they meet."""
+        assert self.h == BASE and self.theme == "manor", "chandeliers hang indoors, level with the shore"
+        # (the soup 35 px lower than usual: the candles hang above it)
+        swing, half, near, apart = 170, 115, 60, 620
+        first = near + half + swing
+        width = 2 * first + (n - 1) * apart
+        self._obj("water", self.x, self.h + 135, width=float(width))
+        for i in range(n):
+            cx = self.x + first + i * apart
+            self._obj("chandelier", cx, self.h, swing=float(swing), period=float(period), phase=0.5 * (i % 2))
+            self.coins((cx - 60, self.h - 130), (cx + 60, self.h - 130))
+        self.x += width
 
     def _obj(self, kind, x, y, **props):
         if kind == "spikes":
@@ -76,6 +93,9 @@ def demo(outdoors):
     L.flat(1700, pumpkins=[(900, 100)])
     L.flat(1500, spiders=[450, 1000])
     L.falling_row(3)
+    if not outdoors:
+        L.flat(900)
+        L.chandeliers(3)
     L.flat(1200, mushroom=600)
     L.sky_route(3000, coins=7)
     L.finish(900)

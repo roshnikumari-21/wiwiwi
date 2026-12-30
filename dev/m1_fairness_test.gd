@@ -212,6 +212,11 @@ func _path(level: Node) -> Array[String]:
 	var low: bool = level.gravity < 1.0   # World 8 low gravity: a full jump ~484 up / ~700 across
 	var max_gap := 560.0 if low else 300.0
 	var max_rise := 400.0 if low else 220.0
+	var lamps := []   # World 10 chandeliers
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("chandelier.tscn"):
+			lamps.append(o)
+	lamps.sort_custom(func(p, q): return p._home.x < q._home.x)
 	for o in level.get_node("Objects").get_children():
 		if o.scene_file_path.ends_with("boost_ring.tscn"):
 			rings.append(o)
@@ -262,6 +267,18 @@ func _path(level: Node) -> Array[String]:
 				from = m.global_position.x + m.width * 0.5
 				from_y = m.global_position.y
 			helped = hops_ok and b.global_position.x - from <= 300.0 and from_y - b.global_position.y <= 160.0
+		# Chandeliers (World 10): shore, lamps, shore: each hop at most 130 px when they swing close, and
+		# neighbours swing against each other at the same pace, so that they do meet.
+		var hung: Array = lamps.filter(func(c): return c._home.x > edge and c._home.x < b.global_position.x)
+		if not hung.is_empty() and absf(rise) < 2.0:
+			var from := edge
+			var meet := true
+			for k in hung.size():
+				meet = meet and hung[k]._home.x - hung[k].swing - hung[k].DECK * 0.5 - from <= 130.0
+				if k > 0:
+					meet = meet and hung[k].period == hung[k - 1].period and absf(fposmod(hung[k].phase - hung[k - 1].phase, 1.0) - 0.5) < 0.01
+				from = hung[k]._home.x + hung[k].swing + hung[k].DECK * 0.5
+			helped = meet and b.global_position.x - from <= 130.0
 		# A steam vent (World 7) just before a cliff: she floats up to its top and steers onto the cliff.
 		for st in steams:
 			var sx: float = st.global_position.x

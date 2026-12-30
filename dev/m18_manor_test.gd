@@ -8,6 +8,8 @@ extends SceneTree
 ## (stomp it on the run and carry on, fresh and tired) loses no heart.
 ## Spiders: asleep and shaking harmless, the thread shakes before the drop, touching it when it's down
 ## hurts, a stomp or yarn bonks it; play-throughs: wait and walk under, run straight under, jump on it.
+## Chandeliers: swing on a steady rhythm and carry her standing still; neighbours meet; play-through across
+## three of them, fresh and tired, from six different moments of the swing.
 ## Run: godot --headless --path . --fixed-fps 60 --script res://dev/m18_manor_test.gd
 
 var _fails := 0
@@ -68,6 +70,7 @@ func _run() -> void:
 		await create_timer(2.0).timeout
 	await _pumpkins(hurts)
 	await _spiders(hurts)
+	await _chandeliers(hurts, soups)
 	DirAccess.remove_absolute("user://manor_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)
@@ -280,8 +283,94 @@ func _spiders(hurts: Array) -> void:
 				clean += 1
 		_check("spider: play-through, %s: 6 of 6 clean" % how, clean == 6, clean)
 
-func _fresh():
-	change_scene_to_file("res://dev/garden_demo.tscn")
+func _chandeliers(hurts: Array, soups: Array) -> void:
+	var level = await _fresh("manor")
+	var cat = level.player
+	var lamps := _all("chandelier.tscn")
+	var a = lamps[0]
+	await _frames(90)
+	cat.global_position = a.global_position + Vector2(0, -4)
+	cat.velocity = Vector2.ZERO
+	await _frames(20)
+	var rel: float = cat.global_position.x - a.global_position.x
+	var on := true
+	var drift := 0.0
+	var xs := []
+	var closest := 9999.0
+	for i in 320:
+		await physics_frame
+		xs.append(a.global_position.x - a._home.x)
+		on = on and cat.is_on_floor()
+		drift = maxf(drift, absf(cat.global_position.x - a.global_position.x - rel))
+		closest = minf(closest, lamps[1].global_position.x - a.global_position.x - a.DECK)
+	_check("chandelier: it swings both ways", xs.min() < -a.swing + 3.0 and xs.max() > a.swing - 3.0, [xs.min(), xs.max()])
+	_check("chandelier: it carries her standing still", on and drift < 12.0, [on, drift])
+	_check("chandelier: neighbours meet", closest > 20.0 and closest < 80.0, closest)
+	for tired in [false, true]:
+		var clean := 0
+		for k in 6:
+			level = await _fresh("manor")
+			cat = level.player
+			root.get_node("GameState").hearts = 3
+			lamps = _all("chandelier.tscn")
+			for o in _all("slime.tscn"):
+				o.queue_free()
+			if tired:
+				cat.energy = 0.02
+			await _frames(90 + k * 47)
+			var h0: int = hurts[0] + soups[0]
+			if await _cross(cat, lamps) and hurts[0] + soups[0] == h0:
+				clean += 1
+		_check("chandelier: play-through across three, %s: 6 of 6 clean" % ("tired" if tired else "fresh"), clean == 6, clean)
+
+## (the same bot as _chandelier_crossing in m1_levels_test.gd)
+func _cross(cat, lamps: Array) -> bool:
+	var shore: float = lamps[0]._home.x - lamps[0].swing - 175.0
+	var x1: float = lamps[-1]._home.x + lamps[-1].swing + 175.0
+	cat.global_position = Vector2(shore - 100.0, lamps[0]._home.y - 5.0)
+	cat.velocity = Vector2.ZERO
+	await _frames(12)
+	for k in lamps.size() + 1:
+		var on = lamps[k - 1] if k > 0 else null
+		var to = lamps[k] if k < lamps.size() else null
+		for i in 900:
+			var stand: float = on.global_position.x + 80.0 if on else shore - 35.0
+			var near: float = to.global_position.x - 115.0 if to else x1
+			var here: float = on.global_position.x + 115.0 if on else shore
+			if absf(cat.global_position.x - stand) < 25.0 and near - here < 140.0 and cat.is_on_floor():
+				break
+			_steer(cat, stand)
+			await physics_frame
+		Input.action_press("jump")
+		for i in 120:
+			_steer(cat, to.global_position.x if to else x1 + 90.0)
+			await physics_frame
+			if i == 25:
+				Input.action_release("jump")
+			if i > 6 and cat.is_on_floor():
+				break
+		Input.action_release("jump")
+		_steer(cat, cat.global_position.x)
+		await _frames(2)
+		if not cat.is_on_floor() or (to and absf(cat.global_position.x - to.global_position.x) > 135.0):
+			print("      chandelier hop %d missed at %s" % [k, cat.global_position])
+			return false
+	return cat.global_position.x > x1
+
+func _steer(cat, x: float) -> void:
+	var d: float = x - cat.global_position.x
+	if d > 18.0:
+		Input.action_release("move_left")
+		Input.action_press("move_right")
+	elif d < -18.0:
+		Input.action_release("move_right")
+		Input.action_press("move_left")
+	else:
+		Input.action_release("move_right")
+		Input.action_release("move_left")
+
+func _fresh(look := "garden"):
+	change_scene_to_file("res://dev/%s_demo.tscn" % look)
 	await _frames(10)
 	return current_scene
 

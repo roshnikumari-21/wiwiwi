@@ -1309,6 +1309,10 @@ func _water_crossing(level, id: String, water, objects: Array, player, gs) -> vo
 		if not falls.is_empty():
 			await _falling_crossing(id, falls, player, gs)
 			return
+		var lamps: Array = objects.filter(func(o): return o.scene_file_path.ends_with("chandelier.tscn") and o._home.x > x0 and o._home.x < x1)
+		if not lamps.is_empty():
+			await _chandelier_crossing(id, lamps, player, gs, x1)
+			return
 		if planks.is_empty():
 			return
 		planks.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
@@ -1450,6 +1454,55 @@ func _falling_crossing(id: String, falls: Array, player, gs) -> void:
 	ok = ok and player.is_on_floor() and player.global_position.x > last.global_position.x + last.width * 0.5 + 60.0 \
 		and absf(player.global_position.y - last.global_position.y) < 6.0 and gs.hearts == 3
 	_check("%s: %d falling platforms across the pond at x %d, no heart lost" % [id, falls.size(), int(first.global_position.x)], ok, [player.global_position, gs.hearts])
+
+## World 10: a row of swinging chandeliers: like a player, wait at the edge (of the shore, or of the deck
+## she's riding) until the next one swings close, then hop onto it, steering; last, onto the far shore.
+func _chandelier_crossing(id: String, lamps: Array, player, gs, x1: float) -> void:
+	gs.hearts = 3
+	lamps.sort_custom(func(a, b): return a._home.x < b._home.x)
+	var ok := true
+	await _place(player, Vector2(lamps[0]._home.x - lamps[0].swing - 115.0 - 160.0, lamps[0]._home.y - 5.0))
+	await _frames(10)
+	for k in lamps.size() + 1:
+		var on = lamps[k - 1] if k > 0 else null
+		var to = lamps[k] if k < lamps.size() else null
+		var shore: float = lamps[0]._home.x - lamps[0].swing - 115.0 - 60.0
+		for i in 900:   # stand at the edge until the next one is close
+			var stand: float = on.global_position.x + 80.0 if on else shore - 35.0
+			var near: float = to.global_position.x - 115.0 if to else x1
+			var here: float = on.global_position.x + 115.0 if on else shore
+			if absf(player.global_position.x - stand) < 25.0 and near - here < 140.0 and player.is_on_floor():
+				break
+			_steer(player, stand)
+			await physics_frame
+		Input.action_press("jump")
+		for i in 120:
+			_steer(player, to.global_position.x if to else x1 + 90.0)
+			await physics_frame
+			if i == 25:
+				Input.action_release("jump")
+			if i > 6 and player.is_on_floor():
+				break
+		Input.action_release("jump")
+		_steer(player, player.global_position.x)
+		await _frames(2)
+		ok = ok and player.is_on_floor() and (to == null or absf(player.global_position.x - to.global_position.x) < 135.0)
+		if not ok:
+			break
+	ok = ok and player.global_position.x > x1 and gs.hearts == 3
+	_check("%s: %d swinging chandeliers across the pit at x %d, no heart lost" % [id, lamps.size(), int(lamps[0]._home.x)], ok, [player.global_position, gs.hearts])
+
+func _steer(player, x: float) -> void:
+	var d: float = x - player.global_position.x
+	if d > 18.0:
+		Input.action_release("move_left")
+		Input.action_press("move_right")
+	elif d < -18.0:
+		Input.action_release("move_right")
+		Input.action_press("move_left")
+	else:
+		Input.action_release("move_right")
+		Input.action_release("move_left")
 
 ## A full jump to the right, steering like a player: let go of the arrow once she's above x.
 func _hop_onto(player, x: float) -> void:
