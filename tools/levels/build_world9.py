@@ -23,6 +23,8 @@ class OceanLevel(NightLevel):
         "jelly": ("PackedScene", "res://scenes/objects/jellyfish.tscn"),
         "puffer": ("PackedScene", "res://scenes/actors/enemies/pufferfish.tscn"),
         "stream": ("PackedScene", "res://scenes/objects/bubble_stream.tscn"),
+        "current": ("PackedScene", "res://scenes/objects/water_current.tscn"),
+        "kelp": ("PackedScene", "res://scenes/objects/kelp.tscn"),
     }
 
     def __init__(self, number, name, energy):
@@ -77,7 +79,7 @@ class OceanLevel(NightLevel):
     # across the whole level, its floor of many shapes underneath; she dives in from a start island and
     # jumps up onto the home island at the end to meet the girl / boy.
     FLAG_UP = 190      # px under the surface: the top of the little rock a flag stands on (its pole reaches the surface)
-    AIR_EVERY = 2000   # px: an air bubble at least this often (fairness allows 3,600 for a tired swimmer)
+    AIR_EVERY = 2000   # px: an air bubble at least this often (fairness allows 3,000: 12 s for a tired swimmer, her helmet lasts 14)
 
     def sea_begin(self):
         from build_world1 import BASE
@@ -93,7 +95,7 @@ class OceanLevel(NightLevel):
         self._sea_floor = max(self._sea_floor, top)
         return x, top
 
-    def sea(self, length, depth=520, coins=(), bubbles=(), jellies=(), puffers=(), streams=(), milk=None, flag=None):
+    def sea(self, length, depth=520, coins=(), bubbles=(), jellies=(), puffers=(), streams=(), milk=None, flag=None, currents=(), kelp=0):
         """A stretch of the sea, its floor `depth` px below the shore line (420…760): coins (x, px below
         the surface), air bubbles at x, jellyfish (x, offset), pufferfish (x, reach), bubble streams from the
         floor at x, a milk bowl / a flag on the floor."""
@@ -102,6 +104,8 @@ class OceanLevel(NightLevel):
         water = floor - surface
         for cx, down in coins:
             self.coins((x + cx, surface + down))
+        self._currents(x, surface, water, length, currents, [j[0] for j in jellies] + [p[0] for p in puffers])
+        self._kelp(x, floor, water, length, kelp, currents, flag)
         last = getattr(self, "_last_obstacle", None)
         if last and last[1] >= x - 10 and jellies:   # (room to wait in open water after an arch or a wall)
             shift = max(0, last[1] - x + 560 - min(jx for jx, _ in jellies))
@@ -120,8 +124,9 @@ class OceanLevel(NightLevel):
         for sx in streams:   # (never right after an arch or a wall: she'd be pushed up against it)
             self._obj("stream", x + sx, floor, height=float(water))
         air = list(bubbles)
-        if not air and x + length // 2 - self._last_air > self.AIR_EVERY:   # (an air bubble if it has been a while,
-            air = [max(200, min(length // 2, self._last_air + self.AIR_EVERY - x))]   # no later than AIR_EVERY on)
+        end = min(streams) if streams else length      # (up to the next air: a stream gives air too)
+        if not air and end > 500 and x + end - self._last_air > self.AIR_EVERY - 200:
+            air = [max(200, min(end - 200, self._last_air + self.AIR_EVERY - x))]   # it has been a while: a bubble
         jx = [j[0] for j in jellies] + [p[0] for p in puffers]
         for n, bx in enumerate(air):   # (never right next to a jellyfish or a pufferfish: move it before them)
             while any(abs(bx - j) < 260 for j in jx) and bx > 120:
@@ -139,6 +144,33 @@ class OceanLevel(NightLevel):
             self._block(x + flag - 90, top, 180, floor - top)
             self._obj("flag", x + flag, top)
         self.x += length
+
+    def _currents(self, x, surface, water, length, currents, foes):
+        """CURRENTS (x, width, px below the surface, height, speed): + carries her on, − pushes her back.
+        Fair: one against her is weak enough for a tired cat (at most 160 against her 247), short, and
+        leaves open water above or below; one with her never sweeps her into a jellyfish or a pufferfish."""
+        for cx, width, down, height, speed in currents:
+            assert 0 <= cx and cx + width <= length and down + height <= water + 5, "a current stays in its stretch"
+            if speed < 0:
+                assert speed >= -160 and width <= 1100, "a current against her: weak and short"
+                assert down >= 170 or water - down - height >= 170, "a way round a current against her"
+            else:
+                assert speed <= 300
+                assert all(not (cx - 100 < f < cx + width + 450) for f in foes), "no foe where a current carries her"
+            self._obj("current", x + cx, surface + down, size=(float(width), float(height)), speed=float(speed))
+
+    def _kelp(self, x, floor, water, length, every, currents, flag):
+        """Tall kelp plants, one about every `every` px (0 = none), swaying behind her."""
+        import random
+        if not every:
+            return
+        rng = random.Random(int(x))
+        at = rng.randint(40, every // 2 + 40)
+        while at < length - 60:
+            if flag is None or abs(at - flag) > 170:
+                flow = sum(s for cx, w, _, _, s in currents if cx < at < cx + w)
+                self._obj("kelp", x + at, floor, tall=float(int(water * rng.uniform(0.55, 0.98))), lean=round(-0.16 if flow > 0 else 0.16 if flow < 0 else 0.0, 2))
+            at += int(every * rng.uniform(0.6, 1.3))
 
     def _room(self, kind):
         """Between a wall (swim over) and an arch (swim under) she needs open water to change depth."""
@@ -435,7 +467,43 @@ def level_5():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5}
+def level_6():
+    L = OceanLevel(6, "Kelp Forest", 0.75)   # currents through the tall kelp: ride the good ones, find the way round the others
+    K = 260
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.sea_begin()
+    L.sea(1600, depth=560, coins=((400, 250), (800, 300), (1200, 250)), kelp=K)
+    L.sea(2000, depth=600, kelp=K, currents=((400, 1300, 120, 220, 260),), coins=((700, 230), (1000, 230), (1300, 230)))   # TWIST: the first current carries her on
+    L.sea_wall(300, gap=250)
+    L.sea(1500, depth=600, flag=500, kelp=K, coins=((900, 380), (1200, 380)))
+    L.sea(1900, depth=640, kelp=K, currents=((400, 1000, 20, 260, -140),), coins=((650, 470), (900, 480), (1150, 470)))   # one against her: dive under it
+    L.sea(1600, depth=580, kelp=K, jellies=((900, 0),), coins=((400, 300),))
+    L.sea_arch(400, under=250)
+    L.sea(2400, depth=660, kelp=K, currents=((500, 1500, 330, 220, 280),), coins=((800, 440), (1200, 440), (1600, 440)), milk=2200)   # the low road is fast
+    L.sea_lift(1500, up=300, coins=4)
+    L.sea(1500, depth=560, flag=500, kelp=K, coins=((900, 300), (1200, 300)))
+    L.sea(2200, depth=700, kelp=K, currents=((400, 1100, 20, 230, -150), (400, 1300, 400, 220, 260)), coins=((700, 510), (1050, 510), (1400, 510)))   # two roads: against her above, with her below
+    L.sea(1700, depth=600, kelp=K, puffers=((1000, 150),), coins=((450, 320),))
+    L.sea_wall(400, gap=240)
+    L.sea(1500, depth=700, kelp=K, coins=((500, 580), (800, 620), (1100, 580)), streams=(1300,))
+    L.sea_lift(1500, up=340, yarn=True)                   # the Golden Yarn up on a reef
+    L.sea(2200, depth=700, kelp=K, currents=((400, 1300, 20, 220, 260), (400, 1100, 380, 240, -150)), coins=((700, 130), (1050, 130), (1400, 130)))   # the other way round
+    L.sea(1500, depth=560, flag=500, milk=1100, kelp=K, coins=((800, 280),))
+    L.sea(2000, depth=600, kelp=K, jellies=((600, 0), (1300, 1.4)), coins=((950, 350),))
+    L.sea_arch(500, under=260, depth=660)
+    L.sea(3000, depth=640, kelp=200, bubbles=(300, 2450), currents=((400, 2100, 150, 280, 300),), coins=((800, 290), (1200, 220), (1600, 360), (2000, 290), (2400, 290)))   # the big ride through the thick of the forest
+    L.sea_wall(300, gap=250)
+    L.sea_lift(1500, up=300, coins=4)
+    L.sea(1500, depth=560, flag=500, kelp=K, coins=((900, 300), (1200, 300)))
+    L.sea(2400, depth=680, kelp=K, currents=((900, 1000, 180, 240, -150),), jellies=((500, 0.8),), coins=((1150, 100), (1400, 500), (1650, 100)))   # over it or under it
+    L.sea(1600, depth=600, milk=700, kelp=K, puffers=((1100, 150),), coins=((400, 350),))
+    L.sea(1500, depth=500, kelp=K, coins=((400, 220), (800, 280), (1200, 220)))
+    L.sea_end()
+    L.finish(1400)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

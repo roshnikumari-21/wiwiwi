@@ -244,6 +244,7 @@ func _first_key(node: Node) -> String:
 		"jellyfish": return "FIRST_JELLY"
 		"pufferfish": return "FIRST_PUFFER"
 		"bubble_stream": return "FIRST_STREAM"
+		"water_current": return "FIRST_CURRENT"
 		"yarn_ball_pickup": return "FIRST_YARN_BALL"
 		"pinecone": return "FIRST_FALL_" + String(node.get("look")).to_upper()   # cone / icicle / coconut
 		"ground_block":

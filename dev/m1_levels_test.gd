@@ -450,7 +450,7 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 				continue
 			lane_aim = INF   # no strokes: down to the floor
 			var reach: float = foe.rise * 0.5 + 90.0 if foe in jellies else 125.0   # how low it can hurt her
-			if dx > 130.0 and dx < 380.0 and player.global_position.y - 55.0 < foe.global_position.y + reach:
+			if dx > 130.0 and dx < 380.0 and player.global_position.y - 55.0 < foe.global_position.y + reach and not player.is_on_floor():
 				wait = true
 		var fetch: Node2D = null   # short of air with a bubble just ahead: up to it first (they're never right beside a foe)
 		if player.air < 0.6:

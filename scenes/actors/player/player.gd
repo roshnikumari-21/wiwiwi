@@ -145,7 +145,11 @@ func _swim_check() -> bool:
 func _swim(delta: float) -> void:
 	_stroke_left = maxf(_stroke_left - delta, 0.0)
 	var dir := Input.get_axis("move_left", "move_right")
-	velocity.x = move_toward(velocity.x, dir * SWIM_SPEED * _speed_factor(), SWIM_ACCEL * delta)
+	var current := 0.0
+	if _wind_left > 0.0:   # a water current carries her along
+		_wind_left -= delta
+		current = _wind
+	velocity.x = move_toward(velocity.x, dir * SWIM_SPEED * _speed_factor() + current, SWIM_ACCEL * delta)
 	if dir != 0.0:
 		sprite.flip_h = dir < 0.0
 	if _lift_left > 0.0:   # in a bubble stream: carried up fast
