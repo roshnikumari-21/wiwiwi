@@ -12,6 +12,7 @@ const LOOKS := {
 const SCALE := 0.26
 const SINK := 6.0            # sits this many px into the grass so it looks planted
 const HURT_SHARE := Vector2(0.86, 0.75)   # hurt box: share of the art's width and height
+const HURT_SHARE_SHORT := 0.55            # short ones: only the middle hurts (105 px), so a cat with no milk left clears them too
 
 @export var long: bool = false:
 	set(value):
@@ -35,7 +36,7 @@ func _rebuild() -> void:
 	sprite.offset = Vector2(0, -sprite.texture.get_height() * 0.5 + SINK / SCALE)
 	var size := sprite.texture.get_size() * SCALE
 	var rect := RectangleShape2D.new()
-	rect.size = size * HURT_SHARE
+	rect.size = size * Vector2(HURT_SHARE.x if long else HURT_SHARE_SHORT, HURT_SHARE.y)
 	shape.shape = rect
 	shape.position = Vector2(0, -rect.size.y * 0.5)
 
