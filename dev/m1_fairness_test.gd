@@ -107,6 +107,13 @@ func _audit(level: Node) -> Array[String]:
 				if b is GroundBlock and b.global_position.y < obj.global_position.y - 4.0 and b.global_position.y > obj.global_position.y - obj.rise - 60.0 \
 						and b.global_position.x < obj.global_position.x + 90.0 and b.global_position.x + b.size.x > obj.global_position.x - 90.0:
 					problems.append("%s at x %d drops through %s" % [obj.name, int(obj.global_position.x), b.name])
+		elif obj.scene_file_path.ends_with("haunted_book.tscn"):   # World 10: its spot (its flight: below)
+			span = Vector2(obj.global_position.x - 60.0, obj.global_position.x + 60.0)
+			after = 840.0
+			before = SLIME_BEFORE_EDGE
+			if not ground.any(func(b): return absf(b.global_position.y - obj.global_position.y) < 4.0 \
+					and b.global_position.x <= obj.global_position.x - obj.fly_left - 290.0 and b.global_position.x + b.size.x >= obj.global_position.x + (obj.fly_right + 290.0 if obj.fly_right > 200.0 else 0.0)):
+				problems.append("%s at x %d: its flight must end 290 px before the ends of its floor" % [obj.name, int(obj.global_position.x)])
 		elif obj.scene_file_path.ends_with("shy_ghost.tscn"):   # World 10: its spot; it follows her inside its room only
 			span = Vector2(obj.global_position.x - 60.0, obj.global_position.x + 60.0)
 			after = 540.0
@@ -181,6 +188,12 @@ func _audit(level: Node) -> Array[String]:
 					and obj.global_position.x < b.global_position.x + b.size.x + 40.0 and absf(obj.global_position.y - b.global_position.y) < 5.0:
 				problems.append("spikes %s sit on quicksand %s" % [obj.name, b.name])
 	hazards.sort_custom(func(a, b): return a[0].x < b[0].x)
+	for obj in level.get_node("Objects").get_children():   # a flying book: nothing else to dodge along its flight
+		if obj.scene_file_path.ends_with("haunted_book.tscn"):
+			for hz in hazards:
+				if not String(hz[2]).begins_with("Book") and absf(hz[1] - obj.global_position.y) < 5.0 \
+						and hz[0].y > obj.global_position.x - obj.fly_left and hz[0].x < obj.global_position.x + obj.fly_right:
+					problems.append("%s stands in the flight of %s at x %d" % [hz[2], obj.name, int(obj.global_position.x)])
 	for i in hazards.size() - 1:
 		for j in range(i + 1, hazards.size()):
 			var a = hazards[i]

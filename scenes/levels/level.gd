@@ -241,6 +241,7 @@ func _first_key(node: Node) -> String:
 		"spider": return "FIRST_SPIDER"
 		"chandelier": return "FIRST_CHANDELIER"
 		"shy_ghost": return "FIRST_GHOST"
+		"haunted_book": return "FIRST_BOOK"
 		"ember_hopper": return "FIRST_EMBER"
 		"black_hole": return "FIRST_BLACK_HOLE"
 		"saucer": return "FIRST_SAUCER"

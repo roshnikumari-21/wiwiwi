@@ -12,6 +12,8 @@ extends SceneTree
 ## three of them, fresh and tired, from six different moments of the swing.
 ## Shy ghosts: freeze and hide while she looks, follow (slowly, after a peek) while she looks away, never
 ## leave their room, go home; yarn makes them vanish and come back; play-through: over it and on, 6 moments.
+## Haunted books: rattle first (harmless), fly straight at one height and speed, go home and sleep; hurt on
+## the ground, stomp and yarn work; play-throughs past two of them: jump over, and land on them.
 ## Run: godot --headless --path . --fixed-fps 60 --script res://dev/m18_manor_test.gd
 
 var _fails := 0
@@ -74,6 +76,7 @@ func _run() -> void:
 	await _spiders(hurts)
 	await _chandeliers(hurts, soups)
 	await _ghosts(hurts)
+	await _books(hurts)
 	DirAccess.remove_absolute("user://manor_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)
@@ -461,6 +464,91 @@ func _ghosts(hurts: Array) -> void:
 			else:
 				print("      ghost, tired %s, %d: hurt %d, x %d of %d" % [tired, k, hurts[0] - h0, cat.global_position.x, goal])
 		_check("ghost: play-through over it, on, then turn and look, %s: 6 of 6 clean" % ("tired" if tired else "fresh"), clean == 6, clean)
+
+func _books(hurts: Array) -> void:
+	var stomps := [0]
+	root.get_node("Events").enemy_stomped.connect(func(): stomps[0] += 1)
+	var level = await _fresh("manor")
+	var cat = level.player
+	var b = _all("haunted_book.tscn")[0]
+	_all("haunted_book.tscn")[1].queue_free()
+	var M = b.Mode
+	await _frames(100)
+	_check("book: far away it sleeps", b.mode == M.SLEEP, b.mode)
+	cat.global_position = b.global_position + Vector2(-500, -2)
+	cat.velocity = Vector2.ZERO
+	var h0: int = hurts[0]
+	var rattled := 0
+	var early := false
+	var ys := []
+	var seen := []
+	for i in 700:
+		await physics_frame
+		if seen.is_empty() or seen[-1] != b.mode:
+			seen.append(b.mode)
+		if b.mode == M.RATTLE and seen.count(M.RATTLE) == 1:
+			rattled += 1
+			early = early or hurts[0] > h0
+		if b.mode == M.FLY and b._t > 0.2:
+			ys.append(b._at.y)
+	_check("book: it rattles 0.8 s first, harmless", rattled >= 46 and not early, [rattled, early])
+	_check("book: it flies at one height", not ys.is_empty() and ys.max() - ys.min() < 3.0, [ys.min(), ys.max()])
+	_check("book: it hurts her on the ground", hurts[0] == h0 + 1, hurts[0] - h0)
+	_check("book: then home and asleep", seen.slice(seen.find(M.RATTLE), seen.find(M.RATTLE) + 4) == [M.RATTLE, M.FLY, M.HOME, M.SLEEP], seen)
+	var n: int = stomps[0]
+	_check("book: yarn bonks it", b.hit_by_yarn() and stomps[0] == n + 1, stomps[0] - n)
+	for how in ["jump over them", "jump over them, tired", "land on them"]:
+		var clean := 0
+		for k in 6:
+			level = await _fresh("manor")
+			cat = level.player
+			root.get_node("GameState").hearts = 3
+			var books := _all("haunted_book.tscn")
+			cat.global_position = books[0].global_position + Vector2(-1080.0 - k * 17.0, -2)
+			cat.velocity = Vector2.ZERO
+			if how.ends_with("tired"):
+				cat.energy = 0.02
+			await _frames(100)
+			h0 = hurts[0]
+			n = stomps[0]
+			var goal: float = books[1].global_position.x + 200.0
+			Input.action_press("move_right")
+			for i in 1500:
+				await physics_frame
+				var ahead := 9999.0
+				var pick = null
+				for o in books:
+					if is_instance_valid(o) and o.mode != M.BONKED and o.mode != M.HOME:
+						var d: float = o.global_position.x + o._at.x - cat.global_position.x
+						if d > -30.0 and d < ahead:
+							ahead = d
+							pick = o
+				var flying: bool = pick != null and pick.mode == M.FLY
+				# it comes at her at 380 px/s: jump earlier than for something standing still
+				var jump_at := 330.0 if flying else 200.0
+				if how.begins_with("land") and pick != null and pick.mode != M.SLEEP:
+					jump_at = 270.0 if flying else 0.0   # she stands and waits for it, then jumps up to land on it
+				if cat.is_on_floor() and ahead < jump_at:
+					Input.action_press("jump")
+				elif cat.velocity.y > 0.0:
+					Input.action_release("jump")
+				if how.begins_with("land") and pick != null and pick.mode != M.SLEEP:
+					if not cat.is_on_floor() and ahead > 60.0 and cat.velocity.y > 0.0:   # steer to come down on it
+						Input.action_press("move_right")
+					else:
+						Input.action_release("move_right")
+				else:
+					Input.action_press("move_right")
+				if cat.global_position.x > goal or hurts[0] > h0:
+					break
+			Input.action_release("move_right")
+			Input.action_release("jump")
+			await _frames(2)
+			if hurts[0] == h0 and cat.global_position.x > goal and (stomps[0] > n or not how.begins_with("land")):
+				clean += 1
+			else:
+				print("      books, %s, %d: hurt %d, stomps %d, x %d of %d" % [how, k, hurts[0] - h0, stomps[0] - n, cat.global_position.x, goal])
+		_check("book: play-through past two, %s: 6 of 6 clean" % how, clean == 6, clean)
 
 func _fresh(look := "garden"):
 	change_scene_to_file("res://dev/%s_demo.tscn" % look)

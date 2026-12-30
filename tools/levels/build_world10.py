@@ -25,6 +25,7 @@ class ManorLevel(NightLevel):
     RES["spider"] = ("PackedScene", "res://scenes/actors/enemies/spider.tscn")
     RES["chandelier"] = ("PackedScene", "res://scenes/objects/chandelier.tscn")
     RES["ghost"] = ("PackedScene", "res://scenes/actors/enemies/shy_ghost.tscn")
+    RES["book"] = ("PackedScene", "res://scenes/actors/enemies/haunted_book.tscn")
 
     SPLIT_ROOM = 500   # px of flat floor each side of a pumpkin slime, for its two halves
 
@@ -33,11 +34,12 @@ class ManorLevel(NightLevel):
         self.world, self.theme = 10, "garden" if outdoors else "manor"
         self._no_flyer = True   # no bats over the pits here
 
-    def flat(self, length, pumpkins=(), spiders=(), ghosts=(), _busy=(), **kw):
+    def flat(self, length, pumpkins=(), spiders=(), ghosts=(), books=(), _busy=(), **kw):
         """pumpkins: (x, patrol) PUMPKIN SLIMES: hop along their path, split in two when squashed.
         spiders: x of SPIDERS: asleep up on their thread; when she's near it shakes, then they drop.
         ghosts: x of SHY GHOSTS: follow her while she looks away, hide their face while she looks. Each one's
-        room is this whole flat piece, but for 250 px at each end."""
+        room is this whole flat piece, but for 250 px at each end.
+        books: x of HAUNTED BOOKS: rattle when she's near, then fly straight at her, up to 300 px from the ends."""
         kw.pop("dark", None)   # the darker stretches belong to World 6 only
         x, h = self.x, self.h
         for px, patrol in pumpkins:
@@ -51,11 +53,16 @@ class ManorLevel(NightLevel):
             assert gx >= 600 and length - gx >= 450, "a ghost starts 600 px after a landing"
             self._obj("ghost", x + gx, h, room_left=float(gx - 250), room_right=float(length - 250 - gx))
             self.coins((x + gx - 70, h - 270), (x + gx + 70, h - 270))   # over its head
-        if (pumpkins or spiders or ghosts) and not getattr(self, "_finishing", False):   # yarn to throw, like the other enemies' stretches
+        for bx in books:
+            assert bx >= 900, "a book needs a long floor before it: 900 px"
+            assert not (spiders or pumpkins or ghosts or kw.get("slimes") or kw.get("spikes")), "a flying book's floor has no other dangers"
+            self._obj("book", x + bx, h, fly_left=float(min(bx - 300, 1000)), fly_right=float(max(min(length - bx - 300, 1000), 0)))
+            self.coins((x + bx - 330, h - 200), (x + bx - 250, h - 230), (x + bx - 170, h - 200))
+        if (pumpkins or spiders or ghosts or books) and not getattr(self, "_finishing", False):   # yarn to throw, like the other enemies' stretches
             self._pumpkins = getattr(self, "_pumpkins", 0) + 1
             if self._pumpkins % 2 == 0:
                 self._obj("yarnball", x + 140, h - 70)
-        super().flat(length, _busy=list(_busy) + [px for px, _ in pumpkins] + list(spiders) + list(ghosts), **kw)
+        super().flat(length, _busy=list(_busy) + [px for px, _ in pumpkins] + list(spiders) + list(ghosts) + list(books), **kw)
 
     def chandeliers(self, n, period=4.8):
         """A wide soup pit crossed on n CHANDELIERS swinging against each other: the first comes in close to
@@ -104,6 +111,8 @@ def demo(outdoors):
         L.flat(900)
         L.chandeliers(3)
         L.flat(1900, ghosts=[800])
+        L.gap(240)
+        L.flat(2300, books=[1200, 1800])
         L.gap(240)
     L.flat(1200, mushroom=600)
     L.sky_route(3000, coins=7)

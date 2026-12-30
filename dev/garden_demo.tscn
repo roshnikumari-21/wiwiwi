@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/spider.tscn" id="30_spider"]
 [ext_resource type="PackedScene" path="res://scenes/objects/chandelier.tscn" id="31_chandelier"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/shy_ghost.tscn" id="32_ghost"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/haunted_book.tscn" id="33_book"]
 
 [node name="LevelW10_00" instance=ExtResource("1_base")]
 level_id = "w10_00"
