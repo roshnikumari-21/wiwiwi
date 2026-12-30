@@ -35,6 +35,7 @@
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/haunted_book.tscn" id="33_book"]
 [ext_resource type="PackedScene" path="res://scenes/objects/magic_mirror.tscn" id="34_mirror"]
 [ext_resource type="PackedScene" path="res://scenes/objects/ghost_board.tscn" id="35_board"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/giant_ghost.tscn" id="36_giant"]
 
 [node name="LevelW10_00" instance=ExtResource("1_base")]
 level_id = "w10_00"

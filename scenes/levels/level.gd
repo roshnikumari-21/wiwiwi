@@ -244,6 +244,7 @@ func _first_key(node: Node) -> String:
 		"haunted_book": return "FIRST_BOOK"
 		"magic_mirror": return "FIRST_MIRROR"
 		"ghost_board": return "FIRST_BOARD"
+		"giant_ghost": return "FIRST_CHASE"
 		"ember_hopper": return "FIRST_EMBER"
 		"black_hole": return "FIRST_BLACK_HOLE"
 		"saucer": return "FIRST_SAUCER"

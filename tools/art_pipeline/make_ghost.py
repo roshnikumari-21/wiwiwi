@@ -2,6 +2,7 @@
 hiding its face, giggling (facing left). Only the ghosts, without the little motion marks round them; all on
 one canvas, 150 px wide. (The last two, waving and in a party hat, are for the ending.)
 Writes assets/art/enemies/ghost/ghost_<float_0|float_1|hide|giggle>.png
+and the GIANT ghost of the chase, the same drawings at their full size: big_<run|hide|wave>.png
 Run: python tools/art_pipeline/make_ghost.py
 """
 from PIL import Image
@@ -31,6 +32,13 @@ def main():
         img.alpha_composite(p, (w - p.width - 2, h - p.height - 2))
         img.save(out / f"ghost_{name}.png", optimize=True)
         print(name, p.size, "on", img.size)
+    full = [to_image(cut(sheet, big[i])) for i in (0, 2, 4)]
+    w, h = max(p.width for p in full) + 4, max(p.height for p in full) + 4
+    for name, p in zip(["run", "hide", "wave"], full):
+        img = Image.new("RGBA", (w, h))
+        img.alpha_composite(p, (w - p.width - 2, h - p.height - 2))
+        img.save(out / f"big_{name}.png", optimize=True)
+        print("big", name, p.size, "on", img.size)
 
 
 if __name__ == "__main__":

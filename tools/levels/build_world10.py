@@ -28,6 +28,7 @@ class ManorLevel(NightLevel):
     RES["book"] = ("PackedScene", "res://scenes/actors/enemies/haunted_book.tscn")
     RES["mirror"] = ("PackedScene", "res://scenes/objects/magic_mirror.tscn")
     RES["board"] = ("PackedScene", "res://scenes/objects/ghost_board.tscn")
+    RES["giant"] = ("PackedScene", "res://scenes/actors/enemies/giant_ghost.tscn")
 
     SPLIT_ROOM = 500   # px of flat floor each side of a pumpkin slime, for its two halves
 
@@ -98,6 +99,17 @@ class ManorLevel(NightLevel):
             self.coins((cx, self.h - up - 110))
         self.x += width
 
+    def chase_begin(self):
+        """THE GIANT GHOST CHASE: from here to chase_end() a huge ghost floats after her. A flag at most
+        900 px before; only pieces she can keep running through, tired too (gaps, falling rows, slimes; NO spikes: a cat with
+        no milk left can't jump over them)."""
+        self._chase = (self.x, self.h)
+
+    def chase_end(self, speed=400.0):
+        assert speed <= 430
+        x0, h0 = self._chase
+        self._obj("giant", x0, h0, width=float(self.x - x0), speed=float(speed))
+
     def new_link(self):
         self._links = getattr(self, "_links", -1) + 1
         return self._links
@@ -165,6 +177,18 @@ def demo(outdoors):
         L.floorboards((0, 0, 0, 0))
         L.flat(700)
         L.floorboards((0, 120, 240, 120, 0), beat=3.6)
+        L.flat(800, flag=300, milk=550)
+        L.chase_begin()
+        L.flat(1300, slimes=[(900, 60)])
+        L.gap(240)
+        L.flat(900)
+        L.gap(260)
+        L.flat(700)
+        L.falling_row(3)
+        L.flat(1100, slimes=[(600, 60)])
+        L.gap(240)
+        L.flat(700)
+        L.chase_end()
     L.flat(1200, mushroom=600)
     L.sky_route(3000, coins=7)
     L.finish(900)

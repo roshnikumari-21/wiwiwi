@@ -8,5 +8,5 @@ part() {
 	APPDATA="$(cygpath -w "$T/$n")" timeout 170 "$G" --headless --fixed-fps 60 --path . --script res://dev/m18_manor_test.gd -- "$@" > "$T/$n.log" 2>&1
 	echo "== $* (exit $?): $(grep -c -a '^ok' "$T/$n.log") ok"; grep -a -E "^FAIL|^      [a-z]|^RESULT|SCRIPT ERROR" "$T/$n.log"
 }
-part a looks pumpkins & part b spiders chandeliers mirrors & part c ghosts books & part d boards & wait
+part a looks pumpkins & part b spiders chandeliers mirrors & part c ghosts books & part d boards chase & wait
 rm -rf "$T"

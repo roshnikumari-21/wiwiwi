@@ -18,8 +18,10 @@ extends SceneTree
 ## play-throughs: up to the secret room for the Golden Yarn and back; up the mirror cliff, tired too.
 ## Ghost floorboards: two teams taking turns, a flicker first, she falls through a gone one, neighbours share
 ## a moment; play-throughs across a row and up and down a stair of them, fresh and tired, 6 moments each.
+## The giant ghost chase: peeks in first, reaches a cat who stands still, then waits again; slower when she's
+## tired; yarn stops it for a moment; play-through of the whole hallway, fresh and tired; it waves and goes.
 ## Run: godot --headless --path . --fixed-fps 60 --script res://dev/m18_manor_test.gd
-## (only some parts: add  -- looks pumpkins spiders chandeliers ghosts books mirrors boards ; dev/fast_manor.sh runs them side by side)
+## (only some parts: add  -- looks pumpkins spiders chandeliers ghosts books mirrors boards chase ; dev/fast_manor.sh runs them side by side)
 
 var _fails := 0
 
@@ -90,6 +92,8 @@ func _run() -> void:
 		await _books(hurts)
 	if only.is_empty() or "boards" in only:
 		await _boards(hurts, soups)
+	if only.is_empty() or "chase" in only:
+		await _chase(hurts, soups)
 	if only.is_empty() or "mirrors" in only:
 		await _mirrors(hurts)
 	DirAccess.remove_absolute("user://manor_test.cfg")
@@ -749,6 +753,107 @@ func _hop_onto(player, x: float) -> void:
 	Input.action_release("move_right")
 	Input.action_release("jump")
 	await _frames(4)
+
+func _chase(hurts: Array, soups: Array) -> void:
+	var G = load("res://scenes/actors/enemies/giant_ghost.gd")
+	var level = await _fresh("manor")
+	var cat = level.player
+	var g = _all("giant_ghost.tscn")[0]
+	await _frames(60)
+	cat.global_position = g.global_position + Vector2(-200, -4)
+	cat.velocity = Vector2.ZERO
+	await _frames(30)
+	_check("chase: it waits until she starts the hallway", g.state == G.State.WAIT and not g._ghost.visible, g.state)
+	var h0: int = hurts[0]
+	cat.global_position = g.global_position + Vector2(150, -4)
+	await _frames(80)
+	_check("chase: first it only peeks in, far behind", g.state == G.State.WARN and g._ghost.visible and g.edge < cat.global_position.x - 420.0 and hurts[0] == h0, [g.state, g.edge])
+	var n := 0
+	while hurts[0] == h0 and n < 400:
+		await physics_frame
+		n += 1
+	_check("chase: standing still, its hug reaches her after a fair while", hurts[0] == h0 + 1 and n > 60, [hurts[0] - h0, n])
+	await _frames(220)
+	_check("chase: then she's back and it waits again, one heart lost", hurts[0] == h0 + 1 and g.state == G.State.WAIT and not g._ghost.visible, [hurts[0] - h0, g.state])
+	# yarn: she turns and throws
+	cat.global_position = g.global_position + Vector2(300, -4)
+	cat.velocity = Vector2.ZERO
+	await _frames(110)
+	var ball = load("res://scenes/objects/yarn_ball.tscn").instantiate()
+	ball.dir = -1.0
+	ball.position = cat.global_position + Vector2(-40, -60)
+	level.get_node("Objects").add_child(ball)
+	n = 0
+	while g.state != G.State.SHY and n < 60:
+		await physics_frame
+		n += 1
+	var at: float = g.edge
+	await _frames(60)
+	_check("chase: yarn makes it hide its face and stop a moment", g.state == G.State.SHY and absf(g.edge - at) < 2.0, [g.state, g.edge - at])
+	await _frames(50)
+	_check("chase: then it comes on again", g.state == G.State.CHASE, g.state)
+	for tired in [false, true]:
+		level = await _fresh("manor")
+		cat = level.player
+		g = _all("giant_ghost.tscn")[0]
+		root.get_node("GameState").hearts = 3
+		for s in _all("slime.tscn"):
+			if s.global_position.x > g.global_position.x - 300.0:
+				s.queue_free()
+		await _frames(80)
+		h0 = hurts[0] + soups[0]
+		cat.energy = 0.001 if tired else 1.0
+		cat.global_position = g.global_position + Vector2(-60, -4)
+		cat.velocity = Vector2.ZERO
+		var near := [INF]
+		var ok := await _run_hall(cat, g, func():
+			if g.active:
+				near[0] = minf(near[0], cat.global_position.x - g.edge))
+		_check("chase: play-through of the whole hallway, %s: no heart lost" % ("tired" if tired else "fresh"), ok and hurts[0] + soups[0] == h0, [cat.global_position, hurts[0] + soups[0] - h0])
+		_check("chase: and it was after her the whole way, %s" % ("tired" if tired else "fresh"), near[0] > 0.0 and near[0] < 500.0, near)
+		await _frames(20)
+		_check("chase: at the end it waves goodbye", g.state == G.State.AWAY and g._ghost.texture == G.WAVE, g.state)
+		await _frames(130)
+		_check("chase: and it's gone", g.state == G.State.DONE and not g._ghost.visible, g.state)
+
+## Run right to the chase's end: jump at each edge, steering onto the next piece.
+func _run_hall(cat, g, each: Callable) -> bool:
+	var x1: float = g.global_position.x + g.width
+	var tops := []   # [from x, to x]
+	for b in current_scene.get_node("Terrain").get_children():
+		if b.size.x > 200.0 and not b.one_way:
+			tops.append([b.global_position.x, b.global_position.x + b.size.x])
+	for f in _all("falling_platform.tscn"):
+		tops.append([f.global_position.x - f.width * 0.5, f.global_position.x + f.width * 0.5])
+	tops.sort_custom(func(a, b): return a[0] < b[0])
+	var hold := 0
+	var aim := INF
+	for i in 2400:
+		each.call()
+		if cat.global_position.x > x1 + 60.0:
+			Input.action_release("move_right")
+			Input.action_release("jump")
+			return true
+		var x: float = cat.global_position.x
+		hold -= 1
+		if hold == 0:
+			Input.action_release("jump")
+		if cat.is_on_floor() and hold < 18:
+			aim = INF
+			for k in tops.size() - 1:
+				if x >= tops[k][0] - 30.0 and x <= tops[k][1] + 30.0 and x > tops[k][1] - 18.0 and tops[k + 1][0] > tops[k][1] + 10.0:
+					aim = minf(tops[k + 1][0] + 130.0, (tops[k + 1][0] + tops[k + 1][1]) * 0.5)
+			if aim < INF:
+				Input.action_press("jump")
+				hold = 25
+		if x < aim:
+			Input.action_press("move_right")
+		else:
+			Input.action_release("move_right")
+		await physics_frame
+	Input.action_release("move_right")
+	Input.action_release("jump")
+	return false
 
 func _fresh(look := "garden"):
 	change_scene_to_file("res://dev/%s_demo.tscn" % look)

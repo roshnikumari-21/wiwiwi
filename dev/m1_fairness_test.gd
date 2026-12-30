@@ -188,6 +188,18 @@ func _audit(level: Node) -> Array[String]:
 					and obj.global_position.x < b.global_position.x + b.size.x + 40.0 and absf(obj.global_position.y - b.global_position.y) < 5.0:
 				problems.append("spikes %s sit on quicksand %s" % [obj.name, b.name])
 	hazards.sort_custom(func(a, b): return a[0].x < b[0].x)
+	for obj in level.get_node("Objects").get_children():   # the giant ghost chase: a flag just before, nothing in it that makes her wait
+		if obj.scene_file_path.ends_with("giant_ghost.tscn"):
+			var from: float = obj.global_position.x
+			if obj.speed > 430.0:
+				problems.append("%s is too fast (%d)" % [obj.name, int(obj.speed)])
+			if not level.get_node("Objects").get_children().any(func(o): return o.scene_file_path.ends_with("checkpoint.tscn") and o.global_position.x < from and o.global_position.x > from - 900.0):
+				problems.append("%s at x %d has no flag in the 900 px before it" % [obj.name, int(from)])
+			for o in level.get_node("Objects").get_children():
+				var kind: String = o.scene_file_path.get_file().get_basename()
+				if kind in ["chandelier", "ghost_board", "crusher", "switch_gate", "gate", "shy_ghost", "haunted_book", "spider", "conveyor", "moving_platform", "magic_mirror", "checkpoint", "guardian", "spikes"] \
+						and o.global_position.x > from and o.global_position.x < from + obj.width:
+					problems.append("%s at x %d is inside the ghost chase (she'd have to wait, or can't pass it tired)" % [o.name, int(o.global_position.x)])
 	for obj in level.get_node("Objects").get_children():   # magic mirrors: in pairs, on a floor, nothing harmful where she steps out
 		if obj.scene_file_path.ends_with("magic_mirror.tscn"):
 			var same: Array = level.get_tree().get_nodes_in_group("magic_mirrors").filter(func(m): return m.link == obj.link and level.is_ancestor_of(m))
