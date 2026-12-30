@@ -54,6 +54,7 @@ func _run() -> void:
 
 ## Finds each crossing in the level and tries it, each in a freshly loaded level (full hearts).
 func _crossings(data) -> void:
+	await _mirror_trips(data)
 	var id: String = data.id
 	var probe = await _load(data.scene_path)
 	var waters := []
@@ -1503,6 +1504,32 @@ func _steer(player, x: float) -> void:
 	else:
 		Input.action_release("move_right")
 		Input.action_release("move_left")
+
+## World 10: every magic mirror: jump into it, step out of its pair standing on the floor, no heart lost.
+func _mirror_trips(data) -> void:
+	var probe = await _load(data.scene_path)
+	var names: Array = probe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("magic_mirror.tscn")).map(func(o): return String(o.name))
+	if names.is_empty():
+		probe.queue_free()
+		await _frames(2)
+		return
+	var gs = root.get_node("GameState")
+	var player = probe.get_node("Player")
+	await _frames(80)
+	gs.hearts = 3
+	for m_name in names:
+		var m = probe.get_node("Objects/" + m_name)
+		var to = m.partner()
+		await _place(player, m.global_position + Vector2(0, -2))
+		await _frames(60)
+		Input.action_press("jump")
+		await _frames(12)
+		Input.action_release("jump")
+		await _frames(60)
+		_check("%s: the mirror at x %d takes her to its pair at x %d, no heart lost" % [data.id, int(m.global_position.x), int(to.global_position.x)],
+			player.is_on_floor() and player.global_position.distance_to(to.global_position) < 30.0 and gs.hearts == 3, [player.global_position, gs.hearts])
+	probe.queue_free()
+	await _frames(2)
 
 ## A full jump to the right, steering like a player: let go of the arrow once she's above x.
 func _hop_onto(player, x: float) -> void:

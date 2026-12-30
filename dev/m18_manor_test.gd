@@ -14,7 +14,10 @@ extends SceneTree
 ## leave their room, go home; yarn makes them vanish and come back; play-through: over it and on, 6 moments.
 ## Haunted books: rattle first (harmless), fly straight at one height and speed, go home and sleep; hurt on
 ## the ground, stomp and yarn work; play-throughs past two of them: jump over, and land on them.
+## Magic mirrors: walking past one does nothing, jumping in takes her to its pair (and back), standing safe;
+## play-throughs: up to the secret room for the Golden Yarn and back; up the mirror cliff, tired too.
 ## Run: godot --headless --path . --fixed-fps 60 --script res://dev/m18_manor_test.gd
+## (only some parts: add  -- looks pumpkins spiders chandeliers ghosts books mirrors ; dev/fast_manor.sh runs them side by side)
 
 var _fails := 0
 
@@ -30,7 +33,8 @@ func _run() -> void:
 	var soups := [0]
 	root.get_node("Events").player_hurt.connect(func(): hurts[0] += 1)
 	root.get_node("Events").player_fell_in_water.connect(func(): soups[0] += 1)
-	for look in [["garden", "GardenBackground"], ["manor", "ManorBackground"]]:
+	var only := OS.get_cmdline_user_args()
+	for look in ([["garden", "GardenBackground"], ["manor", "ManorBackground"]] if only.is_empty() or "looks" in only else []):
 		var t: String = look[0]
 		change_scene_to_file("res://dev/%s_demo.tscn" % t)
 		for i in 10:
@@ -72,11 +76,18 @@ func _run() -> void:
 		await _frames(30)
 		_check(t + ": falling in the soup costs a heart", soups[0] == s0 + 1, soups[0] - s0)
 		await create_timer(2.0).timeout
-	await _pumpkins(hurts)
-	await _spiders(hurts)
-	await _chandeliers(hurts, soups)
-	await _ghosts(hurts)
-	await _books(hurts)
+	if only.is_empty() or "pumpkins" in only:
+		await _pumpkins(hurts)
+	if only.is_empty() or "spiders" in only:
+		await _spiders(hurts)
+	if only.is_empty() or "chandeliers" in only:
+		await _chandeliers(hurts, soups)
+	if only.is_empty() or "ghosts" in only:
+		await _ghosts(hurts)
+	if only.is_empty() or "books" in only:
+		await _books(hurts)
+	if only.is_empty() or "mirrors" in only:
+		await _mirrors(hurts)
 	DirAccess.remove_absolute("user://manor_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)
@@ -549,6 +560,87 @@ func _books(hurts: Array) -> void:
 			else:
 				print("      books, %s, %d: hurt %d, stomps %d, x %d of %d" % [how, k, hurts[0] - h0, stomps[0] - n, cat.global_position.x, goal])
 		_check("book: play-through past two, %s: 6 of 6 clean" % how, clean == 6, clean)
+
+func _mirrors(hurts: Array) -> void:
+	var level = await _fresh("manor")
+	var cat = level.player
+	var ms := _all("magic_mirror.tscn")
+	_check("mirror: a room pair and a cliff pair", ms.size() == 4 and ms[0].partner() == ms[1] and ms[2].partner() == ms[3], ms.size())
+	await _frames(90)
+	var h0: int = hurts[0]
+	cat.global_position = ms[0].global_position + Vector2(-200, -2)
+	cat.velocity = Vector2.ZERO
+	Input.action_press("move_right")
+	await _frames(45)
+	Input.action_release("move_right")
+	await _frames(10)
+	_check("mirror: walking past it does nothing", cat.global_position.x > ms[0].global_position.x + 60.0 and cat.global_position.y > 800.0, cat.global_position)
+	# jump in from the side, like a player; up to the secret room
+	await _jump_into(cat, ms[0])
+	_check("mirror: jumping in takes her to the secret room", _at_mirror(cat, ms[1]), cat.global_position)
+	await _frames(100)
+	_check("mirror: she stays there, seen and free to move", _at_mirror(cat, ms[1]) and cat.modulate.a > 0.99 and not cat.frozen and cat.is_physics_processing(), cat.global_position)
+	Input.action_press("move_right")   # along the shelf to the Golden Yarn
+	for i in 200:
+		await physics_frame
+		if cat.global_position.x > ms[1].global_position.x + 780.0:
+			break
+	Input.action_release("move_right")
+	Input.action_press("jump")
+	await _frames(20)
+	Input.action_release("jump")
+	await _frames(50)
+	_check("mirror: the Golden Yarn up there can be reached", root.get_node("GameState").has_yarn, cat.global_position)
+	await _jump_into(cat, ms[1])
+	_check("mirror: and the mirror leads back down", _at_mirror(cat, ms[0]), cat.global_position)
+	# off the end of the shelf: she lands safely below
+	await _frames(60)
+	await _jump_into(cat, ms[0])
+	Input.action_press("move_right")
+	for i in 400:
+		await physics_frame
+		if cat.global_position.y > 890.0:
+			break
+	Input.action_release("move_right")
+	await _frames(20)
+	_check("mirror: hopping off the shelf lands her below, unhurt", cat.is_on_floor() and cat.global_position.y > 890.0 and hurts[0] == h0, cat.global_position)
+	for tired in [false, true]:
+		level = await _fresh("manor")
+		cat = level.player
+		ms = _all("magic_mirror.tscn")
+		await _frames(90)
+		if tired:
+			cat.energy = 0.02
+		cat.global_position = ms[2].global_position + Vector2(-380, -2)
+		cat.velocity = Vector2.ZERO
+		await _frames(10)
+		await _jump_into(cat, ms[2])
+		var up := _at_mirror(cat, ms[3])
+		Input.action_press("move_right")
+		await _frames(60)
+		Input.action_release("move_right")
+		_check("mirror: play-through up the mirror cliff, %s" % ("tired" if tired else "fresh"), up and cat.is_on_floor() and cat.global_position.y < 500.0 and hurts[0] == h0, cat.global_position)
+
+func _at_mirror(cat, m) -> bool:
+	return cat.is_on_floor() and cat.global_position.distance_to(m.global_position) < 30.0
+
+## Walk up to a mirror and jump into it.
+func _jump_into(cat, m) -> void:
+	for i in 400:
+		await physics_frame
+		var d: float = m.global_position.x - cat.global_position.x
+		if absf(d) < 150.0 and cat.is_on_floor():
+			break
+		_steer(cat, m.global_position.x)
+	Input.action_press("jump")
+	for i in 60:
+		_steer(cat, m.global_position.x)
+		await physics_frame
+		if cat.frozen:
+			break
+	_steer(cat, cat.global_position.x)
+	Input.action_release("jump")
+	await _frames(50)
 
 func _fresh(look := "garden"):
 	change_scene_to_file("res://dev/%s_demo.tscn" % look)

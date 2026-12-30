@@ -26,6 +26,7 @@ class ManorLevel(NightLevel):
     RES["chandelier"] = ("PackedScene", "res://scenes/objects/chandelier.tscn")
     RES["ghost"] = ("PackedScene", "res://scenes/actors/enemies/shy_ghost.tscn")
     RES["book"] = ("PackedScene", "res://scenes/actors/enemies/haunted_book.tscn")
+    RES["mirror"] = ("PackedScene", "res://scenes/objects/magic_mirror.tscn")
 
     SPLIT_ROOM = 500   # px of flat floor each side of a pumpkin slime, for its two halves
 
@@ -34,12 +35,13 @@ class ManorLevel(NightLevel):
         self.world, self.theme = 10, "garden" if outdoors else "manor"
         self._no_flyer = True   # no bats over the pits here
 
-    def flat(self, length, pumpkins=(), spiders=(), ghosts=(), books=(), _busy=(), **kw):
+    def flat(self, length, pumpkins=(), spiders=(), ghosts=(), books=(), mirrors=(), _busy=(), **kw):
         """pumpkins: (x, patrol) PUMPKIN SLIMES: hop along their path, split in two when squashed.
         spiders: x of SPIDERS: asleep up on their thread; when she's near it shakes, then they drop.
         ghosts: x of SHY GHOSTS: follow her while she looks away, hide their face while she looks. Each one's
         room is this whole flat piece, but for 250 px at each end.
-        books: x of HAUNTED BOOKS: rattle when she's near, then fly straight at her, up to 300 px from the ends."""
+        books: x of HAUNTED BOOKS: rattle when she's near, then fly straight at her, up to 300 px from the ends.
+        mirrors: (x, link) MAGIC MIRRORS: two with the same link (a number) are a pair; see mirror_room / mirror_cliff."""
         kw.pop("dark", None)   # the darker stretches belong to World 6 only
         x, h = self.x, self.h
         for px, patrol in pumpkins:
@@ -58,11 +60,13 @@ class ManorLevel(NightLevel):
             assert not (spiders or pumpkins or ghosts or kw.get("slimes") or kw.get("spikes")), "a flying book's floor has no other dangers"
             self._obj("book", x + bx, h, fly_left=float(min(bx - 300, 1000)), fly_right=float(max(min(length - bx - 300, 1000), 0)))
             self.coins((x + bx - 330, h - 200), (x + bx - 250, h - 230), (x + bx - 170, h - 200))
+        for mx, link in mirrors:
+            self._obj("mirror", x + mx, h, link=link)
         if (pumpkins or spiders or ghosts or books) and not getattr(self, "_finishing", False):   # yarn to throw, like the other enemies' stretches
             self._pumpkins = getattr(self, "_pumpkins", 0) + 1
             if self._pumpkins % 2 == 0:
                 self._obj("yarnball", x + 140, h - 70)
-        super().flat(length, _busy=list(_busy) + [px for px, _ in pumpkins] + list(spiders) + list(ghosts) + list(books), **kw)
+        super().flat(length, _busy=list(_busy) + [px for px, _ in pumpkins] + list(spiders) + list(ghosts) + list(books) + [mx for mx, _ in mirrors], **kw)
 
     def chandeliers(self, n, period=4.8):
         """A wide soup pit crossed on n CHANDELIERS swinging against each other: the first comes in close to
@@ -78,6 +82,32 @@ class ManorLevel(NightLevel):
             self._obj("chandelier", cx, self.h, swing=float(swing), period=float(period), phase=0.5 * (i % 2))
             self.coins((cx - 60, self.h - 130), (cx + 60, self.h - 130))
         self.x += width
+
+    def new_link(self):
+        self._links = getattr(self, "_links", -1) + 1
+        return self._links
+
+    def mirror_room(self, length, coins=6, yarn=False, **kw):
+        """A SECRET ROOM far up over this floor: a magic mirror down here (400 px in) leads up to a long
+        shelf with coins (and the Golden Yarn), its mirror leads back (or she hops off and lands below)."""
+        assert length >= 1800
+        x, h, link = self.x, self.h, self.new_link()
+        self.flat(length, mirrors=[(400, link)], **kw)
+        top = h - 1200
+        self.tags[len(self.blocks)] = f"Secret{link}"
+        self._block(x + 400, top, 1100, 40, True)
+        self._obj("mirror", x + 560, top, link=link)
+        self.coins(*[(x + 760 + i * 110, top - (70 if i % 2 else 150)) for i in range(coins)])
+        if yarn:
+            self._obj("yarn", x + 1420, top - 130)
+
+    def mirror_cliff(self, rise, length, **kw):
+        """A wall too high to jump: the mirror in front of it leads to the one on top."""
+        assert 260 <= rise <= 700
+        link = self.new_link()
+        self.flat(800, mirrors=[(450, link)])
+        self.h -= rise
+        self.flat(length, mirrors=[(260, link)], **kw)
 
     def _obj(self, kind, x, y, **props):
         if kind == "spikes":
@@ -114,6 +144,9 @@ def demo(outdoors):
         L.gap(240)
         L.flat(2300, books=[1200, 1800])
         L.gap(240)
+        L.mirror_room(1900, yarn=True)
+        L.mirror_cliff(450, 1000)
+        L.down(450, 900)
     L.flat(1200, mushroom=600)
     L.sky_route(3000, coins=7)
     L.finish(900)

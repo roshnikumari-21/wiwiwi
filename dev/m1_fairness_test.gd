@@ -188,6 +188,17 @@ func _audit(level: Node) -> Array[String]:
 					and obj.global_position.x < b.global_position.x + b.size.x + 40.0 and absf(obj.global_position.y - b.global_position.y) < 5.0:
 				problems.append("spikes %s sit on quicksand %s" % [obj.name, b.name])
 	hazards.sort_custom(func(a, b): return a[0].x < b[0].x)
+	for obj in level.get_node("Objects").get_children():   # magic mirrors: in pairs, on a floor, nothing harmful where she steps out
+		if obj.scene_file_path.ends_with("magic_mirror.tscn"):
+			var same: Array = level.get_tree().get_nodes_in_group("magic_mirrors").filter(func(m): return m.link == obj.link and level.is_ancestor_of(m))
+			if same.size() != 2:
+				problems.append("%s: %d mirrors with link %d (needs 2)" % [obj.name, same.size(), obj.link])
+			if not level.get_node("Terrain").get_children().any(func(b): return b is GroundBlock and absf(b.global_position.y - obj.global_position.y) < 2.0 \
+					and b.global_position.x < obj.global_position.x - 100.0 and b.global_position.x + b.size.x > obj.global_position.x + 100.0):
+				problems.append("%s at x %d doesn't stand on a floor (100 px each side)" % [obj.name, int(obj.global_position.x)])
+			for hz in hazards:
+				if absf(hz[1] - obj.global_position.y) < 5.0 and hz[0].y > obj.global_position.x - 250.0 and hz[0].x < obj.global_position.x + 250.0:
+					problems.append("%s is within 250 px of the mirror %s at x %d" % [hz[2], obj.name, int(obj.global_position.x)])
 	for obj in level.get_node("Objects").get_children():   # a flying book: nothing else to dodge along its flight
 		if obj.scene_file_path.ends_with("haunted_book.tscn"):
 			for hz in hazards:
@@ -301,6 +312,13 @@ func _path(level: Node) -> Array[String]:
 					meet = meet and hung[k].period == hung[k - 1].period and absf(fposmod(hung[k].phase - hung[k - 1].phase, 1.0) - 0.5) < 0.01
 				from = hung[k]._home.x + hung[k].swing + hung[k].DECK * 0.5
 			helped = meet and b.global_position.x - from <= 130.0
+		# A magic mirror (World 10) on this ground whose other mirror stands on top of the cliff.
+		for mir in level.get_node("Objects").get_children():
+			if mir.scene_file_path.ends_with("magic_mirror.tscn") and gap < 5.0 and mir.global_position.x < edge and mir.global_position.x > a.global_position.x \
+					and absf(mir.global_position.y - a.global_position.y) < 2.0:
+				var other = mir.partner()
+				if other and absf(other.global_position.y - b.global_position.y) < 2.0 and other.global_position.x > b.global_position.x and other.global_position.x < b.global_position.x + b.size.x:
+					helped = true
 		# A steam vent (World 7) just before a cliff: she floats up to its top and steers onto the cliff.
 		for st in steams:
 			var sx: float = st.global_position.x
