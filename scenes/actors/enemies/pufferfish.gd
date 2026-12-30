@@ -100,12 +100,11 @@ func _touch(cat: Player, mid: Vector2) -> void:
 		cat.velocity.y = -380.0   # a little bounce up off it
 		_bonk()
 
-## Hit by a thrown yarn ball: bonked (puffed up, the ball just bounces off its spikes).
+## Hit by a thrown yarn ball: bonked, small or puffed up (owners, 30 Dec 2026: it puffs up when she's near,
+## so the yarn must work then too).
 func hit_by_yarn() -> bool:
 	if state == State.BONKED:
 		return false
-	if state == State.PUFFED:
-		return true
 	_bonk()
 	return true
 

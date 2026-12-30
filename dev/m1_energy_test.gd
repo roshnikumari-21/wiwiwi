@@ -17,16 +17,16 @@ func _run() -> void:
 	var bar = level.get_node("Hud/SafeArea/Hud/Energy/Bar")
 	var bowl_sprite = level.get_node("Objects/MilkBowl/Sprite")
 	await _frames(3)
-	_check("starts at 40 %", is_equal_approx(player.energy, 0.4), player.energy)
-	_check("HUD bar shows it", is_equal_approx(bar.value, 0.4), bar.value)
+	_check("starts with a full bowl", is_equal_approx(player.energy, 1.0), player.energy)
+	_check("HUD bar shows it", is_equal_approx(bar.value, 1.0), bar.value)
 
 	await _frames(60)
-	_check("standing still costs nothing", is_equal_approx(player.energy, 0.4), player.energy)
+	_check("standing still costs nothing", is_equal_approx(player.energy, 1.0), player.energy)
 
 	Input.action_press("move_right")
 	await _frames(60)
 	Input.action_release("move_right")
-	var used: float = 0.4 - player.energy
+	var used: float = 1.0 - player.energy
 	_check("1 s of running uses about 1/35", used > 0.022 and used < 0.032, used)
 
 	# Out of energy: slower, slower legs, sleepy when standing.

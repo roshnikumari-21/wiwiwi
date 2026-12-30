@@ -158,7 +158,7 @@ class SnowLevel(ForestLevel):
 
 def level_1():
     L = SnowLevel(1, "Snowy Start", 0.8)   # meet slippery ice, gently: short ice, always snow to stop on
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(300, 420))
+    L.opening()
     L.ice(900, coins=(200, 400, 600))                      # first ice: short, nothing on it
     L.flat(1300, slimes=[(700, 80)], flag=150)
     L.gap(220)
@@ -177,7 +177,7 @@ def level_1():
 
 def level_2():
     L = SnowLevel(2, "Penguin Parade", 0.7)   # meet the sliding penguins: one at a time, then pairs
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(300, 420))
+    L.opening()
     L.flat(1600, penguins=[(900, 200)])                    # the first penguin: watch it waddle, warn, slide
     L.gap(220)
     L.flat(1500, slimes=[(700, 80)], flag=150)
@@ -196,7 +196,7 @@ def level_2():
 
 def level_3():
     L = SnowLevel(3, "Frozen Lake", 0.7)   # out across the lake: floes, bobbing floes and thin ice, island to island
-    L.flat(1300, crates=[(700, 200, 2, False)], coins=(300, 420, 540))
+    L.opening()
     L.thin_ice(2)                                        # meet thin ice: it cracks when she lands, so keep going
     L.flat(1200, slimes=[(700, 80)], flag=150)
     L.planks(2)                                          # drifting floes
@@ -220,7 +220,7 @@ def level_3():
 
 def level_4():
     L = SnowLevel(4, "Slippery Slopes", 0.7)   # up the mountain on snowy steps, slide down icy terraces
-    L.flat(1200, crates=[(650, 200, 2, False)], coins=(300, 420))
+    L.opening()
     L.ice_hill(2, 150, 900, coins=(250, 450, 650))       # a small icy hilltop
     L.flat(1200, slimes=[(600, 80)], flag=150, milk=1000)
     L.slope(2, 150, 900)                                 # the first slope: three icy terraces down
@@ -261,7 +261,7 @@ def level_5():
 
 def level_6():
     L = SnowLevel(6, "Glacier Climb", 0.7)   # up three glaciers (each taller), across their icy tops, slide down
-    L.flat(1300, crates=[(650, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.tree_climb(360, 900, coins=(300, 450, 600))        # the first glacier: a short climb
     L.ice_descent(2, 180, 500)                           # ...and down its icy terraces
     L.flat(1300, penguins=[(700, 150)], flag=150)
@@ -285,7 +285,7 @@ def level_6():
 
 def level_7():
     L = SnowLevel(7, "Icicle Bridge", 0.7)   # falling icicles under icy arches, narrow ledges over icy rivers
-    L.flat(1300, crates=[(650, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.icicle_arch(2200, icicles=[(1, 0, 0), (2, 0, 0.6)], coins=5)        # meet the icicles: each drops once
     L.flat(1200, slimes=[(700, 80)], flag=150)
     L.ledge_hop(3)                                                        # the first icy river: 3 ledges
@@ -310,7 +310,7 @@ def level_7():
 
 def level_8():
     L = SnowLevel(8, "Snowman Hill", 0.7)   # the grand tour: every World 4 idea, one after another, at full strength
-    L.flat(1200, crates=[(650, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.hill(2, 150, 1000, penguins=[(550, 150)])           # a penguin on the hilltop
     L.ledge_hop(3)
     L.flat(1100, slimes=[(600, 80)], flag=150)
@@ -337,7 +337,7 @@ def level_8():
 def level_9():
     L = SnowLevel(9, "Aurora Pass", 0.65)   # the hardest: at night under the aurora, heavy snow, fewer rests
     L.level_props["sky"] = "aurora"
-    L.flat(1200, crates=[(650, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.ledge_hop(4)
     L.flat(450, milk=200)                                # one small island...
     L.thin_ice(3)                                        # ...then straight onto thin ice
@@ -367,7 +367,7 @@ def level_10():
     # owners, 28 Dec 2026: the finale is the world's FINAL EXAM — the hardest and longest, everything at full
     # strength, two guardians (the final one tougher), and still the walk home and the hug at the very end
     L = SnowLevel(10, "Cozy Cabin", 0.65)
-    L.flat(1200, crates=[(650, 200, 3, False)], coins=(330, 450))
+    L.opening(prize=3)
     L.ledge_hop(4)
     L.flat(450, milk=200)
     L.thin_ice(3)

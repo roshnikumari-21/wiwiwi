@@ -60,6 +60,57 @@ class ForestLevel(Level):
         for i in range(steps):
             self.down(step, 320 if i < steps - 1 else 400)
 
+    def opening(self, prize=2, **kw):
+        """The first stretch of a level, a different one each time (owners, 30 Dec 2026: "the starting part is
+        looking exactly same"): ten openings, dealt out so that neighbouring levels, and the same level of the
+        next world, never match. Always a safe first 420 px, and room at the end before what follows.
+        prize: coins in its best crate; kw goes to its first flat()."""
+        lift = 260 if self.world == 8 else 200        # (low gravity: she jumps higher)
+        n = (self.number - 1 + 3 * (self.world - 4)) % 10
+        was, self._finishing = getattr(self, "_finishing", False), True   # (no extra flyers or yarn balls here)
+        counts = {k: getattr(self, k, 0) for k in ("_armed", "_slimy", "_gaps")}
+        x, h = self.x, self.h
+        air = lambda *pts: self.coins(*[(x + cx, h - up) for cx, up in pts])
+        if n == 0:      # a rainbow of coins, then a slime
+            air((420, 90), (510, 180), (610, 245), (720, 270), (830, 245), (930, 180), (1020, 90))
+            self.flat(1800, slimes=[(1280, 60)], **kw)
+        elif n == 1:    # three slimes in a row
+            self.flat(2350, slimes=[(680, 50), (1200, 50), (1720, 50)], coins=(330, 450), **kw)
+        elif n == 2:    # a row of three boxes, the best in the middle, then a slime
+            self.flat(1800, crates=[(560, lift, 1, False), (664, lift, prize, False), (768, lift, 1, False)], slimes=[(1250, 60)], **kw)
+        elif n == 3:    # over a little hill, a slime on top, coins above
+            self.flat(600, coins=(330, 450), **kw)
+            top = self.x + 640
+            self.hill(2, 150, 800, slimes=[(420, 60)])
+            self.coins(*[(top + 180 + i * 120, h - 300 - up) for i, up in enumerate((90, 200, 0, 200, 90)) if up])
+        elif n == 4:    # a long wave of coins, two slimes under it
+            air(*[(420 + i * 130, (90, 180, 250, 180, 90)[i % 5]) for i in range(10)])
+            self.flat(2000, slimes=[(810, 50), (1420, 50)], **kw)
+        elif n == 5 and self.world == 9:   # (no deadly pond right before a sea to swim in:) coins climbing twice, slimes between
+            air(*[(x0 + i * 100, 90 + i * 60) for x0 in (430, 1230) for i in range(4)])
+            self.flat(2100, slimes=[(980, 50), (1680, 50)], **kw)
+        elif n == 5:    # hop a little pit, a slime on the far side
+            self.flat(900, coins=(330, 450, 570), **kw)
+            self.gap(200)
+            self.flat(1200, slimes=[(600, 60)], coins=(330,))
+        elif n == 6:    # up two steps to a box, and down again
+            self.flat(560, coins=(330, 450), **kw)
+            self.up(150, 420, coins=(210,))
+            self.up(150, 900, crates=[(450, lift, prize, False)])
+            self.down(150, 420, coins=(210,))
+            self.down(150, 700)
+        elif n == 7:    # three towers of coins with slimes between
+            air(*[(cx, up) for cx in (450, 920, 1400) for up in (80, 170, 260)])
+            self.flat(1950, slimes=[(680, 40), (1170, 40)], **kw)
+        elif n == 8:    # a box, a slime, another box
+            self.flat(1900, crates=[(560, lift, 1, False), (1240, lift, prize, False)], slimes=[(900, 60)], coins=(330,), **kw)
+        else:           # a big V of coins, a slime at either side of it
+            air((560, 270), (660, 180), (760, 90), (860, 180), (960, 270))
+            self.flat(2200, slimes=[(1150, 40), (1650, 40)], coins=(330, 440), **kw)
+        self._finishing = was
+        for k, v in counts.items():   # Worlds 6+ deal out flyers and yarn balls by counting: as if this was one plain stretch
+            setattr(self, k, v + (k != "_gaps"))
+
     def canopy(self, length, low=None, coins=4, yarn=False):
         """Two routes over `length` px: the floor (hazards from `low`, a dict of flat() options) and
         walkways HIGH px up, reached by two steps at the start, with `coins` coins (+ the yarn)."""

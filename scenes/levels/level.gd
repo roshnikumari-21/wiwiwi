@@ -7,7 +7,6 @@ extends Node2D
 @export var level_id: String = ""            ## must match an id in the level catalog
 @export var extra_sky: float = 700.0         ## how far the camera may look above the highest ground
 @export var fall_margin: float = 400.0       ## falling this far below the lowest ground = fell in a pit
-@export_range(0.0, 1.0) var start_energy: float = 1.0  ## the cat's energy at the start (lower = milk matters sooner)
 ## The world's look and music. The ground blocks carry the same theme (they're built in the editor).
 @export_enum("meadow", "town", "forest", "snow", "sand", "night", "volcano", "space", "ocean") var theme: String = "meadow"
 ## A special sky for one level: "aurora" = World 4's night with the northern lights and heavy snowfall;
@@ -121,7 +120,7 @@ func _ready() -> void:
 	if gravity < 1.0:
 		player.set_low_gravity(gravity)
 	player.energy_seconds *= stamina
-	player.energy = start_energy
+	player.energy = 1.0   # always a full bowl at the start (owners, 30 Dec 2026)
 	Events.energy_changed.emit(player.energy)
 	_respawn()
 

@@ -38,7 +38,6 @@
 
 [node name="LevelW8_00" instance=ExtResource("1_base")]
 level_id = "w8_00"
-start_energy = 0.8
 theme = "space"
 gravity = 0.62
 stamina = 1.35

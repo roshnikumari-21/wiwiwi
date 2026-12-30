@@ -386,7 +386,7 @@ def demo():
 def level_1():
     # owners, 29 Dec 2026: the whole level is the sea — dive in from the island, swim to the home island
     L = OceanLevel(1, "Sandy Shore", 0.8)
-    L.flat(1600, crates=[(800, 200, 2, False)], coins=(330, 450))   # the start island, on the beach
+    L.opening()   # the start island, on the beach
     L.sea_begin()                                         # TWIST: into the sea
     L.sea(1800, depth=420, coins=((400, 160), (800, 220), (1200, 160)))   # shallow first
     L.sea(1500, depth=520, coins=((500, 250), (1000, 300)))
@@ -425,7 +425,7 @@ def level_1():
 
 def level_2():
     L = OceanLevel(2, "Shallow Reef", 0.8)   # the reef close up: coral walls to swim over, coral arches to dive under
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.sea_begin()
     L.sea(1600, depth=480, coins=((400, 200), (900, 250), (1300, 200)))
     L.sea_wall(300, gap=250)
@@ -476,7 +476,7 @@ def level_2():
 
 def level_3():
     L = OceanLevel(3, "Bubble Streams", 0.8)   # bubble streams everywhere: lifts up to high reefs, air on the way
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.sea_begin()
     L.sea(1500, depth=520, coins=((400, 250), (1000, 250)), streams=(800,))
     L.sea_lift(1500, up=260, coins=3)                     # TWIST: a bubble stream out of the water, to a reef
@@ -521,7 +521,7 @@ def level_3():
 
 def level_4():
     L = OceanLevel(4, "Jelly Garden", 0.75)   # a garden of jellyfish drifting up and down: wait for the gap
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.sea_begin()
     L.sea(1600, depth=520, coins=((400, 250), (1200, 250)))
     L.sea(1500, depth=560, jellies=((800, 0),), coins=((400, 300), (1200, 300)))   # TWIST: the first jellyfish
@@ -562,7 +562,7 @@ def level_4():
 
 def level_5():
     L = OceanLevel(5, "Puffer Cove", 0.75)   # the pufferfish's cove: they puff up when she comes near — wait, then pass
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.sea_begin()
     L.sea(1600, depth=520, coins=((400, 250), (800, 300), (1200, 250)))
     L.sea(1800, depth=560, puffers=((1000, 150),), coins=((400, 300), (1500, 300)))   # TWIST: the first pufferfish
@@ -598,7 +598,7 @@ def level_5():
 def level_6():
     L = OceanLevel(6, "Kelp Forest", 0.75)   # currents through the tall kelp: ride the good ones, find the way round the others
     K = 260
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.sea_begin()
     L.sea(1600, depth=560, coins=((400, 250), (800, 300), (1200, 250)), kelp=K)
     L.sea(2000, depth=600, kelp=K, currents=((400, 1300, 120, 220, 260),), coins=((700, 230), (1000, 230), (1300, 230)))   # TWIST: the first current carries her on
@@ -633,7 +633,7 @@ def level_6():
 
 def level_7():
     L = OceanLevel(7, "Shipwreck", 0.75)   # the sunken ship: falling anchors, clam gates and driftwood
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.sea_begin()
     L.sea(1700, depth=600, rafts=(1000,), coins=((400, 250), (700, 350)))                    # TWIST: the first raft
     L.sea(2000, depth=640, ships=(1000,), coins=((600, 400), (1000, 470), (1400, 400)))       # the ship comes into view
@@ -666,7 +666,7 @@ def level_7():
 def level_8():
     L = OceanLevel(8, "The Current", 0.7)   # the big current rides: the sea carries her, she steers through the urchin gates
     T, M, W = "top", "mid", "low"
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.sea_begin()
     L.sea(1600, depth=560, coins=((400, 250), (800, 300), (1200, 250)))
     L.sea(1500, depth=600, flag=500, kelp=400, coins=((900, 380), (1200, 380)))
@@ -699,7 +699,7 @@ def level_9():
     L = OceanLevel(9, "Deep Trench", 0.65)   # the hardest swim: three trenches, the Pearl Slime waiting at the end
     L.DEEP = 2800
     T, M, W = "top", "mid", "low"
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.sea_begin()
     L.sea(1600, depth=560, coins=((400, 250), (800, 300), (1200, 250)))
     L.sea(1900, depth=600, jellies=((700, 0), (1300, 1.4)), kelp=500, coins=((1000, 350),))
@@ -736,7 +736,7 @@ def level_10():
     L = OceanLevel(10, "Lighthouse Home", 0.65)
     L.DEEP = 2700
     T, M, W = "top", "mid", "low"
-    L.flat(1500, crates=[(700, 200, 3, False)], coins=(330, 450))
+    L.opening(prize=3)
     L.sea_begin()
     L.sea(1500, depth=560, coins=((400, 250), (800, 300), (1200, 250)))
     L.sea(2400, depth=600, jellies=((700, 0), (1250, 1.4), (1800, 0.7)), kelp=500, coins=((980, 350), (1520, 350)))

@@ -421,6 +421,9 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 	var x1: float = x0 + z.width
 	var surface: float = z.surface_y()
 	await _frames(80)
+	for o in level.get_node("Objects").get_children():
+		if o.scene_file_path.ends_with("_slime.tscn") and o.global_position.x < x0:
+			o.queue_free()   # (the slimes on the beach have their own checks)
 	gs.hearts = 3
 	await _place(player, Vector2(x0 - 250.0, surface - 65.0))
 	Input.action_press("move_right")

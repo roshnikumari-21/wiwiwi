@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_A10.png" id="1_A10"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_A11.png" id="2_A11"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_A12.png" id="3_A12"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_W2.png" id="4_3md2n"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_A13.png" id="4_A13"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_A14.png" id="5_A14"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_A3.png" id="6_A3"]
@@ -15,10 +16,15 @@
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_I0b.png" id="13_I0b"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_L0.png" id="14_L0"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_L2.png" id="15_L2"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_W0.png" id="16_jaxbk"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_L3.png" id="16_L3"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_L4.png" id="17_L4"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_W1.png" id="17_q7u6d"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_S0.png" id="18_S0"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_X2.png" id="18_vfpu1"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_X0.png" id="19_hguwe"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_S1.png" id="19_S1"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_X1.png" id="20_4ql2a"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_S2.png" id="20_S2"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_T3.png" id="21_T3"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/cat/cat_T4.png" id="22_T4"]
@@ -50,7 +56,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("20_S2")
+"texture": ExtResource("4_3md2n")
 }],
 "loop": 1,
 "name": &"float",
@@ -134,10 +140,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("18_S0")
+"texture": ExtResource("16_jaxbk")
 }, {
 "duration": 1.0,
-"texture": ExtResource("19_S1")
+"texture": ExtResource("17_q7u6d")
 }],
 "loop": 1,
 "name": &"swim",
@@ -150,6 +156,25 @@ animations = [{
 "loop": 0,
 "name": &"tired_air",
 "speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("18_vfpu1")
+}],
+"loop": 1,
+"name": &"tired_float",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("19_hguwe")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_4ql2a")
+}],
+"loop": 1,
+"name": &"tired_swim",
+"speed": 2.4
 }, {
 "frames": [{
 "duration": 1.0,

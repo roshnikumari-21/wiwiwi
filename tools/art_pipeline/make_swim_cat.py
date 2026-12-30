@@ -2,7 +2,7 @@
 transparency; the kitten in a round bubble helmet): two swim strokes and a float. Each pose = its body plus
 the little bubbles nearest it, on the cat frames' own canvas (354 x 274, like cat_I0.png), lined up on the
 body's middle, sized like the walking cat (about 300 px long, helmet to tail).
-Writes assets/art/characters/cat/cat_S0.png, cat_S1.png (strokes), cat_S2.png (float)
+Writes assets/art/characters/cat/cat_W0.png, cat_W1.png (strokes), cat_W2.png (float)  (cat_S0-S2 are her SLEEPY poses: never write those)
 Then: godot --headless --path . --script res://tools/add_swim_frames.gd  (adds "swim" / "float" to cat_frames.tres)
 Run:  python tools/art_pipeline/make_swim_cat.py
 """
@@ -39,8 +39,8 @@ def main():
         # the body's middle at the canvas's middle, a little lower (her feet line is the canvas bottom)
         y = min(max(round(CANVAS[1] * 0.58 - cy), 0), CANVAS[1] - im.height)
         canvas.alpha_composite(im, (round(CANVAS[0] / 2 - cx), y))
-        canvas.save(out / f"cat_S{i}.png", optimize=True)
-        print(f"cat_S{i}", im.size)
+        canvas.save(out / f"cat_W{i}.png", optimize=True)
+        print(f"cat_W{i}", im.size)
 
 
 if __name__ == "__main__":

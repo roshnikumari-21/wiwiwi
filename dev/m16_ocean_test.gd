@@ -176,6 +176,49 @@ func _run() -> void:
 		await create_timer(0.5).timeout
 		_check("a current (%d px/s) carries her its way" % int(w.speed), (c3.global_position.x - cx0) * s > 30.0, c3.global_position.x - cx0)
 	_check("a tired cat still gets ahead against it", 380.0 * c3.tired_speed + cur[-1.0].speed > 80.0, c3.tired_speed)
+	# owners, 30 Dec 2026: yarn balls hit jellyfish and pufferfish (also puffed up); tired, she swims with her
+	# sleepy face; and her poses on land never wear the helmet
+	change_scene_to_file("res://scenes/levels/w9/level_w9_05.tscn")
+	await _frames(10)
+	var gs6 = root.get_node("GameState")
+	gs6.hearts = 9
+	var c6 = current_scene.player
+	for kind in ["jellyfish.tscn", "pufferfish.tscn"]:
+		var foe = null
+		for o in current_scene.get_node("Objects").get_children():
+			if o.scene_file_path.ends_with(kind) and foe == null:
+				foe = o
+		if foe == null:
+			foe = load("res://scenes/objects/jellyfish.tscn").instantiate()
+			foe.position = c6.position + Vector2(4000, 300)
+			current_scene.get_node("Objects").add_child(foe)
+		c6.global_position = foe.global_position + Vector2(-330, 130)
+		c6.velocity = Vector2.ZERO
+		c6.sprite.flip_h = false
+		await _frames(36)   # (a pufferfish is puffed up by now)
+		gs6.yarn_balls = 1
+		Input.action_press("throw")
+		await _frames(3)
+		Input.action_release("throw")
+		await _frames(45)
+		_check("a yarn ball thrown underwater hits a %s" % kind.get_basename(), not is_instance_valid(foe) or foe.is_queued_for_deletion() or not foe.is_in_group("yarn_targets"), "")
+	c6.energy = 0.0
+	Input.action_press("move_right")
+	await _frames(20)
+	_check("tired, she swims with her sleepy face", c6.swimming and c6.sprite.animation == &"tired_swim", c6.sprite.animation)
+	Input.action_release("move_right")
+	var fr: SpriteFrames = c6.sprite.sprite_frames
+	var wet := {}
+	for a in ["swim", "float", "tired_swim", "tired_float"]:
+		for k in fr.get_frame_count(a):
+			wet[fr.get_frame_texture(a, k).resource_path] = true
+	var mixed := []
+	for a in fr.get_animation_names():
+		if not a in ["swim", "float", "tired_swim", "tired_float"]:
+			for k in fr.get_frame_count(a):
+				if wet.has(fr.get_frame_texture(a, k).resource_path):
+					mixed.append(a)
+	_check("no pose on land wears the helmet", mixed.is_empty(), mixed)
 	# 9-9: the Pearl Slime underwater: its bubble wall hurts low down but not above it; sinking onto it while dizzy counts
 	change_scene_to_file("res://scenes/levels/w9/level_w9_09.tscn")
 	await _frames(10)

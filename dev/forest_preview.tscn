@@ -21,7 +21,6 @@
 [node name="ForestPreview" instance=ExtResource("1_base")]
 theme = "forest"
 level_id = "w1_03"
-start_energy = 0.5
 
 [node name="LeftWall" parent="Terrain" instance=ExtResource("2_block")]
 theme = "forest"

@@ -207,7 +207,7 @@ class Level:
         world = self.world
         theme = f'theme = "{self.theme}"\n' if self.theme else ""   # on the level, its ground, planks and water
         out.append(f'\n[node name="LevelW{world}_{num}" instance=ExtResource("{ids["base"]}")]\n'
-                   f'level_id = "w{world}_{num}"\nstart_energy = {self.energy}\n{theme}'
+                   f'level_id = "w{world}_{num}"\n{theme}'
                    + "".join(f'{k} = {v}\n' if isinstance(v, (int, float)) else f'{k} = "{v}"\n'
                            for k, v in self.level_props.items()) + "\n")
         walls = [(-128, -200, 128, 1500, False), (self.x, -200, 128, 1500, False)]

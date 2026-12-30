@@ -12,13 +12,15 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/moving_platform.tscn" id="10_plank"]
 [ext_resource type="PackedScene" path="res://scenes/objects/water.tscn" id="11_water"]
 [ext_resource type="PackedScene" path="res://scenes/objects/mushroom.tscn" id="12_mushroom"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/hedgehog.tscn" id="13_hedgehog"]
-[ext_resource type="PackedScene" path="res://scenes/objects/pinecone.tscn" id="14_cone"]
-[ext_resource type="PackedScene" path="res://scenes/objects/bump_crate.tscn" id="15_crate"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/guardian.tscn" id="13_guardian"]
+[ext_resource type="PackedScene" path="res://scenes/objects/yarn_ball_pickup.tscn" id="14_yarnball"]
+[ext_resource type="PackedScene" path="res://scenes/objects/heart_pickup.tscn" id="15_heart"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/hedgehog.tscn" id="16_hedgehog"]
+[ext_resource type="PackedScene" path="res://scenes/objects/pinecone.tscn" id="17_cone"]
+[ext_resource type="PackedScene" path="res://scenes/objects/bump_crate.tscn" id="18_crate"]
 
 [node name="LevelW3_00" instance=ExtResource("1_base")]
 level_id = "w3_00"
-start_energy = 1.0
 theme = "forest"
 
 [node name="LeftWall" parent="Terrain" instance=ExtResource("2_block")]
@@ -132,12 +134,12 @@ position = Vector2(12420, -200)
 size = Vector2(128, 1500)
 theme = "forest"
 
-[node name="Crate1" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate1" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(500, 700)
 coins = 3
 milk = false
 
-[node name="Crate2" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate2" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(606, 700)
 coins = 0
 milk = true
@@ -145,7 +147,7 @@ milk = true
 [node name="Coin1" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(250, 840)
 
-[node name="Hedgehog1" parent="Objects" instance=ExtResource("13_hedgehog")]
+[node name="Hedgehog1" parent="Objects" instance=ExtResource("16_hedgehog")]
 position = Vector2(1700, 900)
 patrol_distance = 80.0
 
@@ -155,7 +157,7 @@ position = Vector2(1700, 570)
 [node name="Checkpoint1" parent="Objects" instance=ExtResource("5_flag")]
 position = Vector2(1150, 900)
 
-[node name="Cone1" parent="Objects" instance=ExtResource("14_cone")]
+[node name="Cone1" parent="Objects" instance=ExtResource("17_cone")]
 position = Vector2(3490, 600)
 every = 2.5
 first_delay = 0.0
@@ -178,14 +180,14 @@ position = Vector2(6354, 460)
 [node name="GoldenYarn" parent="Objects" instance=ExtResource("4_yarn")]
 position = Vector2(6390, 420)
 
-[node name="Hedgehog2" parent="Objects" instance=ExtResource("13_hedgehog")]
+[node name="Hedgehog2" parent="Objects" instance=ExtResource("16_hedgehog")]
 position = Vector2(5560, 900)
 patrol_distance = 60.0
 
 [node name="Coin8" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(5560, 570)
 
-[node name="Cone2" parent="Objects" instance=ExtResource("14_cone")]
+[node name="Cone2" parent="Objects" instance=ExtResource("17_cone")]
 position = Vector2(7310, 900)
 every = 2.2
 first_delay = 0.6

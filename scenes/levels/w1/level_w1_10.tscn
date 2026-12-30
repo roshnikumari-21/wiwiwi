@@ -18,7 +18,6 @@
 
 [node name="LevelW1_10" instance=ExtResource("1_base")]
 level_id = "w1_10"
-start_energy = 0.45
 
 [node name="LeftWall" parent="Terrain" instance=ExtResource("2_block")]
 position = Vector2(-128, -200)

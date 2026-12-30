@@ -2,7 +2,7 @@ class_name SeaAnchor
 extends Node2D
 ## World 9 twist (9-7 Shipwreck): a FALLING ANCHOR hanging on its chain near the top of the water. When
 ## she comes near it SHAKES (the warning), then DROPS to the sea floor; it lies there a moment and winds
-## slowly back up. It only hurts while it falls: dash past at full speed, or wait for the drop and swim
+## slowly back up. It only hurts while it falls: dash straight past, or wait for the drop and swim
 ## past. Origin = on the sea floor, under its middle; `rise` px up to its tip when it hangs.
 
 enum State { HANG, SHAKE, FALL, DOWN, RISE }
@@ -11,7 +11,7 @@ enum State { HANG, SHAKE, FALL, DOWN, RISE }
 
 const ART := preload("res://assets/art/objects/sea_anchor.png")
 const REACH := 300.0       ## px either side: she this close sets it off
-const SHAKE_TIME := 1.1   ## long enough for a cat at full speed to be past it
+const SHAKE_TIME := 1.5   ## long enough even for a TIRED cat (247 px/s) to be past it
 const DOWN_TIME := 1.2
 const RISE_TIME := 2.0
 const REST_TIME := 0.8

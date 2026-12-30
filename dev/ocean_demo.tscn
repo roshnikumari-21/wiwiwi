@@ -39,7 +39,6 @@
 
 [node name="LevelW9_00" instance=ExtResource("1_base")]
 level_id = "w9_00"
-start_energy = 0.8
 theme = "ocean"
 
 [node name="LeftWall" parent="Terrain" instance=ExtResource("2_block")]

@@ -20,7 +20,6 @@
 
 [node name="LevelW2_10" instance=ExtResource("1_base")]
 level_id = "w2_10"
-start_energy = 0.45
 theme = "town"
 
 [node name="LeftWall" parent="Terrain" instance=ExtResource("2_block")]

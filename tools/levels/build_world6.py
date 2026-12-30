@@ -301,7 +301,7 @@ class NightLevel(SnowLevel):
 
 def level_1():
     L = NightLevel(1, "Evening Stars", 0.8)   # dusk, the first stars: meet the moonbeams gently
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 260)])
+    L.opening(fireflies=[(1100, 260)])
     L.moonbeams(2, always_on=True)                       # the first moonbeams: they never fade
     L.flat(1400, slimes=[(700, 80)])
     L.moonbeams(3, on=6.0, warn=1.5, off=1.0)            # now they come and go, all together: wait, then go
@@ -333,7 +333,7 @@ def level_1():
 
 def level_2():
     L = NightLevel(2, "Bat Bridge", 0.8)   # meet the bats, asleep under long high bridges
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.opening(fireflies=[(1100, 300)])
     L.bat_bridge(2200, bats=[1100], low={"coins": (500, 1700)})   # the first bat, alone: watch it wake and swoop
     L.flat(1300, slimes=[(700, 80)])
     L.moonbeams(3)
@@ -368,7 +368,7 @@ def level_2():
 
 def level_3():
     L = NightLevel(3, "Moonlit Meadow", 0.8)   # full moon over the meadow: glowing mushrooms bounce her high
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.opening(fireflies=[(1100, 300)])
     L.mushroom_up(380, 1300, coins=(400, 700, 1000))     # the first big bounce, up onto a moonlit hill
     L.down(190, 600)
     L.down(190, 1100, slimes=[(600, 80)])
@@ -406,7 +406,7 @@ def level_3():
 
 def level_4():
     L = NightLevel(4, "Firefly Wood", 0.8)   # into the dark wood: the first darker stretches, fireflies light the way
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.opening(fireflies=[(1100, 300)])
     L.moonbeams(3)
     L.flat(1400, slimes=[(700, 80)])
     L.flat(1400, flag=150, dark=5300, fireflies=[(900, 300)])   # into the wood: it gets dark (a lantern to start)
@@ -475,7 +475,7 @@ def level_5():
 
 def level_6():
     L = NightLevel(6, "Owl Hollow", 0.8)   # the owls' tall trees: climb them, mind the falling pinecones, bats in the branches
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.opening(fireflies=[(1100, 300)])
     L.flat(1600, cones=[(500, 0, 0), (1100, 0, 0.6)])      # pinecones drop from the owl trees: watch the shadow
     L.moonbeams(3)
     L.flat(1400, flag=150, slimes=[(900, 80)])
@@ -516,7 +516,7 @@ def level_6():
 
 def level_7():
     L = NightLevel(7, "Moonbeam Steps", 0.8)   # staircases of moonbeams over the moonlit river
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.opening(fireflies=[(1100, 300)])
     L.moonbeams(3)
     L.flat(1400, slimes=[(700, 80)])
     L.moonbeam_stairs(2)                                 # the first staircase: up two, over the top, down two
@@ -559,7 +559,7 @@ def level_7():
 def level_8():
     L = NightLevel(8, "Cloudy Night", 0.8)   # clouds over the moon: darker, three dark stretches, everything mixed
     L.level_props["sky"] = "cloudy"
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.opening(fireflies=[(1100, 300)])
     L.moonbeams(3)
     L.flat(1400, flag=150, dark=6000, fireflies=[(900, 300)])   # the first dark stretch: bats and moonbeams in the dark
     L.bat_bridge(3000, bats=[800, 2200], low={"coins": (300, 1500, 2700), "fireflies": [(1500, 260)]})
@@ -594,7 +594,7 @@ def level_8():
 def level_9():
     L = NightLevel(9, "Midnight Run", 0.75)   # the hardest and darkest: two long dark stretches, few rests
     L.level_props["sky"] = "cloudy"
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.opening(fireflies=[(1100, 300)])
     L.moonbeam_stairs(2)
     L.flat(1400, flag=150, dark=9800, fireflies=[(900, 300)])   # midnight: the first long dark stretch
     L.bat_bridge(3000, bats=[800, 2200], low={"coins": (300, 1500, 2700), "fireflies": [(1500, 260)]})
@@ -634,7 +634,7 @@ def level_10():
     # strength, two guardians (the final one tougher), and still the dawn walk home and the hug at the end
     L = NightLevel(10, "Dawn Home", 0.7)
     L.level_props["sky"] = "dawn"
-    L.flat(1500, crates=[(700, 200, 3, False)], coins=(330, 450), fireflies=[(1100, 300)])
+    L.opening(prize=3, fireflies=[(1100, 300)])
     L.moonbeam_stairs(2)
     L.flat(1400, slimes=[(800, 80)])
     L.bat_bridge(3000, bats=[800, 2200], low={"coins": (300, 1500, 2700)})

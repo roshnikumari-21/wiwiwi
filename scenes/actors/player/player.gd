@@ -177,7 +177,9 @@ func _swim(delta: float) -> void:
 		if can_be_hurt():
 			Events.player_hurt.emit()
 	Events.air_changed.emit(air, true)
-	sprite.play("swim" if absf(velocity.x) > 40.0 or velocity.y < -100.0 else "float")
+	var pose := "swim" if absf(velocity.x) > 40.0 or velocity.y < -100.0 else "float"
+	sprite.play("tired_" + pose if is_tired() else pose)   # out of energy: her sleepy face in the helmet
+	sprite.speed_scale = 1.0
 
 func _breathe_air(delta: float) -> void:
 	if air < 1.0:

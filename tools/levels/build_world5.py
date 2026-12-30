@@ -109,7 +109,7 @@ class DesertLevel(SnowLevel):
 
 def level_1():
     L = DesertLevel(1, "Sunny Dunes", 0.8)   # meet quicksand gently: short patches first, firm sand all around
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.quicksand(300, coins=(80, 150, 220))               # the first quicksand: just a short patch, nothing on it
     L.flat(1300, slimes=[(700, 80)], flag=150)
     L.gap(220)
@@ -132,7 +132,7 @@ def level_1():
 
 def level_2():
     L = DesertLevel(2, "Mole Hills", 0.75)   # meet the sand moles: one alone, then pairs, one on a hilltop
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.flat(1800, moles=[(900, 200)])                     # the first mole, alone: watch the mound, the tremble, the pop
     L.gap(220)
     L.flat(1500, slimes=[(700, 80)], flag=150)
@@ -153,7 +153,7 @@ def level_2():
 
 def level_3():
     L = DesertLevel(3, "Palm Oasis", 0.75)   # across the oasis on flying carpets, under the coconut palms
-    L.flat(1400, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.flat(1600, coconuts=[(550, 0, 0), (1050, 0, 0.6)])   # meet the coconuts: each drops once, watch the shadow
     L.planks(2)                                          # carpets over the oasis
     L.flat(1300, slimes=[(700, 80)], flag=150)
@@ -176,7 +176,7 @@ def level_3():
 
 def level_4():
     L = DesertLevel(4, "Quicksand Valley", 0.7)   # long quicksand fields: hop pot to pot, or keep walking
-    L.flat(1400, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.quick_field(2)                                     # the first field: two pools, an island between
     L.flat(1400, slimes=[(700, 80)], flag=150)
     L.gap(220)
@@ -222,7 +222,7 @@ def level_5():
 def level_6():
     L = DesertLevel(6, "Ruins Climb", 0.7)   # up and over the old sandstone ruins, some of it crumbling
     L.level_props["sky"] = "sunset"
-    L.flat(1300, crates=[(650, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.crumble_bridge(2)                                  # meet crumbling sandstone: pale, cracked, keep moving
     L.flat(1300, slimes=[(700, 80)], flag=150)
     L.tree_climb(360, 900, coins=(300, 450, 600))        # the first ruin
@@ -247,7 +247,7 @@ def level_6():
 
 def level_7():
     L = DesertLevel(7, "Carpet Ride", 0.7)   # across a deep canyon river on long chains of flying carpets
-    L.flat(1300, crates=[(650, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.planks(3)
     L.flat(400, coins=(200,))                            # a tiny ledge of rock between the chains
     L.bobbers(3)
@@ -275,7 +275,7 @@ def level_7():
 
 def level_8():
     L = DesertLevel(8, "Cactus Canyon", 0.7)   # the grand tour: every World 5 idea once more, cactus spikes everywhere
-    L.flat(1300, crates=[(650, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.flat(1500, spikes=[(450, False), (1050, True)])    # the canyon floor bristles with cacti
     L.hill(2, 150, 1000, moles=[(500, 150)])             # a mole on the dune top
     L.quicksand(600, coins=(150, 300, 450))
@@ -301,7 +301,7 @@ def level_8():
 def level_9():
     L = DesertLevel(9, "Sandstorm Pass", 0.65)   # the hardest: through a sandstorm, fewer rests, everything at full strength
     L.level_props["sky"] = "sandstorm"
-    L.flat(1200, crates=[(650, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.quick_field(3)                                     # straight into a three-pool field
     L.flat(1600, moles=[(400, 100), (1150, 100)], flag=150)   # a pair, far enough apart to pass one at a time
     L.crumble_bridge(4)                                  # four crumbling blocks: no stopping
@@ -330,7 +330,7 @@ def level_10():
     # strength, two guardians (the final one tougher), and still the walk home to her at sunset
     L = DesertLevel(10, "Oasis Home", 0.65)
     L.level_props["sky"] = "sunset"
-    L.flat(1200, crates=[(650, 200, 3, False)], coins=(330, 450))
+    L.opening(prize=3)
     L.quick_field(3)
     L.flat(1600, moles=[(400, 100), (1150, 100)], flag=150)
     L.crumble_bridge(4)

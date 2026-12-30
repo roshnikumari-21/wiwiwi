@@ -230,7 +230,7 @@ def demo():
 
 def level_1():
     L = SpaceLevel(1, "Moon Landing", 0.8)   # the rocket lands on the moon: meet LOW GRAVITY, gently
-    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.opening()
     L.gap(300)                                            # a first pit: she floats right over it
     L.flat(1400, coins=(400, 700))
     L.up(300, 1300)                                       # a step up that's too high on Earth: easy here
@@ -269,7 +269,7 @@ def level_1():
 
 def level_2():
     L = SpaceLevel(2, "Crater Hop", 0.8)   # across the big crater on drifting asteroid chunks that fall away
-    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.opening()
     L.gap(360)
     L.flat(1300, slimes=[(700, 80)])
     L.falling_row(3, gap=200)                             # TWIST: falling asteroid chunks — land, hop on
@@ -303,7 +303,7 @@ def level_2():
 
 def level_3():
     L = SpaceLevel(3, "Ring Road", 0.7)   # golden boost rings fly her over pits far too wide to jump
-    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.opening()
     L.gap(380)
     L.flat(1400, slimes=[(800, 80)])
     L.ring_gap(1500)                                      # TWIST: the first boost ring — jump in, fly over
@@ -335,7 +335,7 @@ def level_3():
 
 def level_4():
     L = SpaceLevel(4, "Black Hole Belt", 0.7)   # the asteroid belt: black holes pull at her — walk under, don't jump
-    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.opening()
     L.gap(380)
     L.flat(1800, holes=[1000])                            # TWIST: the first black hole — walk under it
     L.flat(1400, slimes=[(800, 80)])
@@ -367,7 +367,7 @@ def level_4():
 
 def level_5():
     L = SpaceLevel(5, "Saucer Swarm", 0.7)   # the saucer aliens' home: star blobs from above, airlock gates to race
-    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.opening()
     L.gap(380)
     L.flat(2000, saucers=[(1100, 350, 0)], coins=(500, 1100, 1700))                # TWIST: the first saucer alien — watch for its glow
     L.flat(1400, coins=(500, 900))
@@ -398,7 +398,7 @@ def level_5():
 
 def level_6():
     L = SpaceLevel(6, "Space Station", 0.7)   # inside the cosy space station: dark corridors, moving walkways, pistons
-    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.opening()
     L.gap(380)
     L.flat(1400, flag=150, dark=7400, lamps=(600, 1200))  # into the station: the first dark corridor
     L.conveyor(2200, 230, lamps=(300, 1900), slimes=[(1100, 80)])   # TWIST: a moving walkway, with her
@@ -432,7 +432,7 @@ def level_6():
 
 def level_7():
     L = SpaceLevel(7, "Asteroid Drift", 0.7)   # drifting through the asteroid field: the screen moves on its own
-    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.opening()
     L.gap(380)
     L.flat(1400, slimes=[(800, 80)])
     L.flat(1300, flag=150, milk=900)
@@ -479,7 +479,7 @@ def level_7():
 
 def level_8():
     L = SpaceLevel(8, "Solar Wind", 0.7)   # the solar wind: gusts of star dust push her, black holes pull — everything mixed
-    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.opening()
     L.gap(380)
     L.flat(2400, wind=(2400, -260), slimes=[(1200, 80)], coins=(600, 1800))   # TWIST: a headwind of star dust
     L.flat(1400, flag=150, milk=900)
@@ -511,7 +511,7 @@ def level_8():
 
 def level_9():
     L = SpaceLevel(9, "The Big Comet", 0.65)   # the hardest and longest: onto the big comet, its Star Slime waiting at the end
-    L.flat(1600, crates=[(800, 260, 2, False)], coins=(330, 450))
+    L.opening()
     L.gap(420)
     L.flat(1700, saucers=[(950, 300, 0)], coins=(500, 950, 1400))
     L.ring_gap(2400, path=((500, 420), (1300, 300)))
@@ -550,7 +550,7 @@ def level_10():
     # owners, 28 Dec 2026: the finale is the world's FINAL EXAM — the hardest and longest, everything at full
     # strength, two guardians (the final one tougher), and still the walk home and the hug at the very end
     L = SpaceLevel(10, "Observatory Home", 0.65)
-    L.flat(1600, crates=[(800, 260, 3, False)], coins=(330, 450))
+    L.opening(prize=3)
     L.gap(480)
     L.flat(1700, saucers=[(950, 300, 0)], coins=(500, 950, 1400))
     L.hole_row(3, gap=850)

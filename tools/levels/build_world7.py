@@ -107,7 +107,7 @@ def demo():
 
 def level_1():
     L = VolcanoLevel(1, "Ember Trail", 0.8)   # the warm foothills: meet lava and the fire vents, gently
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.gap(220)                                            # the first lava: just a small pit to jump
     L.flat(1400, vents=[(800, 0)])                        # one fire vent alone: watch the smoke, then the fire
     L.flat(1300, slimes=[(700, 80)])
@@ -139,7 +139,7 @@ def level_1():
 
 def level_2():
     L = VolcanoLevel(2, "Hopping Embers", 0.8)   # meet the ember hoppers: wait for the splash, then jump
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.lava_pit(220)                                       # the first hopper, alone in a small pit
     L.flat(1400, slimes=[(700, 80)])
     L.lava_pit(240, offset=1.0)
@@ -182,7 +182,7 @@ def level_2():
 
 def level_3():
     L = VolcanoLevel(3, "Steam Vents", 0.75)   # ride the steam up and up: tall cliffs, steam stairs, the yarn on top
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.steam_up(400, 1100, coins=(400, 700))               # the first steam vent: float up, steer onto the cliff
     L.down(200, 500)
     L.down(200, 1000, slimes=[(550, 70)])
@@ -224,7 +224,7 @@ def level_3():
 
 def level_4():
     L = VolcanoLevel(4, "Lava Lake", 0.75)   # across the lava lake on long obsidian raft rides, hoppers on the islands
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.planks(3)                                          # the first lake: three rafts
     L.flat(600, coins=(300,))                            # a little island...
     L.lava_pit(240)                                      # ...with a hopper's pit
@@ -274,7 +274,7 @@ def level_4():
 
 def level_5():
     L = VolcanoLevel(5, "Rockfall Ridge", 0.75)   # along the ridges: rocks tumble down, vents in between
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.flat(1600, cones=[(500, 0, 0), (1100, 0, 0.6)], coins=(250, 800, 1350))     # the first rocks: each drops once, watch the shadow
     L.lava_pit(240)
     L.flat(1400, flag=150, vents=[(900, 0)])
@@ -308,7 +308,7 @@ def level_5():
 
 def level_6():
     L = VolcanoLevel(6, "Crystal Cave", 0.75)   # inside the mountain: dark tunnels lit by glowing crystals
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.lava_pit(240)
     L.flat(1400, flag=150, dark=6200, crystals=(600, 1200,))   # into the cave: it gets dark, crystals glow
     L.flat(1300, vents=[(700, 0)], crystals=(250, 1100,), coins=(350, 1050))
@@ -344,7 +344,7 @@ def level_6():
 
 def level_7():
     L = VolcanoLevel(7, "Ash Slopes", 0.75)   # the ash slopes: crumbling basalt everywhere, keep moving
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.crumble_bridge(2)                                   # the first crumbling basalt
     L.flat(1300, vents=[(700, 0)])
     L.crumble_steps(2, 1000, coins=(300, 600))            # crumbling steps up the slope
@@ -384,7 +384,7 @@ def level_7():
 
 def level_8():
     L = VolcanoLevel(8, "Fire Falls", 0.75)   # everything mixed: long vent rows, steam lifts, hoppers, rocks
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.vent_row(4, coins=(250, 900, 1550))
     L.lava_pit(240)
     L.steam_up(480, 1100, vents=[(650, 0)])               # steam up onto a vent ledge
@@ -425,7 +425,7 @@ def level_8():
 
 def level_9():
     L = VolcanoLevel(9, "The Crater", 0.7)   # the hardest and longest: up the cone and through the smoky crater
-    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.opening()
     L.lava_pit(240)
     L.flat(1300, cones=[(450, 2.2, 0), (950, 2.2, 1.1)])
     L.crumble_steps(3, 1000, vents=[(600, 0)])            # crumbling stairs up the cone
@@ -470,7 +470,7 @@ def level_10():
     # owners, 28 Dec 2026: the finale is the world's FINAL EXAM — the hardest and longest, everything at full
     # strength, two guardians (the final one tougher), the walk home to the hot spring and the hug at the end
     L = VolcanoLevel(10, "Hot Spring Home", 0.65)
-    L.flat(1500, crates=[(700, 200, 3, False)], coins=(330, 450))
+    L.opening(prize=3)
     L.lava_pit(240)
     L.flat(1400, cones=[(450, 2.2, 0), (950, 2.2, 1.1)])
     L.crumble_steps(3, 1000, vents=[(600, 0)])            # crumbling stairs up the mountain

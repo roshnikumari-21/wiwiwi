@@ -12,16 +12,18 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/moving_platform.tscn" id="10_plank"]
 [ext_resource type="PackedScene" path="res://scenes/objects/water.tscn" id="11_water"]
 [ext_resource type="PackedScene" path="res://scenes/objects/mushroom.tscn" id="12_mushroom"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/hedgehog.tscn" id="13_hedgehog"]
-[ext_resource type="PackedScene" path="res://scenes/objects/pinecone.tscn" id="14_cone"]
-[ext_resource type="PackedScene" path="res://scenes/objects/bump_crate.tscn" id="15_crate"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/penguin.tscn" id="16_penguin"]
-[ext_resource type="PackedScene" path="res://scenes/objects/crumble_tile.tscn" id="17_crumble"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/mole.tscn" id="18_mole"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/guardian.tscn" id="13_guardian"]
+[ext_resource type="PackedScene" path="res://scenes/objects/yarn_ball_pickup.tscn" id="14_yarnball"]
+[ext_resource type="PackedScene" path="res://scenes/objects/heart_pickup.tscn" id="15_heart"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/hedgehog.tscn" id="16_hedgehog"]
+[ext_resource type="PackedScene" path="res://scenes/objects/pinecone.tscn" id="17_cone"]
+[ext_resource type="PackedScene" path="res://scenes/objects/bump_crate.tscn" id="18_crate"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/penguin.tscn" id="19_penguin"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crumble_tile.tscn" id="20_crumble"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/mole.tscn" id="21_mole"]
 
 [node name="LevelW5_05" instance=ExtResource("1_base")]
 level_id = "w5_05"
-start_energy = 0.75
 theme = "sand"
 sky = "sunset"
 
@@ -194,19 +196,19 @@ position = Vector2(25825, -200)
 size = Vector2(128, 1500)
 theme = "sand"
 
-[node name="Crate1" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate1" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(500, 700)
 coins = 1
 milk = false
 look = "pot"
 
-[node name="Crate2" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate2" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(604, 700)
 coins = 3
 milk = false
 look = "pot"
 
-[node name="Crate3" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate3" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(708, 700)
 coins = 1
 milk = false
@@ -225,13 +227,13 @@ position = Vector2(2200, 670)
 [node name="Checkpoint1" parent="Objects" instance=ExtResource("5_flag")]
 position = Vector2(1650, 900)
 
-[node name="Crate4" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate4" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(3320, 644)
 coins = 1
 milk = false
 look = "pot"
 
-[node name="Crate5" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate5" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(3520, 464)
 coins = 1
 milk = false
@@ -255,7 +257,7 @@ position = Vector2(4720, 100)
 [node name="Coin8" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(4945, 100)
 
-[node name="Mole1" parent="Objects" instance=ExtResource("18_mole")]
+[node name="Mole1" parent="Objects" instance=ExtResource("21_mole")]
 position = Vector2(4100, 900)
 patrol_distance = 200.0
 
@@ -276,7 +278,7 @@ position = Vector2(5510, 700)
 [node name="Coin12" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(5595, 740)
 
-[node name="Crate6" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate6" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(6320, 700)
 coins = 0
 milk = true
@@ -288,25 +290,25 @@ position = Vector2(5920, 900)
 [node name="Checkpoint2" parent="Objects" instance=ExtResource("5_flag")]
 position = Vector2(6620, 900)
 
-[node name="Crate7" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate7" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(7270, 760)
 coins = 2
 milk = false
 look = "pot"
 
-[node name="Crate8" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate8" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(7920, 700)
 coins = 2
 milk = false
 look = "pot"
 
-[node name="Crate9" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate9" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(8420, 700)
 coins = 1
 milk = false
 look = "pot"
 
-[node name="Crate10" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate10" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(8524, 700)
 coins = 2
 milk = false
@@ -335,7 +337,7 @@ theme = "sand"
 [node name="Coin14" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(9705, 780)
 
-[node name="Cone1" parent="Objects" instance=ExtResource("14_cone")]
+[node name="Cone1" parent="Objects" instance=ExtResource("17_cone")]
 position = Vector2(10825, 900)
 every = 2.5
 first_delay = 0.0
@@ -344,13 +346,13 @@ look = "coconut"
 [node name="Checkpoint3" parent="Objects" instance=ExtResource("5_flag")]
 position = Vector2(10275, 900)
 
-[node name="Crate11" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate11" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(12665, 400)
 coins = 3
 milk = false
 look = "pot"
 
-[node name="Crate12" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate12" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(14235, 700)
 coins = 0
 milk = true
@@ -363,13 +365,13 @@ patrol_distance = 70.0
 [node name="Coin15" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(14685, 670)
 
-[node name="Crate13" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate13" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(15705, 644)
 coins = 1
 milk = false
 look = "pot"
 
-[node name="Crate14" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate14" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(15905, 464)
 coins = 1
 milk = false
@@ -402,7 +404,7 @@ position = Vector2(17736, 100)
 [node name="GoldenYarn" parent="Objects" instance=ExtResource("4_yarn")]
 position = Vector2(17715, 60)
 
-[node name="Mole2" parent="Objects" instance=ExtResource("18_mole")]
+[node name="Mole2" parent="Objects" instance=ExtResource("21_mole")]
 position = Vector2(17285, 900)
 patrol_distance = 150.0
 
@@ -422,19 +424,19 @@ position = Vector2(19085, 900)
 [node name="Checkpoint4" parent="Objects" instance=ExtResource("5_flag")]
 position = Vector2(18335, 900)
 
-[node name="Crate15" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate15" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(19585, 760)
 coins = 1
 milk = false
 look = "pot"
 
-[node name="Crate16" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate16" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(19815, 760)
 coins = 1
 milk = false
 look = "pot"
 
-[node name="Crate17" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate17" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(20045, 760)
 coins = 1
 milk = false
@@ -452,19 +454,19 @@ position = Vector2(20815, 620)
 [node name="Coin29" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(20935, 620)
 
-[node name="Crate18" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate18" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(21685, 700)
 coins = 2
 milk = false
 look = "pot"
 
-[node name="Crate19" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate19" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(21789, 700)
 coins = 2
 milk = false
 look = "pot"
 
-[node name="Crate20" parent="Objects" instance=ExtResource("15_crate")]
+[node name="Crate20" parent="Objects" instance=ExtResource("18_crate")]
 position = Vector2(21893, 700)
 coins = 2
 milk = false
