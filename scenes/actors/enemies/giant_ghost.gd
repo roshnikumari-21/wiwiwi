@@ -20,6 +20,7 @@ const WARN_TIME := 1.5
 const FAR := 470.0           ## px behind her at most (the camera looks ahead: only ~770 px behind her show)
 const TIRED_SPEED := 270.0   ## while she's tired (she runs 338)
 const SHY_TIME := 1.6
+const CALL_EVERY := 7.0      ## s between its "wooo"s while it chases
 const REACH := 40.0          ## its arm may brush her this much before it counts
 
 var state := State.WAIT
@@ -27,6 +28,7 @@ var active := false          ## (like AutoScroll and BatFlock: the play-through'
 var edge := 0.0              ## its front, in level x
 var _t := 0.0
 var _y := 0.0
+var _call_in := 0.0
 var _ghost: Sprite2D
 
 func _ready() -> void:
@@ -53,7 +55,8 @@ func _physics_process(delta: float) -> void:
 				_go(State.WARN)
 				_y = cat.global_position.y
 				_ghost.texture = RUN
-				AudioManager.play_sfx("sfx_meow_happy", 0.55)
+				AudioManager.play_sfx("sfx_ghost_call")
+				_call_in = CALL_EVERY
 		State.WARN:   # it slides in at the left of the screen, see-through
 			edge = cx - lerpf(FAR + 330.0, FAR, minf(_t / WARN_TIME, 1.0))
 			if _t >= WARN_TIME:
@@ -62,7 +65,12 @@ func _physics_process(delta: float) -> void:
 			if state == State.CHASE:
 				edge += (minf(TIRED_SPEED, speed) if cat.is_tired() else speed) * delta
 				if cx < edge - REACH and absf(cat.global_position.y - _y) < 400.0 and cat.can_be_hurt():
+					AudioManager.play_sfx("sfx_ghost_hug")
 					Events.player_hurt.emit()
+				_call_in -= delta
+				if _call_in <= 0.0:
+					_call_in = CALL_EVERY
+					AudioManager.play_sfx("sfx_ghost_call", 1.08)
 			elif _t >= SHY_TIME:
 				_ghost.texture = RUN
 				_go(State.CHASE)
@@ -72,6 +80,7 @@ func _physics_process(delta: float) -> void:
 				_go(State.AWAY)
 			elif cx > end:
 				_ghost.texture = WAVE
+				AudioManager.play_sfx("sfx_ghost_bye")
 				_go(State.AWAY)
 		State.AWAY:
 			if cx > end:

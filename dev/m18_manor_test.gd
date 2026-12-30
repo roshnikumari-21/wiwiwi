@@ -776,6 +776,7 @@ func _chase(hurts: Array, soups: Array) -> void:
 	while hurts[0] == h0 and n < 400:
 		await physics_frame
 		n += 1
+	_check("chase: the hug has its sound", root.get_node("AudioManager")._last_played.has("sfx_ghost_hug"), "")
 	_check("chase: standing still, its hug reaches her after a fair while", hurts[0] == h0 + 1 and n > 60, [hurts[0] - h0, n])
 	await _frames(220)
 	_check("chase: then she's back and it waits again, one heart lost", hurts[0] == h0 + 1 and g.state == G.State.WAIT and not g._ghost.visible, [hurts[0] - h0, g.state])
@@ -816,6 +817,8 @@ func _chase(hurts: Array, soups: Array) -> void:
 		_check("chase: play-through of the whole hallway, %s: no heart lost" % ("tired" if tired else "fresh"), ok and hurts[0] + soups[0] == h0, [cat.global_position, hurts[0] + soups[0] - h0])
 		_check("chase: and it was after her the whole way, %s" % ("tired" if tired else "fresh"), near[0] > 0.0 and near[0] < 500.0, near)
 		await _frames(20)
+		var am = root.get_node("AudioManager")
+		_check("chase: it called and said goodbye (its own sounds)", am._last_played.has("sfx_ghost_call") and am._last_played.has("sfx_ghost_bye"), am._last_played.keys())
 		_check("chase: at the end it waves goodbye", g.state == G.State.AWAY and g._ghost.texture == G.WAVE, g.state)
 		await _frames(130)
 		_check("chase: and it's gone", g.state == G.State.DONE and not g._ghost.visible, g.state)

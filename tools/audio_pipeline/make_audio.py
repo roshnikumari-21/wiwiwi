@@ -53,6 +53,9 @@ SOUNDS = {
     "sfx_button": ("A_soft,_very_short_w", "sfx", -23.0),
     "sfx_meow_happy": ("A_single_happy,_cute", "sfx", -18.0),
     "sfx_purr": ("A_gentle,_continuous", "loop_sfx", -24.0),
+    "sfx_ghost_call": ("Giant_Ghost_Call", "sfx", -18.0),      # World 10's giant ghost (30 Dec 2026)
+    "sfx_ghost_hug": ("Giant_Ghost_Hug", "sfx", -18.0),
+    "sfx_ghost_bye": ("Giant_Ghost_Goodbye", "sfx", -18.0),
     "sfx_confetti": ("A_cute,_cheerful_par", "sfx", -21.0),
 }
 

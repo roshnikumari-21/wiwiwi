@@ -30,6 +30,9 @@ const SFX_RULES := {
 	"sfx_meow_happy": [0.5, 1, 0.03],
 	"sfx_confetti": [0.1, 2, 0.06],
 	"sfx_button": [0.05, 2, 0.0],
+	"sfx_ghost_call": [3.0, 1, 0.03],   # World 10's giant ghost
+	"sfx_ghost_hug": [1.0, 1, 0.0],
+	"sfx_ghost_bye": [1.0, 1, 0.0],
 }
 const COIN_STREAK_TIME := 0.7   ## coins picked this close together climb in pitch
 const COIN_STREAK_STEP := 0.04
