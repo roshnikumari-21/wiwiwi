@@ -83,11 +83,11 @@ const WORLDS: Array[Dictionary] = [
 	},
 	{
 		"picture": preload("res://assets/art/backgrounds/map/map_w10.png"),
-		"spots": [   # the first 10 of the picture's 11 pads, in path order (tools/art_pipeline/make_map_manor.py)
-			Vector2(260, 852), Vector2(517, 820), Vector2(816, 820), Vector2(1100, 811), Vector2(1287, 668),
-			Vector2(1069, 559), Vector2(774, 562), Vector2(511, 484), Vector2(544, 329), Vector2(832, 189),
+		"spots": [   # 10 of the picture's 13 pads, in path order (tools/art_pipeline/make_map_manor.py; the 1st a little up: its stars stay on wide phones)
+			Vector2(322, 752), Vector2(554, 740), Vector2(796, 744), Vector2(1060, 740), Vector2(1205, 644),
+			Vector2(1040, 573), Vector2(849, 581), Vector2(652, 582), Vector2(608, 412), Vector2(848, 327),
 		],
-		"girl": Vector2(1414, 225), "name": "WORLD_10_NAME",   # on the 11th pad, at the ballroom's door
+		"girl": Vector2(1312, 344), "name": "WORLD_10_NAME",   # on the last pad, at the ballroom's door
 	},
 ]
 const OPEN := preload("res://assets/art/ui/menu/level_open.png")
