@@ -230,6 +230,7 @@ FIRST_CHANDELIER,"Swinging chandeliers! Ride one, and hop to the next when they 
 FIRST_GHOST,"A shy ghost! Look at it and it hides its face. Look away and it follows you. Jump over it!"
 FIRST_BOOK,"A haunted book! When it rattles, it flies straight at you. Jump over it, or land on it!"
 FIRST_MIRROR,"A magic mirror! Jump into it, and you come out of the other mirror with the same colour."
+FIRST_BOARD,"Ghost floorboards! They take turns: when one flickers, hop to the next one."
 FIRST_STREAM,"A bubble stream! Swim into it and it carries you up fast, and fills your air too."
 FIRST_CURRENT,"A water current! It carries you the way its bubbles flow. If it flows against you, swim above it or below it."
 FIRST_ANCHOR,"An anchor on a chain! When you come near, it shakes and then drops. Swim past fast, or wait until it has dropped."

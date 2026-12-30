@@ -27,6 +27,7 @@ class ManorLevel(NightLevel):
     RES["ghost"] = ("PackedScene", "res://scenes/actors/enemies/shy_ghost.tscn")
     RES["book"] = ("PackedScene", "res://scenes/actors/enemies/haunted_book.tscn")
     RES["mirror"] = ("PackedScene", "res://scenes/objects/magic_mirror.tscn")
+    RES["board"] = ("PackedScene", "res://scenes/objects/ghost_board.tscn")
 
     SPLIT_ROOM = 500   # px of flat floor each side of a pumpkin slime, for its two halves
 
@@ -81,6 +82,20 @@ class ManorLevel(NightLevel):
             cx = self.x + first + i * apart
             self._obj("chandelier", cx, self.h, swing=float(swing), period=float(period), phase=0.5 * (i % 2))
             self.coins((cx - 60, self.h - 130), (cx + 60, self.h - 130))
+        self.x += width
+
+    def floorboards(self, tops, beat=4.0):
+        """A soup pit crossed on GHOST FLOORBOARDS that take turns (two teams), a short hop apart. tops: how
+        high each one is over the shore, e.g. (0, 0, 0) or (0, 120, 240, 120, 0). beat: s of a whole turn."""
+        assert self.h == BASE and self.theme == "manor" and beat >= 3.4
+        assert max(tops[0], tops[-1]) <= 160 and all(abs(a - b) <= 160 for a, b in zip(tops, tops[1:]))
+        w, gap = 240, 110
+        width = gap + len(tops) * (w + gap)
+        self._obj("water", self.x, self.h + 100, width=float(width))
+        for i, up in enumerate(tops):
+            cx = self.x + gap + w // 2 + i * (w + gap)
+            self._obj("board", cx, self.h - up, width=float(w), team=i % 2, on_time=round(beat * 0.65, 2), off_time=round(beat * 0.35, 2))
+            self.coins((cx, self.h - up - 110))
         self.x += width
 
     def new_link(self):
@@ -147,6 +162,9 @@ def demo(outdoors):
         L.mirror_room(1900, yarn=True)
         L.mirror_cliff(450, 1000)
         L.down(450, 900)
+        L.floorboards((0, 0, 0, 0))
+        L.flat(700)
+        L.floorboards((0, 120, 240, 120, 0), beat=3.6)
     L.flat(1200, mushroom=600)
     L.sky_route(3000, coins=7)
     L.finish(900)

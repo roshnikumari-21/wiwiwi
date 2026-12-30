@@ -259,7 +259,7 @@ func _path(level: Node) -> Array[String]:
 			planks.append(o)
 		elif o.scene_file_path.ends_with("mushroom.tscn"):
 			mushrooms.append(o)
-		elif o.scene_file_path.ends_with("moonbeam.tscn") or o.scene_file_path.ends_with("falling_platform.tscn"):
+		elif o.scene_file_path.ends_with("moonbeam.tscn") or o.scene_file_path.ends_with("falling_platform.tscn") or o.scene_file_path.ends_with("ghost_board.tscn"):
 			beams.append(o)   # (falling platforms: a row level with the shore, like moonbeams)
 		elif o.scene_file_path.ends_with("steam_vent.tscn"):
 			steams.append(o)
@@ -299,6 +299,10 @@ func _path(level: Node) -> Array[String]:
 				hops_ok = hops_ok and m.global_position.x - m.width * 0.5 - from <= 300.0 and from_y - m.global_position.y <= 160.0
 				from = m.global_position.x + m.width * 0.5
 				from_y = m.global_position.y
+			for k in range(1, row.size()):   # World 10's ghost floorboards: neighbours take turns and share >= 0.4 s
+				if row[k].scene_file_path.ends_with("ghost_board.tscn"):
+					hops_ok = hops_ok and row[k].team != row[k - 1].team and row[k].cycle() == row[k - 1].cycle() \
+						and row[k].on_time - row[k].cycle() * 0.5 >= 0.4 and row[k].warn_time >= 0.6
 			helped = hops_ok and b.global_position.x - from <= 300.0 and from_y - b.global_position.y <= 160.0
 		# Chandeliers (World 10): shore, lamps, shore: each hop at most 130 px when they swing close, and
 		# neighbours swing against each other at the same pace, so that they do meet.

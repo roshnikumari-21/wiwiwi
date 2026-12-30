@@ -1310,6 +1310,14 @@ func _water_crossing(level, id: String, water, objects: Array, player, gs) -> vo
 		if not falls.is_empty():
 			await _falling_crossing(id, falls, player, gs)
 			return
+		var boards: Array = objects.filter(func(o): return o.scene_file_path.ends_with("ghost_board.tscn") and o.global_position.x > x0 and o.global_position.x < x1)
+		if not boards.is_empty():
+			gs.hearts = 3
+			await _place(player, Vector2(x0 - 80.0, 895.0))
+			await _frames(20)
+			var over := await _board_crossing(player, boards)
+			_check("%s: %d ghost floorboards across the pit at x %d, no heart lost" % [id, boards.size(), int(x0)], over and gs.hearts == 3, [player.global_position, gs.hearts])
+			return
 		var lamps: Array = objects.filter(func(o): return o.scene_file_path.ends_with("chandelier.tscn") and o._home.x > x0 and o._home.x < x1)
 		if not lamps.is_empty():
 			await _chandelier_crossing(id, lamps, player, gs, x1)
@@ -1530,6 +1538,39 @@ func _mirror_trips(data) -> void:
 			player.is_on_floor() and player.global_position.distance_to(to.global_position) < 30.0 and gs.hearts == 3, [player.global_position, gs.hearts])
 	probe.queue_free()
 	await _frames(2)
+
+## World 10: ghost floorboards: like a player, wait until the next one is solid (with time left), hop onto
+## its middle, wait there for the next; last, onto the far shore. `tired` is up to the caller.
+func _board_crossing(player, boards: Array) -> bool:
+	boards.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
+	var ok := true
+	for b in boards:
+		for i in 600:
+			if b.left() > 1.5:
+				break
+			await physics_frame
+		await _hop_onto(player, b.global_position.x)
+		if player.global_position.x < b.global_position.x and player.is_on_floor():   # a tired hop is short: step up to the middle
+			Input.action_press("move_right")
+			for i in 40:
+				await physics_frame
+				if player.global_position.x >= b.global_position.x:
+					break
+			Input.action_release("move_right")
+			await _frames(3)
+		ok = ok and player.is_on_floor() and absf(player.global_position.y - b.global_position.y) < 6.0
+	Input.action_press("move_right")
+	Input.action_press("jump")
+	for i in 90:
+		await physics_frame
+		if i == 25:
+			Input.action_release("jump")
+		if i > 8 and player.is_on_floor():
+			break
+	Input.action_release("jump")
+	Input.action_release("move_right")
+	await _frames(4)
+	return ok and player.is_on_floor() and player.global_position.x > boards[-1].global_position.x + 180.0
 
 ## A full jump to the right, steering like a player: let go of the arrow once she's above x.
 func _hop_onto(player, x: float) -> void:

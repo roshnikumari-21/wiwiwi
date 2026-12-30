@@ -16,8 +16,10 @@ extends SceneTree
 ## the ground, stomp and yarn work; play-throughs past two of them: jump over, and land on them.
 ## Magic mirrors: walking past one does nothing, jumping in takes her to its pair (and back), standing safe;
 ## play-throughs: up to the secret room for the Golden Yarn and back; up the mirror cliff, tired too.
+## Ghost floorboards: two teams taking turns, a flicker first, she falls through a gone one, neighbours share
+## a moment; play-throughs across a row and up and down a stair of them, fresh and tired, 6 moments each.
 ## Run: godot --headless --path . --fixed-fps 60 --script res://dev/m18_manor_test.gd
-## (only some parts: add  -- looks pumpkins spiders chandeliers ghosts books mirrors ; dev/fast_manor.sh runs them side by side)
+## (only some parts: add  -- looks pumpkins spiders chandeliers ghosts books mirrors boards ; dev/fast_manor.sh runs them side by side)
 
 var _fails := 0
 
@@ -86,6 +88,8 @@ func _run() -> void:
 		await _ghosts(hurts)
 	if only.is_empty() or "books" in only:
 		await _books(hurts)
+	if only.is_empty() or "boards" in only:
+		await _boards(hurts, soups)
 	if only.is_empty() or "mirrors" in only:
 		await _mirrors(hurts)
 	DirAccess.remove_absolute("user://manor_test.cfg")
@@ -641,6 +645,110 @@ func _jump_into(cat, m) -> void:
 	_steer(cat, cat.global_position.x)
 	Input.action_release("jump")
 	await _frames(50)
+
+func _boards(hurts: Array, soups: Array) -> void:
+	var level = await _fresh("manor")
+	var cat = level.player
+	var all := _all("ghost_board.tscn")
+	all.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
+	var a = all[0]
+	var b = all[1]
+	var both := 0
+	var none := 0
+	var bare := 0
+	var gone := 0
+	for i in int(a.cycle() * 60.0) * 2:
+		await physics_frame
+		both += int(a.solid and b.solid)
+		none += int(not a.solid and not b.solid)
+		gone += int(not a.solid)
+		bare += int(a.solid and a.left() > a.warn_time and a._time > 0.2 and a._boards.modulate.a < 0.99)
+	_check("board: neighbours take turns, never both gone, and share a moment", none == 0 and both >= 100, [none, both])
+	_check("board: it goes on a steady beat", absi(gone - int(a.off_time * 120.0)) <= 3, gone)
+	_check("board: it only flickers before it goes", bare == 0, bare)
+	# standing on one until it goes: she falls into the soup, after the flicker
+	for i in 300:
+		await physics_frame
+		if a.solid and a._time < 0.05:
+			break
+	cat.global_position = a.global_position + Vector2(0, -3)
+	cat.velocity = Vector2.ZERO
+	var stood := 0
+	var s0: int = soups[0]
+	for i in 260:
+		await physics_frame
+		stood += int(cat.is_on_floor() and soups[0] == s0)
+		if soups[0] > s0:
+			break
+	_check("board: it holds her until it's gone, then she falls through", soups[0] == s0 + 1 and stood > int(a.on_time * 60.0) - 15, [soups[0] - s0, stood])
+	for part in [["a row of four", 0, 4], ["a stair up and down", 4, 9]]:
+		for tired in [false, true]:
+			var clean := 0
+			for k in 6:
+				level = await _fresh("manor")
+				cat = level.player
+				root.get_node("GameState").hearts = 3
+				all = _all("ghost_board.tscn")
+				all.sort_custom(func(p, q): return p.global_position.x < q.global_position.x)
+				var row: Array = all.slice(part[1], part[2])
+				await _frames(80 + k * 41)
+				if tired:
+					cat.energy = 0.02
+				cat.global_position = Vector2(row[0].global_position.x - 310.0, 895.0)
+				cat.velocity = Vector2.ZERO
+				await _frames(12)
+				var h0: int = hurts[0] + soups[0]
+				if await _board_crossing(cat, row) and hurts[0] + soups[0] == h0:
+					clean += 1
+			_check("board: play-through over %s, %s: 6 of 6 clean" % [part[0], "tired" if tired else "fresh"], clean == 6, clean)
+
+## (the same bot as in m1_levels_test.gd) ghost floorboards: like a player, wait until the next one is solid (with time left), hop onto
+## its middle, wait there for the next; last, onto the far shore. `tired` is up to the caller.
+func _board_crossing(player, boards: Array) -> bool:
+	boards.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
+	var ok := true
+	for b in boards:
+		for i in 600:
+			if b.left() > 1.5:
+				break
+			await physics_frame
+		await _hop_onto(player, b.global_position.x)
+		if player.global_position.x < b.global_position.x and player.is_on_floor():   # a tired hop is short: step up to the middle
+			Input.action_press("move_right")
+			for i in 40:
+				await physics_frame
+				if player.global_position.x >= b.global_position.x:
+					break
+			Input.action_release("move_right")
+			await _frames(3)
+		ok = ok and player.is_on_floor() and absf(player.global_position.y - b.global_position.y) < 6.0
+	Input.action_press("move_right")
+	Input.action_press("jump")
+	for i in 90:
+		await physics_frame
+		if i == 25:
+			Input.action_release("jump")
+		if i > 8 and player.is_on_floor():
+			break
+	Input.action_release("jump")
+	Input.action_release("move_right")
+	await _frames(4)
+	return ok and player.is_on_floor() and player.global_position.x > boards[-1].global_position.x + 180.0
+
+func _hop_onto(player, x: float) -> void:
+	Input.action_press("move_right")
+	Input.action_press("jump")
+	for i in 120:
+		await physics_frame
+		if i == 25:
+			Input.action_release("jump")
+		if player.global_position.x >= x - 20.0:
+			Input.action_release("move_right")
+		if i > 6 and player.is_on_floor():
+			break
+	Input.action_release("move_right")
+	Input.action_release("jump")
+	await _frames(4)
 
 func _fresh(look := "garden"):
 	change_scene_to_file("res://dev/%s_demo.tscn" % look)
