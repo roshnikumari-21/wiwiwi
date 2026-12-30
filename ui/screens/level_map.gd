@@ -81,6 +81,14 @@ const WORLDS: Array[Dictionary] = [
 		],
 		"girl": Vector2(1540, 330), "name": "WORLD_9_NAME",   # past the 10th pad, by the lighthouse cottage
 	},
+	{
+		"picture": preload("res://assets/art/backgrounds/map/map_w10.png"),
+		"spots": [   # the first 10 of the picture's 11 pads, in path order (tools/art_pipeline/make_map_manor.py)
+			Vector2(260, 852), Vector2(517, 820), Vector2(816, 820), Vector2(1100, 811), Vector2(1287, 668),
+			Vector2(1069, 559), Vector2(774, 562), Vector2(511, 484), Vector2(544, 329), Vector2(832, 189),
+		],
+		"girl": Vector2(1414, 225), "name": "WORLD_10_NAME",   # on the 11th pad, at the ballroom's door
+	},
 ]
 const OPEN := preload("res://assets/art/ui/menu/level_open.png")
 const LOCKED := preload("res://assets/art/ui/menu/level_locked.png")

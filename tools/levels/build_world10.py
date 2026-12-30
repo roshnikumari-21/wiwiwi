@@ -196,7 +196,49 @@ def demo(outdoors):
     return L
 
 
-LEVELS = {}
+def level_1():
+    L = ManorLevel(1, "Pumpkin Garden", 0.8, outdoors=True)   # the garden before the mansion: meet the PUMPKIN SLIME
+    L.opening()
+    L.flat(1600, pumpkins=[(850, 60)])                      # the first one, on a wide lawn
+    L.gap(260)
+    L.flat(1500, spikes=[(600, False)], coins=(950, 1070), flag=150)
+    L.up(150, 1500, pumpkins=[(800, 120)])                  # one up on a terrace
+    L.up(180, 900, crates=[(450, 200, 2, False)])
+    L.down(180, 700)
+    L.down(150, 1500, slimes=[(800, 120)])
+    L.planks(2)
+    L.flat(2200, pumpkins=[(700, 60), (1600, 60)], milk=200)   # two of them: four little ones
+    L.gap(240)
+    L.hill(3, 150, 1500, slimes=[(700, 120)], coins=(1100, 1220))   # the big garden hill
+    L.flat(900, flag=200)
+    L.falling_row(3)
+    L.flat(1700, pumpkins=[(850, 150)], coins=(250,))
+    L.tree_climb(540, 1500, pumpkins=[(850, 120)])          # up the ivy wall: a pumpkin on top
+    L.down(300, 900, spikes=[(500, False)])
+    L.down(240, 1300, slimes=[(700, 120)], milk=250)
+    L.gap(260)
+    L.canopy(2600, low={"pumpkins": [(1300, 120)]}, coins=6)   # over the trellis, or past the pumpkin
+    L.flat(800, flag=250)
+    L.bobbers(3)
+    L.flat(1500, slimes=[(600, 80)], spikes=[(1150, False)])
+    L.mushroom_up(380, 1600, pumpkins=[(850, 150)])
+    L.down(200, 900, crates=[(450, 200, 3, False)])
+    L.down(180, 1300, spikes=[(650, True)])
+    L.gap(260)
+    L.sky_route(3000, low={"pumpkins": [(1500, 200)]}, coins=7, yarn=True)
+    L.flat(1000, flag=200, milk=600)
+    L.falling_row(4)
+    L.flat(2500, pumpkins=[(700, 80), (1700, 100)])         # the pumpkin patch before the porch
+    L.gap(240)
+    L.up(200, 1200, slimes=[(650, 100)])
+    L.down(200, 800)
+    L.planks(1)
+    L.flat(1200, spikes=[(600, False)], coins=(850, 970))
+    L.finish(1000)
+    return L
+
+
+LEVELS = {1: level_1}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:
