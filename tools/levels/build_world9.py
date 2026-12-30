@@ -29,6 +29,7 @@ class OceanLevel(NightLevel):
         "clam": ("PackedScene", "res://scenes/objects/giant_clam.tscn"),
         "pearl": ("PackedScene", "res://scenes/objects/pearl.tscn"),
         "raft": ("PackedScene", "res://scenes/objects/driftwood.tscn"),
+        "urchin": ("PackedScene", "res://scenes/objects/urchin.tscn"),
         "ship": ("PackedScene", "res://scenes/objects/shipwreck.tscn"),
     }
 
@@ -216,6 +217,46 @@ class OceanLevel(NightLevel):
         self._block(x, surface - 140, width, 140 + under)
         self.x += width
         self._last_obstacle = ("arch", self.x)
+
+    RIDE_GAP = 350     # px of open water at least in each gate of a ride (between the urchins' middles: + 80)
+
+    def sea_ride(self, gates, flow=360, depth=640, lead=900, tail=700, kelp=900):
+        """THE CURRENT RIDE: the whole sea carries her along at `flow` px/s through GATES of sea urchins.
+        gates: (px after the one before, where the gap is): "top" / "low" / "mid". The gap's middle has a coin
+        (and some a bubble of air). Fair: she sees each gate at least 2 s ahead, and there's time to sink
+        (140 px/s, the slow way) or rise from any gap to the next, with a third to spare."""
+        x0 = self.x
+        surface = self.h + self.SURFACE
+        water = self.h + depth - surface
+        mids = {"top": 200, "mid": water // 2, "low": water - 200}
+        length = lead + sum(g[0] for g in gates[1:]) + tail
+        x, floor = self._floor(length, depth)
+        self._obj("current", x, surface, size=(float(length), float(water)), speed=float(flow), ride=True)
+        self._obj("airbubble", x + 300, surface + 220)   # a full helmet to start with
+        gx, before = x + lead, 120
+        for n, (step, where) in enumerate(gates):
+            if n:
+                gx += step
+            mid = mids[where]
+            room = (step if n else lead) - 120
+            assert room >= max(mid - before, 0) / 140 * (flow + 60) * 1.33, f"gate {n}: no time to sink that far"
+            assert room >= max(before - mid, 0) / 250 * (flow + 60) * 1.33 and room >= 600, f"gate {n}: too soon"
+            half = (420 if where == "mid" else self.RIDE_GAP) / 2 + 40   # (a stroke lifts her 260 px: room for a whole one)
+            for k in range(20):                        # urchins from the gap out to the surface and the floor
+                up, down = mid - half - k * 78, mid + half + k * 78
+                if up > 10:
+                    self._obj("urchin", gx, surface + int(up))
+                if down < water - 10:
+                    self._obj("urchin", gx, surface + int(down))
+            self.coins((gx, surface + mid))
+            if n:                                      # a coin on the way there, to show the line
+                self.coins((gx - (step // 2), surface + (mid + before) // 2))
+            if n % 2 == 1:                             # air right behind every other gap, in its line
+                self._obj("airbubble", gx + 80, surface + mid + 20)
+                self._last_air = gx + 80
+            before = mid
+        self._kelp(x, floor, water, length, kelp, ((0, length, 0, water, flow),), None)
+        self.x += length
 
     def sea_clam(self, run=900, depth=640, coins=()):
         """A CLAM GATE: a pearl on a little coral rock, then `run` px on a coral deck with a passage under it,
@@ -576,7 +617,39 @@ def level_7():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7}
+def level_8():
+    L = OceanLevel(8, "The Current", 0.7)   # the big current rides: the sea carries her, she steers through the urchin gates
+    T, M, W = "top", "mid", "low"
+    L.flat(1500, crates=[(700, 200, 2, False)], coins=(330, 450))
+    L.sea_begin()
+    L.sea(1600, depth=560, coins=((400, 250), (800, 300), (1200, 250)))
+    L.sea(1500, depth=600, flag=500, kelp=400, coins=((900, 380), (1200, 380)))
+    L.sea_ride([(0, M), (1100, T), (1100, M), (1100, T)], flow=320)                          # TWIST: the first ride, gently
+    L.sea(1500, depth=560, milk=700, coins=((400, 300), (1000, 300)))
+    L.sea(1800, depth=600, puffers=((1000, 150),), coins=((500, 320), (1500, 320)))
+    L.sea_arch(400, under=250)
+    L.sea_lift(1500, up=300, coins=4)
+    L.sea(2000, depth=620, anchors=(700, 1450), coins=((1080, 380),))
+    L.sea(1500, depth=560, flag=500, coins=((900, 300), (1200, 300)))
+    L.sea_ride([(0, T), (1300, W), (1000, M), (1000, T), (1300, W), (1000, T)], flow=360)     # up and down
+    L.sea(1500, depth=560, milk=700, coins=((400, 300), (1000, 300)))
+    L.sea_clam(run=900, coins=((300, 400), (600, 440)))
+    L.sea(1500, depth=700, kelp=300, coins=((500, 580), (800, 620), (1100, 580)), streams=(1300,))
+    L.sea_lift(1500, up=340, yarn=True)                   # the Golden Yarn up on a reef
+    L.sea(1900, depth=600, jellies=((600, 0), (1200, 1.4)), coins=((900, 350),))
+    L.sea_wall(300, gap=250)
+    L.sea(1500, depth=560, flag=500, milk=1100, coins=((800, 280),))
+    L.sea_ride([(0, M), (900, T), (1400, W), (900, M), (900, T), (1000, M), (1100, W), (1000, T), (1000, M)], flow=390, depth=640)   # the long, fast one
+    L.sea(1800, depth=600, puffers=((1100, 150),), coins=((500, 320), (1500, 320)))
+    L.sea_lift(1500, up=300, coins=4)
+    L.sea(1500, depth=560, flag=500, coins=((900, 300), (1200, 300)))
+    L.sea(1500, depth=500, coins=((400, 220), (800, 280), (1200, 220)))
+    L.sea_end()
+    L.finish(1400)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

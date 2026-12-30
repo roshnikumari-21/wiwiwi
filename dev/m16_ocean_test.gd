@@ -141,7 +141,7 @@ func _run() -> void:
 	_check("…and fills her air", cat.air > 0.55, cat.air)
 	# a bubble stream out of the water: up to a high reef — the Golden Yarn on it can be reached, in each
 	# World 9 level so far
-	for path in ["res://scenes/levels/w9/level_w9_01.tscn", "res://scenes/levels/w9/level_w9_02.tscn", "res://scenes/levels/w9/level_w9_03.tscn", "res://scenes/levels/w9/level_w9_04.tscn", "res://scenes/levels/w9/level_w9_05.tscn", "res://scenes/levels/w9/level_w9_07.tscn", "res://scenes/levels/w9/level_w9_06.tscn"]:
+	for path in ["res://scenes/levels/w9/level_w9_01.tscn", "res://scenes/levels/w9/level_w9_02.tscn", "res://scenes/levels/w9/level_w9_03.tscn", "res://scenes/levels/w9/level_w9_04.tscn", "res://scenes/levels/w9/level_w9_05.tscn", "res://scenes/levels/w9/level_w9_07.tscn", "res://scenes/levels/w9/level_w9_08.tscn", "res://scenes/levels/w9/level_w9_06.tscn"]:
 		change_scene_to_file(path)
 		for i in 10:
 			await process_frame
@@ -176,6 +176,29 @@ func _run() -> void:
 		await create_timer(0.5).timeout
 		_check("a current (%d px/s) carries her its way" % int(w.speed), (c3.global_position.x - cx0) * s > 30.0, c3.global_position.x - cx0)
 	_check("a tired cat still gets ahead against it", 380.0 * c3.tired_speed + cur[-1.0].speed > 80.0, c3.tired_speed)
+	# 9-8's ride: the sea carries her along with no key pressed, even while she pushes back; urchins hurt
+	change_scene_to_file("res://scenes/levels/w9/level_w9_08.tscn")
+	await _frames(10)
+	root.get_node("GameState").hearts = 9
+	var rd
+	for w in get_nodes_in_group("water_currents"):
+		if w.ride and rd == null:
+			rd = w
+	var c4 = current_scene.player
+	await _place(c4, rd.global_position + Vector2(150, 300))
+	await _frames(20)
+	var r0: float = c4.global_position.x
+	await _frames(30)
+	_check("the ride carries her along by itself", absf(c4.global_position.x - r0 - rd.speed * 0.5) < 30.0, c4.global_position.x - r0)
+	Input.action_press("move_left")
+	await _frames(20)
+	r0 = c4.global_position.x
+	await _frames(20)
+	Input.action_release("move_left")
+	_check("pushing back only slows her: she can't go back", c4.global_position.x - r0 > 40.0, c4.global_position.x - r0)
+	var h4: int = hurts[0]
+	await _place(c4, get_nodes_in_group("urchins")[0].global_position + Vector2(0, 55))
+	_check("an urchin hurts", hurts[0] > h4, hurts[0])
 	DirAccess.remove_absolute("user://ocean_test.cfg")
 	print("RESULT: %s" % ("ALL PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(_fails)

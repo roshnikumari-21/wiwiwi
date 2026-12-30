@@ -42,7 +42,8 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/giant_clam.tscn" id="40_clam"]
 [ext_resource type="PackedScene" path="res://scenes/objects/pearl.tscn" id="41_pearl"]
 [ext_resource type="PackedScene" path="res://scenes/objects/driftwood.tscn" id="42_raft"]
-[ext_resource type="PackedScene" path="res://scenes/objects/shipwreck.tscn" id="43_ship"]
+[ext_resource type="PackedScene" path="res://scenes/objects/urchin.tscn" id="43_urchin"]
+[ext_resource type="PackedScene" path="res://scenes/objects/shipwreck.tscn" id="44_ship"]
 
 [node name="LevelW9_07" instance=ExtResource("1_base")]
 level_id = "w9_07"
@@ -317,7 +318,7 @@ position = Vector2(4200, 1430)
 [node name="Coin11" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(4600, 1360)
 
-[node name="Ship1" parent="Objects" instance=ExtResource("43_ship")]
+[node name="Ship1" parent="Objects" instance=ExtResource("44_ship")]
 position = Vector2(4200, 1550)
 
 [node name="Airbubble1" parent="Objects" instance=ExtResource("33_airbubble")]
@@ -415,7 +416,7 @@ position = Vector2(12950, 660)
 [node name="Coin24" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(14700, 1440)
 
-[node name="Ship2" parent="Objects" instance=ExtResource("43_ship")]
+[node name="Ship2" parent="Objects" instance=ExtResource("44_ship")]
 position = Vector2(14700, 1570)
 
 [node name="Anchor2" parent="Objects" instance=ExtResource("39_anchor")]
@@ -568,7 +569,7 @@ position = Vector2(27400, 1410)
 [node name="Coin41" parent="Objects" instance=ExtResource("3_coin")]
 position = Vector2(28200, 1410)
 
-[node name="Ship3" parent="Objects" instance=ExtResource("43_ship")]
+[node name="Ship3" parent="Objects" instance=ExtResource("44_ship")]
 position = Vector2(27800, 1570)
 
 [node name="Anchor4" parent="Objects" instance=ExtResource("39_anchor")]

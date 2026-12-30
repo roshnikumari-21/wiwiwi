@@ -42,7 +42,8 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/giant_clam.tscn" id="40_clam"]
 [ext_resource type="PackedScene" path="res://scenes/objects/pearl.tscn" id="41_pearl"]
 [ext_resource type="PackedScene" path="res://scenes/objects/driftwood.tscn" id="42_raft"]
-[ext_resource type="PackedScene" path="res://scenes/objects/shipwreck.tscn" id="43_ship"]
+[ext_resource type="PackedScene" path="res://scenes/objects/urchin.tscn" id="43_urchin"]
+[ext_resource type="PackedScene" path="res://scenes/objects/shipwreck.tscn" id="44_ship"]
 
 [node name="LevelW9_05" instance=ExtResource("1_base")]
 level_id = "w9_05"

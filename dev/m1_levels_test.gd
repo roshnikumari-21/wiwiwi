@@ -472,6 +472,26 @@ func _swim_pass(id: String, path: String, name: String) -> void:
 			if not pe.is_on and pdx > -60.0 and pdx < 600.0:
 				lane_aim = pe.global_position.y - 30.0
 				wait = pdx < 20.0
+		var gate_x := INF   # a ride's next gate of sea urchins: steer for the biggest gap in its column
+		for ur in level.get_tree().get_nodes_in_group("urchins"):
+			if ur.global_position.x - player.global_position.x > -70.0 and ur.global_position.x - player.global_position.x < 1250.0:
+				gate_x = minf(gate_x, ur.global_position.x)
+		if gate_x < INF:
+			var ys: Array = [surface - 30.0]
+			var floor_y := surface + 580.0
+			for ur in level.get_tree().get_nodes_in_group("urchins"):
+				if absf(ur.global_position.x - gate_x) < 5.0:
+					ys.append(ur.global_position.y)
+			for b in level.get_node("Terrain").get_children():
+				if b is GroundBlock and b.global_position.y > surface + 300.0 and b.global_position.x <= gate_x and b.global_position.x + b.size.x > gate_x:
+					floor_y = b.global_position.y
+			ys.append(floor_y + 10.0)
+			ys.sort()
+			var best := 0
+			for k in ys.size() - 1:
+				if ys[k + 1] - ys[k] > ys[best + 1] - ys[best]:
+					best = k
+			lane_aim = ys[best + 1] - 100.0
 		if player.is_on_wall() and not wait:
 			lane_aim = -1.0   # a step in the floor: up and over it
 		if OS.has_environment("TRACE") and i % 10 == 0 and player.global_position.x > float(OS.get_environment("TRACE")) and player.global_position.x < float(OS.get_environment("TRACE")) + 900.0:

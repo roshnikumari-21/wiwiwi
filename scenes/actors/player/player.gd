@@ -149,7 +149,11 @@ func _swim(delta: float) -> void:
 	if _wind_left > 0.0:   # a water current carries her along
 		_wind_left -= delta
 		current = _wind
-	velocity.x = move_toward(velocity.x, dir * SWIM_SPEED * _speed_factor() + current, SWIM_ACCEL * delta)
+	var target_x := dir * SWIM_SPEED * _speed_factor() + current
+	if _ride_left > 0.0:   # (tired or not: the sea does the work)
+		_ride_left -= delta
+		target_x = _ride + dir * RIDE_STEER
+	velocity.x = move_toward(velocity.x, target_x, SWIM_ACCEL * delta)
 	if dir != 0.0:
 		sprite.flip_h = dir < 0.0
 	if _lift_left > 0.0:   # in a bubble stream: carried up fast
@@ -244,6 +248,15 @@ var _wind_left := 0.0
 func blow(speed: float) -> void:
 	_wind = speed
 	_wind_left = 0.08
+
+## World 9's current ride: it carries her at this speed (px/s) while she's in it; she only steers.
+const RIDE_STEER := 140.0   ## px/s she can slow down or hurry on in it
+var _ride := 0.0
+var _ride_left := 0.0
+
+func ride(speed: float) -> void:
+	_ride = speed
+	_ride_left = 0.08
 
 ## World 7's steam vents lift her: each physics step a vent she's in calls lift(); it lasts a moment.
 ## World 9's bubble streams: like lift(), but the speed is set as given (it fades near a stream's top).
