@@ -29,7 +29,7 @@ func _ready() -> void:
 	glow.tween_property(_glass, "modulate", Color(1.16, 1.14, 1.2), 0.9)
 	glow.tween_property(_glass, "modulate", Color.WHITE, 0.9)
 
-func partner() -> MagicMirror:
+func partner() -> Node2D:   # (a script that names its own class crashes Godot on closing: plan.md §14.15)
 	for m in get_tree().get_nodes_in_group("magic_mirrors"):
 		if m != self and m.link == link:
 			return m

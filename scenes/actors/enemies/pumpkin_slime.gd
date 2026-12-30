@@ -37,7 +37,7 @@ func _ready() -> void:
 ## The two halves pop up out of the squashed one and jump apart.
 func _split() -> void:
 	for side in [-1.0, 1.0]:
-		var half: PumpkinSlime = load(scene_file_path).instantiate()
+		var half: Node2D = load(scene_file_path).instantiate()   # (a script that names its own class crashes Godot on closing: plan.md §14.15)
 		half.little = true
 		half.position = position + Vector2(side * 22.0, -4.0)
 		get_parent().add_child(half)

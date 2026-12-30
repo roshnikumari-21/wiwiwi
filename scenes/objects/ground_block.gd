@@ -369,11 +369,12 @@ func _open_depth(side: int) -> float:
 	if get_parent() == null:
 		return depth
 	for other in get_parent().get_children():
-		if other == self or not other is GroundBlock or other.one_way:
+		# (not "is GroundBlock": a script that names itself is never let go when the game closes)
+		if other == self or other.get_script() != get_script() or other.get("one_way"):
 			continue
-		var b := other as GroundBlock
-		var b_edge := b.global_position.x + (0.0 if side > 0 else b.size.x)
-		var overlaps := b.global_position.y < top + size.y and b.global_position.y + b.size.y > top
+		var b: Node2D = other
+		var b_edge: float = b.global_position.x + (0.0 if side > 0 else b.size.x)
+		var overlaps: bool = b.global_position.y < top + size.y and b.global_position.y + b.size.y > top
 		if absf(b_edge - edge) > 2.0 or not overlaps:
 			continue
 		if b.global_position.y <= top + 2.0:

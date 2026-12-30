@@ -22,7 +22,7 @@ static func spawn(near: Node, effect: StringName, at: Vector2, size := 1.0) -> v
 	var host := near.get_parent()
 	if host == null:
 		return
-	var fx := Fx.new()
+	var fx: AnimatedSprite2D = new()   # (not "Fx.new()": a script that names itself is never let go when the game closes)
 	fx.sprite_frames = _get_frames()
 	fx.scale = Vector2.ONE * size
 	fx.z_index = 10
