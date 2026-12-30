@@ -105,6 +105,7 @@ const LEVELS := [
 	# World 10 "Spooky Manor" (tools/levels/build_world10.py) — added one level at a time
 	["w10_01", 10, 1, "res://scenes/levels/w10/level_w10_01.tscn"],
 	["w10_02", 10, 2, "res://scenes/levels/w10/level_w10_02.tscn"],
+	["w10_03", 10, 3, "res://scenes/levels/w10/level_w10_03.tscn"],
 ]
 
 func _initialize() -> void:

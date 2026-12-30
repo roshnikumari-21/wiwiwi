@@ -295,7 +295,47 @@ def level_2():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2}
+def level_3():
+    L = ManorLevel(3, "Grand Hall", 0.8)                    # inside the mansion for the first time: the swinging CHANDELIERS
+    L.opening()
+    L.flat(900, coins=(300, 420, 540))
+    L.chandeliers(2)                                        # the first two, slow
+    L.flat(1600, slimes=[(850, 100)], flag=150)
+    L.up(170, 700, coins=(300,))                            # the grand staircase: three broad steps up...
+    L.up(170, 700, coins=(300,))
+    L.up(170, 1700, pumpkins=[(850, 150)])                  # ...a pumpkin on the landing...
+    L.down(170, 700, coins=(300,))
+    L.down(170, 1100, spikes=[(600, False)])
+    L.down(170, 900, milk=400)                              # ...and down again
+    L.chandeliers(3)
+    L.flat(1800, spiders=[650, 1250], flag=150)
+    L.gap(260)
+    L.flat(1500, slimes=[(800, 150)], crates=[(300, 200, 2, False)])
+    L.book_stairs((0, 130, 130, 0))
+    L.flat(1800, pumpkins=[(900, 200)])
+    L.mushroom_up(400, 1500, spiders=[800])                 # the gallery over the hall
+    L.up(150, 900, crates=[(450, 200, 3, False)])
+    L.down(270, 900, spikes=[(500, False)])
+    L.down(280, 1000, flag=300, milk=600)
+    L.chandeliers(4, period=4.4)                            # a longer row, a little quicker
+    L.flat(2400, pumpkins=[(700, 100)], spiders=[1600])
+    L.falling_row(4)
+    L.flat(1500, slimes=[(800, 150)], flag=150)
+    L.tree_climb(560, 1300, spiders=[700])                  # up the tall shelves
+    L.down(280, 1000, spikes=[(550, False)])
+    L.down(280, 1100, slimes=[(650, 100)])
+    L.sky_route(3000, low={"pumpkins": [(1000, 150), (2080, 150)]}, coins=7, yarn=True)
+    L.flat(1000, flag=250, milk=600)
+    L.chandeliers(5, period=4.4)                            # right across the great ballroom pit
+    L.flat(1900, spiders=[650, 1250], coins=(950,))
+    L.gap(240)
+    L.flat(1700, pumpkins=[(850, 200)])
+    L.chandeliers(2, period=4.0)                            # the last two swing the quickest
+    L.finish(1100)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:
