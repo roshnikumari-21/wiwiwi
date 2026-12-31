@@ -938,3 +938,8 @@ The fifth of Worlds 6–10 and **the last world of the game** (owners chose the 
 - **Size estimate:** far 0.3 + wall 0.3 + mid 0.3 + tiles 0.4 + ghosts 0.3 + enemies 0.3 + pieces 0.35 + guardian 0.5 + map 0.3 + ballroom 0.3 + music ~1.2 ≈ **+4.6 MB**.
 - **Build order:** look and ground → pumpkin slime → spider → chandeliers → shy ghost → books → mirrors → floorboards → ghost chase → Pumpkin King, then levels 10-1 … 10-10, then the ending. Each piece gets its own test, a fairness rule and a play-through bot.
 - **After World 10:** the achievements of Worlds 6–10, a full phone test, then the big release (§14.7).
+
+### Website for the ten worlds (31 Dec 2026)
+- ✅ The home page is rebuilt around **Wiwi (the cat) and Lili (the girl)** and all **10 worlds / 100 levels**: a playable meadow at the top, how they met, a scroll-driven run through the ten worlds, every level name, the guardians, the cat colours, a 20-second gameplay film and the hug at the end. Animated with GSAP; a still version is shown to people who ask for less motion.
+- It is on the website repo's branch **`ten-worlds`**, not live. **Merge it into `main` on the day the 100-level version is on Google Play** (the live game still has 50 levels).
+- The pictures come from this project's art through the website's `tools/build_art.py`: run it again if the art changes.
