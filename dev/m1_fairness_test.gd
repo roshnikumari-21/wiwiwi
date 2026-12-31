@@ -336,13 +336,24 @@ func _path(level: Node) -> Array[String]:
 					meet = meet and hung[k].period == hung[k - 1].period and absf(fposmod(hung[k].phase - hung[k - 1].phase, 1.0) - 0.5) < 0.01
 				from = hung[k]._home.x + hung[k].swing + hung[k].DECK * 0.5
 			helped = meet and b.global_position.x - from <= 130.0
-		# A magic mirror (World 10) on this ground whose other mirror stands on top of the cliff.
-		for mir in level.get_node("Objects").get_children():
-			if mir.scene_file_path.ends_with("magic_mirror.tscn") and gap < 5.0 and mir.global_position.x < edge and mir.global_position.x > a.global_position.x \
-					and absf(mir.global_position.y - a.global_position.y) < 2.0:
-				var other = mir.partner()
-				if other and absf(other.global_position.y - b.global_position.y) < 2.0 and other.global_position.x > b.global_position.x and other.global_position.x < b.global_position.x + b.size.x:
+		# A magic mirror (World 10) on this ground whose other mirror stands on top of the cliff, straight
+		# away or by way of a shelf with a mirror of its own (the mirror towers).
+		if gap < 5.0:
+			var all_mirrors: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("magic_mirror.tscn"))
+			var reach: Array = all_mirrors.filter(func(m): return _stands_on(m, a))
+			var k := 0
+			while k < reach.size():   # (grows while we walk along it)
+				var other = reach[k].partner()
+				k += 1
+				if other == null:
+					continue
+				if _stands_on(other, b):
 					helped = true
+				for shelf in level.get_node("Terrain").get_children():
+					if shelf is GroundBlock and shelf.one_way and _stands_on(other, shelf):
+						for m in all_mirrors:
+							if not reach.has(m) and _stands_on(m, shelf):
+								reach.append(m)
 		# A steam vent (World 7) just before a cliff: she floats up to its top and steers onto the cliff.
 		for st in steams:
 			var sx: float = st.global_position.x
@@ -412,3 +423,7 @@ func _check(name: String, ok: bool, got) -> void:
 	if not ok:
 		_fails += 1
 	print("%s  %s%s" % ["PASS" if ok else "FAIL", name, "" if ok else str(got)])
+
+func _stands_on(o: Node2D, block: Node2D) -> bool:
+	return absf(o.global_position.y - block.global_position.y) < 2.0 and o.global_position.x > block.global_position.x \
+			and o.global_position.x < block.global_position.x + block.size.x

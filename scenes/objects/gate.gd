@@ -7,9 +7,14 @@ extends StaticBody2D
 
 @export var link: int = 0
 @export var open_time: float = 5.0
+@export_enum("gate", "bookcase") var look: String = "gate"   ## World 10: a secret door in a bookcase
 
 const CLOSED := preload("res://assets/art/objects/gate_closed.png")
 const OPEN := preload("res://assets/art/objects/gate_open.png")
+const LOOKS := {
+	"gate": [CLOSED, OPEN],
+	"bookcase": [preload("res://assets/art/objects/bookcase_closed.png"), preload("res://assets/art/objects/bookcase_open.png")],
+}
 const WARN := 1.2
 const WALL_HEIGHT := 900.0   ## the solid part reaches far above the arch: no jumping over
 
@@ -30,7 +35,7 @@ func _ready() -> void:
 	_shape.position = Vector2(0, -WALL_HEIGHT * 0.5)
 	add_child(_shape)
 	_sprite = Sprite2D.new()
-	_sprite.texture = CLOSED
+	_sprite.texture = LOOKS[look][0]
 	_sprite.offset = Vector2(0, -CLOSED.get_height() * 0.5 + 4)
 	z_index = 1
 	add_child(_sprite)
@@ -45,7 +50,7 @@ func _find_switch() -> void:
 func _open() -> void:
 	is_open = true
 	_left = open_time
-	_sprite.texture = OPEN
+	_sprite.texture = LOOKS[look][1]
 	_shape.set_deferred("disabled", true)
 	AudioManager.play_sfx_at("sfx_land", global_position, 0.6)
 
@@ -54,10 +59,10 @@ func _physics_process(delta: float) -> void:
 		return
 	_left -= delta
 	if _left < WARN and _left > 0.0:   # the warning: the bars flicker down and back
-		_sprite.texture = CLOSED if int(_left * 8.0) % 2 == 0 else OPEN
+		_sprite.texture = LOOKS[look][int(_left * 8.0) % 2]
 	if _left <= 0.0 and not _cat_in_archway():
 		is_open = false
-		_sprite.texture = CLOSED
+		_sprite.texture = LOOKS[look][0]
 		_shape.set_deferred("disabled", false)
 		AudioManager.play_sfx_at("sfx_stomp", global_position, 0.5)
 		if _switch:

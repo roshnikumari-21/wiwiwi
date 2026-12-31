@@ -20,7 +20,8 @@ class ManorLevel(NightLevel):
     CRATE_LOOK = "crate"
     RES = {k: v for k, v in NightLevel.RES.items()
            if k not in ("moonbeam", "bat", "flock", "fireflies", "dark")}   # each world its own: World 6 keeps these
-    RES["pumpkin"] = ("PackedScene", "res://scenes/actors/enemies/pumpkin_slime.tscn")   # (plain slimes: soup-green)
+    RES["pumpkin"] = ("PackedScene", "res://scenes/actors/enemies/pumpkin_slime.tscn")
+    RES["slime"] = ("PackedScene", "res://scenes/actors/enemies/black_slime.tscn")   # owners, 31 Dec 2026: black here
 
     RES["spider"] = ("PackedScene", "res://scenes/actors/enemies/spider.tscn")
     RES["chandelier"] = ("PackedScene", "res://scenes/objects/chandelier.tscn")
@@ -114,7 +115,7 @@ class ManorLevel(NightLevel):
 
     def chase_begin(self):
         """THE GIANT GHOST CHASE: from here to chase_end() a huge ghost floats after her. A flag at most
-        900 px before; only pieces she can keep running through, tired too (gaps, falling rows, slimes; NO spikes: a cat with
+        900 px before, level floor after its end (never a step up: she'd bump into it); only pieces she can keep running through, tired too (gaps, falling rows, slimes; NO spikes: a cat with
         no milk left can't jump over them)."""
         self._chase = (self.x, self.h)
 
@@ -149,6 +150,20 @@ class ManorLevel(NightLevel):
         self.h -= rise
         self.flat(length, mirrors=[(260, link)], **kw)
 
+    def mirror_tower(self, length, **kw):
+        """A very high wall climbed through TWO pairs of mirrors: the floor's leads up to a long shelf with
+        coins, the shelf's own leads on up to the top (she can hop off the shelf and try again)."""
+        a, b, rise = self.new_link(), self.new_link(), 700
+        x, h = self.x, self.h
+        self.flat(1750, mirrors=[(450, a)])
+        self.tags[len(self.blocks)] = f"Shelf{a}"
+        self._block(x + 720, h - 360, 900, 40, True)
+        self._obj("mirror", x + 860, h - 360, link=a)
+        self._obj("mirror", x + 1480, h - 360, link=b)
+        self.coins(*[(x + 1010 + i * 110, h - 360 - (150 if i % 2 else 80)) for i in range(4)])
+        self.h -= rise
+        self.flat(length, mirrors=[(260, b)], **kw)
+
     def _obj(self, kind, x, y, **props):
         if kind == "spikes":
             props.setdefault("look", "vines")   # thorny vines, in the garden and indoors (candles are only decoration)
@@ -156,6 +171,10 @@ class ManorLevel(NightLevel):
             props.setdefault("look", "cushion")   # a plump cushion to bounce on (owners, 30 Dec 2026)
         if kind == "falling":
             props.setdefault("books", 1)   # falling platforms are wobbly stacks of books here
+        if kind == "gate":
+            props.setdefault("look", "bookcase")   # switch gates are secret doors in a bookcase...
+        if kind == "switch":
+            props.setdefault("look", "books")      # ...opened by a button on a stack of books
         super()._obj(kind, x, y, **props)
 
     def _flyer(self, *a, **kw):
@@ -375,7 +394,183 @@ def level_4():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4}
+def level_5():
+    L = ManorLevel(5, "Whispering Library", 0.8)            # meet the HAUNTED BOOKS; secret doors in the bookcases
+    L.opening()
+    L.flat(2300, books=[1250])                              # the first book, alone
+    L.gap(240)
+    L.gate_run(1900, slimes=[(950, 100)])                   # the first bookcase door
+    L.flat(1000, flag=250, spikes=[(620, False)])
+    L.book_stairs((0, 120, 220, 120, 0))
+    L.flat(2500, books=[1200, 1750])                        # two books, one after the other
+    L.up(170, 1500, spiders=[800])                          # the reading balcony
+    L.up(170, 900, crates=[(450, 200, 3, False)], milk=700)
+    L.down(170, 1200, slimes=[(700, 120)])
+    L.down(170, 900, spikes=[(500, False)])
+    L.gap(260)
+    L.gate_run(2300, spiders=[1150], slack=2.4)             # a door behind a sleepy spider
+    L.flat(900, flag=250)
+    L.falling_row(5)
+    L.flat(2300, books=[1300])
+    L.canopy(2600, low={"pumpkins": [(1300, 120)]}, coins=6)   # along the tops of the shelves
+    L.gap(240)
+    L.flat(1000, coins=(400, 520))
+    L.tree_climb(560, 1700, ghosts=[900])                   # up the tall shelves: a shy ghost reads up there
+    L.down(280, 1000, spikes=[(550, False)])
+    L.down(280, 1000, milk=350, flag=700)
+    L.chandeliers(3)
+    L.flat(1900, pumpkins=[(950, 150)])
+    L.gap(240)
+    L.sky_route(3000, low={"slimes": [(1000, 150)], "spiders": [2000]}, coins=7, yarn=True)
+    L.gate_run(2100, pumpkins=[(1050, 60)], slack=2.6)
+    L.flat(1000, flag=250, milk=600)
+    L.falling_row(4)
+    L.flat(3000, books=[1150, 1700, 2250])                  # three books: the library's last joke
+    L.gap(260)
+    L.up(180, 1300, slimes=[(700, 120)])
+    L.down(180, 800)
+    L.planks(1)
+    L.flat(1400, spiders=[750])
+    L.finish(1100)
+    return L
+
+
+def level_6():
+    L = ManorLevel(6, "Mirror Maze", 0.8)                   # the MAGIC MIRRORS: jump into one, come out of its pair
+    L.opening()
+    L.mirror_cliff(420, 1300)                               # the first pair: the only way up
+    L.down(210, 800, coins=(300, 420))
+    L.down(210, 1300, slimes=[(750, 120)], flag=150)
+    L.gap(260)
+    L.mirror_room(2000, slimes=[(1200, 150)])               # a secret room, for the curious
+    L.falling_row(4)
+    L.flat(1500, spiders=[800])
+    L.mirror_tower(1500, slimes=[(900, 100)])               # two pairs, one after the other
+    L.down(240, 900, spikes=[(500, False)])
+    L.down(230, 1200, flag=300, milk=700)
+    L.down(230, 1300, slimes=[(750, 120)])
+    L.chandeliers(3, period=4.4)
+    L.flat(2400, ghosts=[800, 1650])
+    L.gap(240)
+    L.mirror_cliff(560, 1700, pumpkins=[(1000, 100)])
+    L.up(160, 900, crates=[(450, 200, 3, False)])
+    L.down(240, 900, spikes=[(500, False)])
+    L.down(240, 1000, milk=350)
+    L.down(240, 1000, flag=300)
+    L.book_stairs((0, 120, 230, 230, 120, 0))
+    L.flat(2300, books=[1250])
+    L.gap(260)
+    L.mirror_room(2400, yarn=True, ghosts=[1400])           # the Golden Yarn, up in the last secret room
+    L.flat(1200, spikes=[(650, False)], flag=150)
+    L.falling_row(3)
+    L.mirror_tower(1700, pumpkins=[(1000, 100)])
+    L.down(240, 1200, spiders=[650])
+    L.down(230, 900, spikes=[(500, False)])
+    L.down(230, 1000, flag=300, milk=600)
+    L.chandeliers(4, period=4.2)
+    L.flat(1700, slimes=[(900, 150)])
+    L.gap(240)
+    L.flat(1300, spiders=[700])
+    L.finish(1100)
+    return L
+
+
+def level_7():
+    L = ManorLevel(7, "Ghostly Attic", 0.8)                 # the GHOST FLOORBOARDS take turns: now you see them...
+    L.opening()
+    L.flat(900, coins=(300, 420, 540))
+    L.floorboards((0, 0, 0), beat=4.4)                      # three slow ones
+    L.flat(1600, slimes=[(850, 120)], flag=150)
+    L.floorboards((0, 0, 0, 0))
+    L.flat(1900, spiders=[650, 1250])                       # spiders in the rafters
+    L.up(180, 1900, ghosts=[1000])
+    L.up(170, 900, crates=[(450, 200, 3, False)])
+    L.down(170, 900, spikes=[(500, False)])
+    L.down(180, 1000, milk=350, flag=700)
+    L.floorboards((0, 120, 240, 120, 0), beat=3.8)          # up over the old trunks
+    L.flat(2000, pumpkins=[(1000, 200)])
+    L.gap(260)
+    L.flat(2400, spiders=[700, 1300, 1900])
+    L.mushroom_up(400, 1500, slimes=[(850, 120)])
+    L.up(150, 1300, spiders=[700])
+    L.down(280, 900, spikes=[(500, False)])
+    L.down(270, 1000, flag=300, milk=600)
+    L.floorboards((0, 0, 130, 130, 0, 0), beat=3.8)
+    L.flat(2400, ghosts=[800, 1650])
+    L.falling_row(4)
+    L.flat(1600, spikes=[(550, False)], slimes=[(1080, 80)])
+    L.tree_climb(560, 1600, spiders=[650, 1200])
+    L.down(280, 1000, spikes=[(550, False)])
+    L.down(280, 900, flag=300)
+    L.sky_route(3100, low={"ghosts": [900], "spiders": [2000]}, coins=7, yarn=True)
+    L.gap(240)
+    L.flat(1800, pumpkins=[(900, 150)], milk=250)
+    L.floorboards((0, 140, 280, 280, 140, 0), beat=3.6)     # the highest and the quickest
+    L.flat(1000, flag=250)
+    L.floorboards((0, 0, 0, 0, 0), beat=3.4)
+    L.flat(2000, spiders=[650, 1350])
+    L.planks(1)
+    L.flat(1500, slimes=[(800, 150)])
+    L.finish(1100)
+    return L
+
+
+def level_8():
+    L = ManorLevel(8, "The Long Hallway", 0.8)              # THE GIANT GHOST wants a hug: run!
+    L.opening()
+    L.flat(1500, spiders=[800])
+    L.gap(260)
+    L.flat(1700, pumpkins=[(850, 150)])
+    L.flat(800, flag=300, milk=550)
+    L.chase_begin()                                         # the first chase: short, to learn it
+    L.flat(1400, slimes=[(950, 60)])
+    L.gap(220)
+    L.flat(1200, slimes=[(700, 60)])
+    L.gap(240)
+    L.flat(1100)
+    L.falling_row(3)
+    L.flat(1000)
+    L.chase_end(speed=380)
+    L.flat(800, flag=350, coins=(550, 670))                 # breathe out (a chase never ends at a step up)
+    L.up(180, 1300, spikes=[(700, False)])
+    L.up(170, 1900, ghosts=[1000])
+    L.down(170, 900, crates=[(450, 200, 3, False)])
+    L.down(180, 1200, slimes=[(700, 120)])
+    L.chandeliers(3, period=4.4)
+    L.flat(2300, books=[1250], flag=150)
+    L.book_stairs((0, 120, 220, 120, 0))
+    L.gate_run(2000, slimes=[(1000, 100)])
+    L.mushroom_up(400, 1500, spiders=[800])
+    L.down(200, 900, spikes=[(500, False)])
+    L.down(200, 1000, milk=400)
+    L.sky_route(3000, low={"pumpkins": [(1000, 150)], "spiders": [2100]}, coins=7, yarn=True)
+    L.gap(240)
+    L.flat(1500, slimes=[(800, 150)])
+    L.floorboards((0, 120, 120, 0))
+    L.flat(900, flag=300, milk=600)
+    L.chase_begin()                                         # the long one: the whole hallway
+    L.flat(1500, slimes=[(1000, 60)])
+    L.gap(240)
+    L.flat(900)
+    L.falling_row(3)
+    L.flat(1500, slimes=[(900, 60)])
+    L.gap(260)
+    L.flat(900)
+    L.gap(220)
+    L.flat(1400, slimes=[(850, 60)])
+    L.falling_row(4)
+    L.flat(1200)
+    L.gap(240)
+    L.flat(900)
+    L.chase_end(speed=400)
+    L.flat(1300, flag=250, spikes=[(750, False)])
+    L.gap(240)
+    L.flat(1400, spiders=[750])
+    L.finish(1100)
+    return L
+
+
+LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

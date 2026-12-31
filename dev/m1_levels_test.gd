@@ -254,6 +254,18 @@ func _crossings(data) -> void:
 		await _ice_crossing(id, level.get_node("Terrain/" + ice_name), level.get_node("Player"))
 		level.queue_free()
 		await _frames(2)
+	# World 10 haunted books: past each floor's books like a player, fresh and tired
+	var hbprobe = load(data.scene_path).instantiate()
+	var books: Array = hbprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("haunted_book.tscn"))
+	var first_books: Array = []   # the first one on each floor
+	var prev_book := Vector2(-9999, 0)
+	for hb in books:
+		if hb.global_position.x - prev_book.x > 900.0 or absf(hb.global_position.y - prev_book.y) > 4.0:
+			first_books.append(String(hb.name))
+		prev_book = hb.global_position
+	hbprobe.free()
+	for book_name in first_books:
+		await _book_pass(id, data.scene_path, book_name)
 	# World 10 shy ghosts: run past each one like a player, fresh and tired
 	var ghprobe = load(data.scene_path).instantiate()
 	var ghosts: Array = ghprobe.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("shy_ghost.tscn")).map(func(o): return String(o.name))
@@ -1686,3 +1698,48 @@ func _ghost_pass(id: String, path: String, name: String) -> void:
 		level.queue_free()
 		await _frames(2)
 	_check("%s: past %s, fresh and tired, no heart lost" % [id, name], fails.is_empty(), fails)
+
+## World 10: past the haunted books of one floor like a player, fresh and tired: run on, jump over a flying
+## one early (it comes at her), over a resting one later: no heart lost.
+func _book_pass(id: String, path: String, name: String) -> void:
+	var fails := []
+	for tired in [false, true]:
+		var level = await _load(path)
+		await _frames(60)
+		var player = level.get_node("Player")
+		var first = level.get_node("Objects/" + name)
+		var M = first.Mode
+		var gs = root.get_node("GameState")
+		gs.hearts = 3
+		var y: float = first.global_position.y
+		var books: Array = level.get_node("Objects").get_children().filter(func(o): return o.scene_file_path.ends_with("haunted_book.tscn") \
+				and absf(o.global_position.y - y) < 4.0 and o.global_position.x >= first.global_position.x - 1.0 and o.global_position.x < first.global_position.x + 2000.0)
+		var goal: float = books[-1].global_position.x + 200.0
+		await _place(player, Vector2(first.global_position.x - 860.0, y - 5.0))
+		if tired:
+			player.energy = 0.02
+		Input.action_press("move_right")
+		for i in 1200:
+			await physics_frame
+			var ahead := 9999.0
+			var pick = null
+			for o in books:
+				if is_instance_valid(o) and o.mode != M.BONKED and o.mode != M.HOME:
+					var d: float = o.global_position.x + o._at.x - player.global_position.x
+					if d > -30.0 and d < ahead:
+						ahead = d
+						pick = o
+			if player.is_on_floor() and ahead < (330.0 if pick and pick.mode == M.FLY else 200.0):
+				Input.action_press("jump")
+			elif player.velocity.y > 0.0:
+				Input.action_release("jump")
+			if player.global_position.x > goal or gs.hearts < 3:
+				break
+		Input.action_release("move_right")
+		Input.action_release("jump")
+		await _frames(5)
+		if gs.hearts < 3 or player.global_position.x <= goal:
+			fails.append(["tired" if tired else "fresh", gs.hearts, int(player.global_position.x), int(goal)])
+		level.queue_free()
+		await _frames(2)
+	_check("%s: past the flying book(s) from %s, fresh and tired, no heart lost" % [id, name], fails.is_empty(), fails)

@@ -8,9 +8,14 @@ extends StaticBody2D
 signal pressed
 
 @export var link: int = 0
+@export_enum("crate", "books") var look: String = "crate"   ## World 10: a button on a stack of books
 
 const OFF := preload("res://assets/art/objects/switch_off.png")
 const ON := preload("res://assets/art/objects/switch_on.png")
+const LOOKS := {
+	"crate": [OFF, ON],
+	"books": [preload("res://assets/art/objects/book_switch_off.png"), preload("res://assets/art/objects/book_switch_on.png")],
+}
 const TOP := 96.0   ## px: its lid, where she stands (the button pokes up above it)
 
 var is_on := false
@@ -28,8 +33,8 @@ func _ready() -> void:
 	shape.position = Vector2(0, -TOP * 0.5)
 	add_child(shape)
 	_sprite = Sprite2D.new()
-	_sprite.texture = OFF
-	_sprite.offset = Vector2(0, -OFF.get_height() * 0.5)
+	_sprite.texture = LOOKS[look][0]
+	_sprite.offset = Vector2(0, -_sprite.texture.get_height() * 0.5)
 	add_child(_sprite)
 
 var _armed := true   ## after it pops back up, she has to step off and land on it again
@@ -50,13 +55,13 @@ func press() -> void:
 		return
 	is_on = true
 	_armed = false
-	_sprite.texture = ON
+	_sprite.texture = LOOKS[look][1]
 	AudioManager.play_sfx("sfx_checkpoint", 1.3)
 	pressed.emit()
 
 func release() -> void:
 	is_on = false
-	_sprite.texture = OFF
+	_sprite.texture = LOOKS[look][0]
 
 ## A yarn ball hitting it presses it too.
 func hit_by_yarn() -> bool:
