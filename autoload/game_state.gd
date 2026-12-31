@@ -61,9 +61,23 @@ func next_level_to_play() -> LevelData:
 			return level
 	return catalog.levels[-1]
 
+## The world the map opens on: the one she played last (owners, 31 Dec 2026: "it should lead me to the
+## world I'm playing"), also after closing the game. New players, and a last level that's locked again
+## (progress reset): the world of the next level to play. A world just finished: on to the new one.
+func map_world() -> int:
+	var next := next_level_to_play()
+	var last := catalog.get_level(SaveManager.get_setting("last_level"))
+	if last == null or not SaveManager.is_unlocked(last.id):
+		return next.world
+	var after := catalog.next_after(last.id)
+	if after and after.id == next.id:
+		return next.world
+	return last.world
+
 ## Called by the level when it loads.
 func begin_attempt(level_id: String, coins_in_level: int) -> void:
 	current_level_id = level_id
+	SaveManager.set_setting("last_level", level_id)   # the map opens on its world
 	_first_clear = not SaveManager.is_done(level_id)
 	map_walk_from = ""
 	hearts = MAX_HEARTS

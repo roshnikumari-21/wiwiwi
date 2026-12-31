@@ -14,6 +14,7 @@ func _run() -> void:
 	var save = root.get_node("SaveManager")
 	var skins = load("res://scenes/actors/player/cat_skins.gd")
 	save.save_path = "user://shop_test.json"
+	save._settings.set_value("settings", "tour_done", true)   # (a new player's home tour takes the first Back; not saved)
 	save.reset_progress()
 	_check("start: ginger owned and chosen", save.owns_cat("ginger") and save.chosen_cat() == "ginger" and not save.owns_cat("snowy"), save.chosen_cat())
 	_check("6 cats, ginger free, prices go up", skins.ALL.size() == 6 and skins.ALL[0].price == 0 and skins.ALL.map(func(s): return s.price) == [0, 300, 500, 800, 1200, 1600], "")

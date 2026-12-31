@@ -8,6 +8,7 @@ signal settings_changed(key: String, value)
 
 const VERSION := 1
 const DEFAULT_SETTINGS := {
+	"last_level": "",   ## the level she played last (the map opens on its world)
 	"music_on": true,
 	"sound_on": true,
 	"controls_size": 1.0,   ## touch-button size, 0.6..1.4

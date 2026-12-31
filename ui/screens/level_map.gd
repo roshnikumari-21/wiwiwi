@@ -2,7 +2,7 @@ extends Control
 ## Level map: one picture per world with 10 level spots along its path. Each spot shows the level
 ## number and its best stars, or a lock. The kitten waits on the next level to play. Tap an open
 ## level to play it. Spots past the last built level stay locked ("coming soon").
-## ◀ ▶ switch worlds; the map opens on the world of the next level to play. A world's first level
+## ◀ ▶ switch worlds; the map opens on the world she played last (GameState.map_world). A world's first level
 ## opens when the previous world's last level is done (SaveManager.is_unlocked).
 
 const MAP_SIZE := Vector2(1672, 941)        ## size of every map picture; spots below are in its pixels
@@ -142,7 +142,7 @@ func _ready() -> void:
 	if from and to:
 		_walk_on(from, to, auto)
 	else:
-		show_world(clampi(GameState.next_level_to_play().world, 1, WORLDS.size()))
+		show_world(clampi(GameState.map_world(), 1, WORLDS.size()))
 
 ## Shows one world: its picture, its level spots and the girl. `hold` = a level id drawn still
 ## locked, with no kitten (the walk animation opens it).

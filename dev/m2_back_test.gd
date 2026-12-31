@@ -14,6 +14,7 @@ func _back() -> void:
 func _run() -> void:
 	var save = root.get_node("SaveManager")
 	save.save_path = "user://test_back_save.json"
+	save._settings.set_value("settings", "tour_done", true)   # (a new player's home tour takes the first Back; not saved)
 	save.reset_progress()
 
 	change_scene_to_file("res://ui/screens/main_menu.tscn")

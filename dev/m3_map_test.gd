@@ -1,5 +1,5 @@
 extends SceneTree
-## Level map with worlds: it opens on the world of the next level, ◀ ▶ switch worlds (◀ hidden on
+## Level map with worlds: it opens on the world she played last (new players: of the next level), ◀ ▶ switch worlds (◀ hidden on
 ## World 1, ▶ hidden on the last world), the sign names the world, each world shows its 10 spots
 ## and its girl, and a world's levels stay locked until the previous world is finished.
 ## Run: godot --headless --path . --script res://dev/m3_map_test.gd
@@ -12,6 +12,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var save = root.get_node("SaveManager")
 	save.save_path = "user://map_test.json"
+	save.settings_path = "user://map_test.cfg"
+	save._settings.clear()
 	save.reset_progress()
 	save.record_result("w1_01", 3, 20, true)
 
@@ -98,6 +100,26 @@ func _run() -> void:
 	await create_timer(1.8).timeout
 	_check("then World 2 with 2-1 open and the kitten on it", map.world == 2 and _open(map) == 1 and map.find_child("Kitten", true, false) != null and not map._busy, [map.world, _open(map)])
 	map.queue_free()
+
+	# The map opens on the world she played last
+	await process_frame
+	gs.map_walk_from = ""
+	for i in range(1, 11):
+		save.record_result("w2_%02d" % i, 3, 20, true)
+	for c in [["w1_03", 1, "replaying World 1 with World 3 next: it opens on World 1"], ["w2_04", 2, "after a World 2 level: on World 2"],
+			["w2_10", 3, "after the last level of World 2: on to World 3"], ["w3_01", 3, "after a World 3 level: on World 3"],
+			["w7_05", 3, "a last level that is locked: on the next level's world"], ["", 3, "nothing played on this phone yet: on the next level's world"]]:
+		if c[0] == "":
+			save.set_setting("last_level", "")
+		else:
+			gs.begin_attempt(c[0], 10)
+		map = load("res://ui/screens/level_map.tscn").instantiate()
+		root.add_child(map)
+		await process_frame
+		_check(c[2], map.world == c[1], map.world)
+		map.queue_free()
+		await process_frame
+	DirAccess.remove_absolute(save.settings_path)
 
 	for f in ["", ".bak"]:
 		DirAccess.remove_absolute(save.save_path + f)
