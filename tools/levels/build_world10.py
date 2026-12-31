@@ -31,6 +31,8 @@ class ManorLevel(NightLevel):
     RES["board"] = ("PackedScene", "res://scenes/objects/ghost_board.tscn")
     RES["giant"] = ("PackedScene", "res://scenes/actors/enemies/giant_ghost.tscn")
 
+    RES["ballroom"] = ("PackedScene", "res://scenes/objects/ballroom.tscn")
+
     SPLIT_ROOM = 500   # px of flat floor each side of a pumpkin slime, for its two halves
 
     def __init__(self, number, name, energy, outdoors=False):
@@ -610,7 +612,61 @@ def level_9():
     return L
 
 
-LEVELS = {9: level_9, 1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8}
+def level_10():
+    # the FINAL EXAM of the whole game: everything from the mansion at full strength, a last ghost chase, three
+    # fights with the Pumpkin King (each a little quicker; a flag and a heart before every one), then the party
+    L = ManorLevel(10, "The Ghosts' Party", 0.8)
+    L.opening(prize=3)
+    L.gap(260)
+    L.flat(2000, crushers=[700, 1250])
+    L.falling_row(5)
+    L.flat(2300, ghosts=[800, 1600], flag=200)
+    L.up(180, 1500, spiders=[800])
+    L.up(170, 1300, slimes=[(750, 150)])
+    L.down(170, 900, spikes=[(500, False)])
+    L.down(180, 1000, milk=350)
+    L.chandeliers(4, period=4.0)
+    L.flat(2800, books=[1200, 1800], flag=200)
+    L.gap(240)
+    L.guardian_arena(heart=True)                            # the king, the first time
+    L.floorboards((0, 120, 240, 240, 120, 0), beat=3.6)
+    L.flat(1900, spiders=[650, 1300], flag=200)
+    L.mirror_cliff(560, 1700, pumpkins=[(1000, 100)])            # up through a magic mirror
+    L.down(280, 1200, crushers=[650])
+    L.down(280, 1000, flag=300, milk=700)
+    L.sky_route(3000, low={"ghosts": [900], "spiders": [2000]}, coins=7, yarn=True)   # the very last Golden Yarn
+    L.gate_run(2300, crushers=[1150], slack=3.4)
+    L.book_stairs((0, 120, 230, 230, 120, 0))
+    L.flat(1900, crushers=[650, 1250], flag=200)
+    L.gap(260)
+    L.guardian_arena(pace=0.92, heart=True)                 # the second time
+    L.chandeliers(3, period=3.8)
+    L.flat(1700, pumpkins=[(850, 150)])
+    L.gap(240)
+    L.flat(900, flag=300, milk=600)
+    L.chase_begin()                                         # one last hug from the giant ghost?
+    L.flat(1500, slimes=[(1000, 60)])
+    L.gap(240)
+    L.flat(900)
+    L.falling_row(4)
+    L.flat(1500, slimes=[(900, 60)])
+    L.gap(260)
+    L.flat(1000)
+    L.falling_row(3)
+    L.flat(1200)
+    L.chase_end(speed=405)
+    L.flat(900, flag=300, coins=(500, 650))
+    L.floorboards((0, 0, 120, 120, 0, 0), beat=3.4)
+    L.flat(1800, spiders=[600, 1250])
+    L.guardian_arena(pace=0.85, heart=True)                 # the last fight of the game
+    L.finish(2600, coins=(150, 300, 450, 600, 750, 900, 1050, 1200))   # into the ballroom: surprise!
+    L.plain.add(len(L.blocks) - 1)                          # (the party has its own decorations)
+    gx = next(o[1] for o in L.objects if o[0] == "girl")
+    L._obj("ballroom", gx - 60, L.h)
+    return L
+
+
+LEVELS = {10: level_10, 9: level_9, 1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

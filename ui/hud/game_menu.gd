@@ -244,23 +244,39 @@ func show_complete(stars: int, coins: int, coin_total: int, has_yarn: bool, has_
 	_box.add_child(_row(buttons))
 	_open(0.6)
 
+const LAST_WORLD := 10
+
 ## After the world's last level: total stars for the whole world, then home or map.
 func show_world_complete(world: int, total_stars: int, max_stars: int) -> void:
 	current = "complete"
 	_clear()
-	_title("WORLD%d_DONE" % world)
-	var tagline := _label("HOME_SWEET", 0)
+	var the_end := world == LAST_WORLD   # the end of the whole game: a thank-you, and everything she found
+	_title("THE_END" if the_end else "WORLD%d_DONE" % world)
+	var tagline := _label("THANK_YOU" if the_end else "HOME_SWEET", 0)
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(tagline)
 	var star_row := _row([_kitten("cheer"), _icon(STAR_FULL, 110, Color.WHITE)])
 	var count := Label.new()
 	count.name = "WorldStars"
-	count.text = "%d / %d" % [total_stars, max_stars]
+	var all_stars := SaveManager.total_stars()
+	var yarns := SaveManager.total_yarns()
+	count.text = "%d / %d" % ([all_stars.x, all_stars.y] if the_end else [total_stars, max_stars])
 	count.add_theme_font_override("font", BOLD)
 	count.add_theme_font_size_override("font_size", 72)
 	count.add_theme_color_override("font_color", BROWN)
 	star_row.add_child(count)
+	if the_end:
+		star_row.add_child(_icon(YARN, 100, Color.WHITE))
+		var yarn_count: Label = count.duplicate()
+		yarn_count.name = "GameYarns"
+		yarn_count.text = "%d / %d" % [yarns.x, yarns.y]
+		star_row.add_child(yarn_count)
 	_box.add_child(star_row)
+	if the_end:
+		var more := _label("FIND_THE_REST" if all_stars.x < all_stars.y or yarns.x < yarns.y else "FOUND_ALL", 0)
+		more.name = "More"
+		more.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_box.add_child(more)
 	_box.add_child(_row([_button("RESULT_MAP", "brown", "none", map_pressed, 260),
 		_button("BTN_HOME", "green", "home", home_pressed, 320)]))
 	# A world finished = a happy moment: gently offer "Rate us" (until tapped once) and "Share".
