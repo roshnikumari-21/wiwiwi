@@ -5,7 +5,7 @@ extends Node2D
 ## shadow growing on the ground: the warning) and SLAMS down; it sits there squinting in a puff of dust,
 ## then winds slowly back up. Under it while it falls = a lost heart. Dash under while it's up and calm,
 ## or wait for the slam and run past while it rises. Not solid (she can walk past it on the ground).
-## Origin = on the ground, under its middle. `look`: "moon" (World 6) or "basalt" (World 7).
+## Origin = on the ground, under its middle. `look`: "moon" (World 6), "basalt" (World 7) or "clock" (World 10: a grandfather clock).
 
 enum State { WAIT, ANGRY, FALL, SLAM, RISE }
 
@@ -15,12 +15,12 @@ enum State { WAIT, ANGRY, FALL, SLAM, RISE }
 @export var slam_time: float = 1.2       ## s it sits on the ground after a slam
 @export var rise_time: float = 1.6
 @export var rest_time: float = 0.8       ## s at the top before it can slam again
-@export_enum("moon", "basalt") var look: String = "basalt"
+@export_enum("moon", "basalt", "clock") var look: String = "basalt"
 
 const ART := "res://assets/art/objects/crusher_%s_%s.png"
-const BOTTOM := {"moon": 249.0, "basalt": 242.0}   ## the block's bottom row in its pictures (make_crusher.py)
-const HALF := 85.0       ## the block's half width
-const HEIGHT := 175.0    ## the block's body height (the chain above it doesn't hurt)
+const BOTTOM := {"moon": 249.0, "basalt": 242.0, "clock": 314.0}   ## the block's bottom row in its pictures (make_crusher.py)
+const HALF := {"moon": 85.0, "basalt": 85.0, "clock": 76.0}   ## the block's half width
+const HEIGHT := {"moon": 175.0, "basalt": 175.0, "clock": 290.0}   ## the block's body height (the chain above it doesn't hurt)
 const GRAVITY := 9000.0   ## a quick slam (~0.3 s from the top)
 
 var state := State.WAIT
@@ -34,7 +34,7 @@ var _tex := {}
 func _ready() -> void:
 	add_to_group("crushers")
 	for pose in ["wait", "angry", "slam"]:
-		_tex[pose] = load(ART % [look, pose])
+		_tex[pose] = load(ART % [look, "angry" if look == "clock" and pose == "slam" else pose])   # (the clock has two faces)
 	_sprite = Sprite2D.new()
 	_sprite.centered = false
 	add_child(_sprite)
@@ -96,14 +96,14 @@ func _physics_process(delta: float) -> void:
 ## Is the cat under the falling block? (her origin is at her feet, she's about 100 px tall)
 func _hits(cat: Node2D) -> bool:
 	var feet := cat.global_position - global_position
-	return absf(feet.x) < HALF + 20.0 and feet.y > _y - HEIGHT and feet.y - 100.0 < _y
+	return absf(feet.x) < HALF[look] + 20.0 and feet.y > _y - HEIGHT[look] and feet.y - 100.0 < _y
 
 ## The chain up to the sky, and the block's shadow on the ground (growing while it's angry / falling).
 func _draw() -> void:
 	var chain_top: float = _y - float(BOTTOM[look]) + 10.0
 	for k in 12:   # links going up off the top of the screen
 		var y: float = chain_top - k * 34.0
-		draw_rect(Rect2(-9, y - 30, 18, 30), Color(0.42, 0.4, 0.46), false, 5.0)
+		draw_rect(Rect2(-9, y - 30, 18, 30), Color(0.8, 0.58, 0.24) if look == "clock" else Color(0.42, 0.4, 0.46), false, 5.0)
 	var grow := 0.35
 	if state == State.ANGRY:
 		grow = 0.35 + 0.5 * (_t / warn_time)
@@ -113,5 +113,5 @@ func _draw() -> void:
 		grow = 0.0
 	if grow > 0.0:
 		draw_set_transform(Vector2(0, -4), 0.0, Vector2(1.0, 0.22))
-		draw_circle(Vector2.ZERO, HALF * grow, Color(0, 0, 0, 0.35))
+		draw_circle(Vector2.ZERO, HALF[look] * grow, Color(0, 0, 0, 0.35))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

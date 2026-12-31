@@ -173,6 +173,8 @@ class ManorLevel(NightLevel):
             props.setdefault("books", 1)   # falling platforms are wobbly stacks of books here
         if kind == "gate":
             props.setdefault("look", "bookcase")   # switch gates are secret doors in a bookcase...
+        if kind == "crusher":
+            props.update(look="clock", rise=225.0)   # grandfather clocks here, low enough to always see their face (the warning)
         if kind == "switch":
             props.setdefault("look", "books")      # ...opened by a button on a stack of books
         super()._obj(kind, x, y, **props)
@@ -570,7 +572,45 @@ def level_8():
     return L
 
 
-LEVELS = {1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8}
+def level_9():
+    L = ManorLevel(9, "Clock Tower", 0.8)                   # GRANDFATHER CLOCKS thump; the tall tower; the PUMPKIN KING
+    L.opening()
+    L.flat(1700, crushers=[900], coins=(400, 1300))         # the first clock, alone
+    L.gap(260)
+    L.flat(1900, spiders=[700], slimes=[(1300, 120)])
+    L.falling_row(4)
+    L.flat(2000, crushers=[700, 1250], flag=200, milk=1650) # two clocks
+    L.up(180, 1300, pumpkins=[(650, 60)])
+    L.up(170, 1900, ghosts=[1000])
+    L.down(170, 900, spikes=[(500, False)])
+    L.down(180, 1000, coins=(400, 550))
+    L.chandeliers(4, period=4.2)
+    L.flat(2300, books=[1250], flag=150)
+    L.gap(240)
+    L.gate_run(2300, crushers=[1150], slack=3.6)            # a clock on the way to the secret door
+    L.flat(1000, flag=250, milk=600)
+    L.floorboards((0, 120, 240, 120, 0), beat=3.6)
+    L.flat(1700, pumpkins=[(850, 150)])
+    L.sky_route(3000, low={"crushers": [1000], "spiders": [2000]}, coins=7, yarn=True)
+    L.gap(260)
+    L.flat(1500, slimes=[(850, 150)])
+    L.book_stairs((0, 120, 230, 230, 120, 0))
+    L.flat(2700, crushers=[700, 1300, 1900])                # three clocks, one after the other
+    L.gap(240)
+    L.flat(1300, flag=300, milk=600, crates=[(900, 200, 3, False)])
+    # the tower: up and up, a floor at a time
+    L.up(200, 1500, crushers=[800])
+    L.tree_climb(480, 1700, spiders=[850])
+    L.mirror_cliff(420, 1800, flag=700, crushers=[1200])
+    L.up(200, 1500, slimes=[(850, 120)])
+    L.tree_climb(400, 1500, crushers=[850], milk=350)
+    L.up(180, 1000, spikes=[(550, False)])
+    L.guardian_arena()                                      # the Pumpkin King, on the top floor
+    L.finish(1100)
+    return L
+
+
+LEVELS = {9: level_9, 1: level_1, 2: level_2, 3: level_3, 4: level_4, 5: level_5, 6: level_6, 7: level_7, 8: level_8}
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["demo"]:

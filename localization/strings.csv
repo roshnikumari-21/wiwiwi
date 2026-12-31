@@ -210,6 +210,7 @@ HINT_HEARTS,"I have 3 hearts. Lose them all and the level starts again."
 FIRST_MUSHROOM,"A bouncy mushroom! Land on it to fly up high. Hold jump for a big bounce."
 FIRST_CUSHION,"A plump, bouncy cushion! Land on it to fly up high. Hold jump for a big bounce."
 FIRST_BOOKCASE,"A secret door in the bookcase! Land on the button, then run through before it shuts."
+FIRST_CLOCK,"Shh, a sleeping clock! When it gets angry, wait for the thump, then run past."
 FIRST_BOOKS,"A wobbly stack of books! It tumbles soon after I land on it, so keep hopping."
 FIRST_CRUMBLE,Cracked tiles crumble when I stand on them. Keep running!
 FIRST_HOPPER,This slime hops! Wait for it to land, then jump on it or over it.

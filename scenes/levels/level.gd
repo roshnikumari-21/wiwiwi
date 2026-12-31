@@ -228,6 +228,7 @@ func _first_key(node: Node) -> String:
 		"mushroom": return "FIRST_CUSHION" if node.get("look") == "cushion" else "FIRST_MUSHROOM"
 		"crumble_tile": return "FIRST_CRUMBLE"
 		"gate_switch": return "FIRST_BOOKCASE" if node.get("look") == "books" else ""
+		"crusher": return "FIRST_CLOCK" if node.get("look") == "clock" else ""
 		"falling_platform": return "FIRST_BOOKS" if node.get("books") else ""
 		"hopper_slime": return "FIRST_HOPPER"
 		"bump_crate": return "FIRST_CRATE"
