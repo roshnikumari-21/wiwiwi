@@ -69,10 +69,28 @@ The biggest wiwiwi update ever!
 • Share your stars with friends
 ```
 
-**Video:** upload the trailer to YouTube first, then paste its link into **Video** on the same page.
-On YouTube: visibility **Public** or **Unlisted**, ads (monetisation) **off**, no age limit, embedding **on**.
+**Video:** `Youtube/trailer-01/wiwiwi-trailer.mp4` (36.5 s, 1920x1080, 60 fps). It shows all 10 worlds, so it goes on the page **with the big release**.
+Upload it to YouTube first, then paste its link into **Video** on the same page. On YouTube: visibility **Public** or **Unlisted**, ads (monetisation) **off**, no age limit, embedding **on**.
 
-**Phone screenshots:** 8 pictures, in the order of their numbers.
+YouTube title:
+```
+wiwiwi: Cozy Cat Platformer | Official Trailer
+```
+YouTube description:
+```
+Little Wiwi is lost! Run, jump, swim and float through 10 hand-painted worlds and bring her home to Lili.
+
+🐾 10 worlds, 100 levels
+👻 Shy ghosts, sleepy slimes and big guardians
+🐱 New cat colours in the Cat Shop
+☁️ Cozy, simple and offline
+
+On Google Play: https://play.google.com/store/apps/details?id=com.digicraft.wiwiwi
+Made with love by DigiCraft.
+```
+
+**Phone screenshots:** the 8 pictures in `shared-assets/store-listing/screenshots-10-worlds/` (1920x1080), in the order of their numbers. They show the new worlds, so they also wait for the big release.
+The feature graphic (`feature_graphic_1024x500.png`) stays; the video needs one.
 
 ## Rules we follow (Google's metadata policy)
 - No "best", "#1", "top", prices or "free" in the name, icon or short description.
