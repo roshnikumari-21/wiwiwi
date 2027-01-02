@@ -8,7 +8,7 @@ extends Button
 	set(value):
 		colour = value
 		_restyle()
-@export_enum("none", "play", "replay", "home", "next", "settings", "pause", "coin", "ad") var symbol: String = "none":
+@export_enum("none", "play", "replay", "home", "next", "settings", "pause", "coin", "ad", "share") var symbol: String = "none":
 	set(value):
 		symbol = value
 		_restyle()

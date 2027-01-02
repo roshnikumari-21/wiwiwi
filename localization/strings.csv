@@ -229,6 +229,9 @@ FIRST_ICE,"Ice is slippery! I slide a long way, so stop early."
 FIRST_QUICKSAND,"Quicksand! Keep moving across it, or I'll sink."
 RATE_BUTTON,Rate us ★
 SHARE_BUTTON,Share
+SHARE_STARS_1,"I got 1 star in %s (level %d-%d) in wiwiwi, the cozy cat game! Can you beat me? 🐱 %s"
+SHARE_STARS_2,"I got 2 stars in %s (level %d-%d) in wiwiwi, the cozy cat game! Can you get 3? 🐱 %s"
+SHARE_STARS_3,"I got 3 stars in %s (level %d-%d) in wiwiwi, the cozy cat game! Can you? 🐱 %s"
 SHARE_TEXT,"I'm playing wiwiwi, a cozy cat platformer! Help the kitten find her way home: %s"
 CHALLENGE_COINS,All coins
 CHALLENGE_FLAWLESS,No hearts lost

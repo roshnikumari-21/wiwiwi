@@ -241,6 +241,8 @@ func show_complete(stars: int, coins: int, coin_total: int, has_yarn: bool, has_
 		_button("RESULT_REPLAY", "yellow", "replay", restart_pressed, 260 if has_next else 380)]
 	if has_next:
 		buttons.append(_button("RESULT_NEXT", "green", "play", next_pressed, 260))
+	# "I got 3 stars, can you?": a challenge for a friend, with the Play Store link.
+	buttons.insert(0, _button("SHARE_BUTTON", "yellow", "share", settings_closed, 270, share_stars.bind(stars)))
 	_box.add_child(_row(buttons))
 	_open(0.6)
 
@@ -306,12 +308,48 @@ func rate_game() -> void:
 	if rate:
 		rate.queue_free()
 
-## Share the game: opens WhatsApp (very common for our players) with a ready message and the Play link;
-## the link is also copied, to paste anywhere else. (A full Android share sheet would need a plugin.)
+## Share the game, from the World complete card.
 func share_game() -> void:
-	var text := tr("SHARE_TEXT") % STORE_WEB
+	_share(tr("SHARE_TEXT") % STORE_WEB)
+
+## Share a finished level as a challenge, from the Level complete card.
+func share_stars(stars: int) -> void:
+	_share(stars_message(stars))
+
+## "I got 3 stars in Frozen Lake (level 4-3) in wiwiwi, the cozy cat game! Can you? <Play link>"
+func stars_message(stars: int) -> String:
+	var level: LevelData = GameState.current_level()
+	return tr("SHARE_STARS_%d" % clampi(stars, 1, 3)) % [tr(level.title_key), level.world, level.index, STORE_WEB]
+
+## The last message shared (also copied, to paste anywhere else); tests read it.
+var last_shared := ""
+
+## Opens Android's own share window (every app that takes a message); if that isn't there, WhatsApp.
+func _share(text: String) -> void:
+	last_shared = text
+	if DisplayServer.get_name() == "headless":   # tests: don't open anything
+		return
 	DisplayServer.clipboard_set(text)
-	OS.shell_open("https://wa.me/?text=" + text.uri_encode())
+	if not _android_share(text):
+		OS.shell_open("https://wa.me/?text=" + text.uri_encode())
+
+func _android_share(text: String) -> bool:
+	if not OS.has_feature("android") or not Engine.has_singleton("AndroidRuntime"):
+		return false
+	var activity = Engine.get_singleton("AndroidRuntime").getActivity()
+	var Intent = JavaClassWrapper.wrap("android.content.Intent")
+	if activity == null or Intent == null:
+		return false
+	JavaClassWrapper.get_exception()   # forget any older error, so only ours counts below
+	var message = Intent.Intent()
+	message.setAction("android.intent.action.SEND")
+	message.setType("text/plain")
+	message.putExtra("android.intent.extra.TEXT", text)
+	var chooser = Intent.createChooser(message, tr("SHARE_BUTTON"))
+	if chooser == null or JavaClassWrapper.get_exception() != null:
+		return false
+	activity.startActivity(chooser)
+	return JavaClassWrapper.get_exception() == null
 
 ## After a world's last level, on the map: "World 2 unlocked!", the world's name, the kitten cheering
 ## and "Let's go!" (emits next_pressed; the map then moves on to the new world).
