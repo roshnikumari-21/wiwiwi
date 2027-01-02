@@ -79,8 +79,8 @@ func show_pause() -> void:
 	current = "pause"
 	_clear()
 	_title("PAUSE_TITLE")
-	_box.add_child(_button("BTN_RESUME", "green", "play", resume_pressed, 640))
-	_box.add_child(_button("BTN_RESTART", "yellow", "replay", restart_pressed, 640))
+	_box.add_child(_button("BTN_RESUME", "green", "play", resume_pressed, 860))
+	_box.add_child(_button("BTN_RESTART", "yellow", "replay", restart_pressed, 860))
 	_box.add_child(_row([_button("RESULT_MAP", "brown", "none", map_pressed, 180),
 		_button("SETTINGS_TITLE", "brown", "settings", settings_closed, 300, show_settings.bind(true)),
 		_button("BTN_HOME", "red", "home", home_pressed, 240)]))
@@ -233,7 +233,7 @@ func show_complete(stars: int, coins: int, coin_total: int, has_yarn: bool, has_
 	middle.add_theme_constant_override("separation", 50)
 	_box.add_child(middle)
 	if can_double:
-		var double := _button("RESULT_DOUBLE", "green", "coin", double_pressed, 620)
+		var double := _button("RESULT_DOUBLE", "green", "ad", double_pressed, 620)
 		double.name = "Double"
 		double.custom_minimum_size.y = 104
 		_box.add_child(_row([double]))
@@ -337,7 +337,7 @@ func show_fail(can_revive := false) -> void:
 	_title("RESULT_FAIL")
 	_box.add_child(_kitten("sleepy"))
 	if can_revive:
-		var revive := _button("RESULT_REVIVE", "green", "none", revive_pressed, 660)
+		var revive := _button("RESULT_REVIVE", "green", "ad", revive_pressed, 660)
 		revive.name = "Revive"
 		_box.add_child(_row([revive]))
 	_box.add_child(_row([_button("RESULT_RETRY", "yellow", "replay", restart_pressed, 330),

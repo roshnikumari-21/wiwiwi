@@ -59,6 +59,7 @@ func _run() -> void:
 	root.get_node("Events").level_failed.emit()
 	await _frames(5)
 	hud.menu.find_child("RESULT_RETRY", true, false).pressed.emit()
+	await create_timer(1.5).timeout   # (the level has to finish reloading before the next one opens)
 	await _frames(10)
 	_check("from Try again?: no ad", _ads_shown == 3, _ads_shown)
 

@@ -8,7 +8,7 @@ extends Button
 	set(value):
 		colour = value
 		_restyle()
-@export_enum("none", "play", "replay", "home", "next", "settings", "pause", "coin") var symbol: String = "none":
+@export_enum("none", "play", "replay", "home", "next", "settings", "pause", "coin", "ad") var symbol: String = "none":
 	set(value):
 		symbol = value
 		_restyle()
@@ -27,13 +27,14 @@ func _restyle() -> void:
 		box.texture = load("res://assets/art/ui/menu/pill_%s_%s.png" % [colour, art])
 		box.texture_margin_left = END_MARGIN
 		box.texture_margin_right = END_MARGIN
-		box.content_margin_left = 40
-		box.content_margin_right = 40
+		var side := 40 if symbol == "none" else 30   # with an icon: a little closer to the round ends
+		box.content_margin_left = side
+		box.content_margin_right = side
 		box.content_margin_top = 8
 		box.content_margin_bottom = 14
 		add_theme_stylebox_override(state, box)
 	icon = load("res://assets/art/ui/menu/icon_%s.png" % symbol) if symbol != "none" else null
-	expand_icon = true
+	expand_icon = false   # the icon keeps its size and the button grows (expanding, it was squeezed to a dot beside longer texts)
 	add_theme_constant_override("icon_max_width", 64)
 	add_theme_constant_override("h_separation", 18)
 	add_theme_font_override("font", BOLD)

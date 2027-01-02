@@ -1,7 +1,7 @@
 extends Control
 ## Home page: the cottage porch. The kitten lies on her cushion, breathing and blinking now and then,
 ## the wooden-sign logo sways gently, and the big Play button opens the level map.
-## Round buttons beside Play: Achievements (trophy), Settings, Leaderboards and the Cat Shop (paw).
+## Round buttons beside Play, in a curve along the round rug: Achievements (trophy), Settings, Leaderboards and the Cat Shop (paw).
 ## The Play Games ones sign in first if needed and explain kindly when Play Games isn't there (PC).
 ## Top-right: stars, Golden Yarns and the coin purse, and under it "Watch ad: +25" free coins
 ## (5 a day; shown only when an ad is ready). Tap the kitten to pet her: she closes her
@@ -98,7 +98,7 @@ func _show_progress() -> void:
 	_show_bonus()
 	CatSkins.apply(kitten)   # the cushion kitten wears the colour chosen in the Cat Shop
 
-## "Watch ad: +25" with a coin, and a small note under it, right-aligned under the purse.
+## "Watch ad: +25" with the film icon, and a small note under it, right-aligned under the purse.
 func _make_bonus() -> Control:
 	var box := VBoxContainer.new()
 	box.name = "Bonus"
@@ -109,7 +109,7 @@ func _make_bonus() -> Control:
 	_bonus = PillButton.new()
 	_bonus.name = "BonusButton"
 	_bonus.colour = "green"
-	_bonus.symbol = "coin"
+	_bonus.symbol = "ad"
 	_bonus.text = tr("HOME_BONUS") % SaveManager.BONUS_AD_COINS
 	_bonus.custom_minimum_size = Vector2(330, 86)
 	_bonus.size_flags_horizontal = Control.SIZE_SHRINK_END

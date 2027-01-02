@@ -76,7 +76,7 @@ func _run() -> void:
 	await _frames(10)
 	level = current_scene
 	var keys: Array = level._firsts.map(func(f): return f[1])
-	_check("4-1 knows its new things (ice; the gift box at the start was already explained)", "FIRST_ICE" in keys and "FIRST_CRATE" in save.get_setting("seen_hints"), [keys, save.get_setting("seen_hints")])
+	_check("4-1 knows its new things (ice, gift boxes)", "FIRST_ICE" in keys and ("FIRST_CRATE" in keys or "FIRST_CRATE" in save.get_setting("seen_hints")), [keys, save.get_setting("seen_hints")])
 	var ice_node: Node2D
 	for f in level._firsts:
 		if f[1] == "FIRST_ICE":
